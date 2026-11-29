@@ -73,3 +73,72 @@ DERIVED_DATA_PATH=/tmp/devpulse-build ./scripts/verify.sh test DevPulseTests/Act
   `DERIVED_DATA_PATH`（默认 `/tmp/devpulse-build` 是共享路径，并发跑会互相抢占）。
 - `verify.sh widgetkit` 会在同一个 DerivedData 里做无签名构建；`signed` 模式下
   先跑 `test` 需要重新 `build`。
+
+## 并行测试：结论是保持串行（实测）
+
+Xcode scheme 中 `DevPulseTests` 的 `parallelizable` 保持 `NO`，这不是遗漏。
+在同一台 8 核 arm64 机器、同一个 DerivedData（`/tmp/devpulse-build`）、同一份
+`verify.sh` 注入的隔离容器与 defaults suite 下实测：
+
+| 运行 | 墙钟 | 结果 |
+| --- | --- | --- |
+| 串行 `verify.sh final` | 89.1s 测试段（1047 tests / 97 suites） | 通过 |
+| `-parallel-testing-enabled YES -maximum-parallel-testing-workers 4` | **35.6s** | **退出码 65，`** TEST EXECUTE FAILED **`** |
+
+并行确实带来约 2.5 倍加速，但结果不可信。一次实测记录的失败用例（每次运行的
+集合不同，这本身就是共享状态竞争的证据）：
+
+```
+SnapshotRevisionSyncTests.consecutiveConflictsStillRecover()
+SnapshotRevisionSyncTests.conflictRebaseRestoresWriteLiveness()
+SnapshotRevisionSyncTests.diskRevisionRollbackRejectsStalePayload()
+RepositoryDiscoveryExperienceTests.addingCustomScanPathReportsAcceptanceAndRefreshesConfiguredRoots()
+RepositoryDiscoveryExperienceTests.failedScanUsesScannerScopeSoDeletedRepositoryIsNotReintroduced()
+CommitReadinessEngineTests.worktreeMetadataBudgetPreservesStatusReadsAcrossManyTimeouts()
+LifecyclePerformanceTests.selfHealWithinBudget()
+FilesystemFaultTests.fileCorruptionPhysicallyCorrupts()
+FilesystemFaultTests.pathDisappearsRemovesFile()
+BoundedRecoveryContextTests.nonCooperativeOperationIsWallClockBounded()
+```
+
+### 根因
+
+1. `verify.sh` 每次运行只生成**一组**
+   `TEST_RUNNER_DEVPULSE_APP_GROUP_CONTAINER_PATH` /
+   `TEST_RUNNER_DEVPULSE_APP_GROUP_DEFAULTS_SUITE`，所有并行 worker 共享同一个
+   一次性容器与偏好域；容器内的 `repositories.json`、pending/impact 文件会被多
+   个测试进程同时改写。
+2. Swift Testing 的 `.serialized` 只在**进程内**生效；跨进程没有任何互斥。
+3. `RepositoryDiscoveryExperienceTests` 直接在共享 defaults 上
+   `set/removeObject`（`ignored_repositories_v1_json`、`scan_locations_v1_json` …）
+   并随后还原，跨进程就互相踩。
+4. 快照带 revision，"后写覆盖"被设计上拒绝，因此
+   `SnapshotRevisionSyncTests` 在多 worker 下必然互相判定为 stale。
+
+### 复跑命令
+
+```sh
+CT=$(mktemp -d /tmp/devpulse-ag.XXXXXX)
+SUITE="local.devpulse.app.tests.$(uuidgen | tr 'A-Z' 'a-z')"
+TEST_RUNNER_DEVPULSE_APP_GROUP_CONTAINER_PATH="$CT" \
+TEST_RUNNER_DEVPULSE_APP_GROUP_DEFAULTS_SUITE="$SUITE" \
+xcodebuild -project DevPulseNative/DevPulseNative.xcodeproj -scheme DevPulse \
+  -configuration Debug -destination 'platform=macOS' \
+  -derivedDataPath /tmp/devpulse-build \
+  CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+  -parallel-testing-enabled YES -maximum-parallel-testing-workers 4 \
+  test-without-building
+defaults delete "$SUITE"; rm -rf "$CT"
+```
+
+### 后续若要做并行（不在本次范围）
+
+必须先给每个 worker 独立的隔离域，再评估打开 `parallelizable`：
+
+- 让 `scripts/verify.sh` 或测试 helper 用 per-PID/per-worker 后缀派生容器路径与
+  defaults suite（例如 `...-$TEST_RUNNER_PID`），并在测试进程退出时清理；
+- 审计所有直接读写共享 defaults / App Group 容器的测试，改为注入式隔离路径；
+- 确认快照 revision 语义在 worker 隔离后不再跨界；
+- 只有"串行与并行结果一致"才允许把 scheme 的 `parallelizable` 改成 `YES`。
+
+在此之前，串行是唯一可信的验收方式，不得用并行结果代替 `verify.sh final`。
