@@ -6,6 +6,11 @@ name: macOS CI
 # Runs unsigned: `scripts/verify.sh` points the test host at a throwaway App
 # Group container and preferences suite, so no signing identity, provisioning
 # profile, or Apple account is required on the runner.
+#
+# Context note: `jobs.<job_id>.env` cannot read `runner`, so anything derived
+# from the runner (TMPDIR below) is set per step. A rejected expression here
+# fails the whole workflow with zero jobs, which is why the actionlint step
+# runs first.
 
 on:
   push:
@@ -31,16 +36,14 @@ jobs:
     # instead of the job being killed as `cancelled` with no logs.
     timeout-minutes: 75
 
+    # Only contexts available to `jobs.<job_id>.env` are used here: github,
+    # vars, secrets, inputs, needs, strategy, matrix. `runner` is NOT one.
     env:
       # verify.sh: auto | signed | unsigned. Unsigned needs no local
       # provisioning profiles; tests stay isolated from the real App Group.
       DEVPULSE_SIGNING_MODE: unsigned
       # Reused by the cache steps below and by every verify.sh invocation.
       DERIVED_DATA_PATH: ${{ github.workspace }}/.ci-derived-data
-      # verify.sh writes its plain-text build/test logs with `mktemp
-      # "${TMPDIR:-/tmp}/devpulse-*"`. Pointing TMPDIR at runner.temp keeps
-      # them inside the upload path below, so a failed run stays diagnosable.
-      TMPDIR: ${{ runner.temp }}
       # verify.sh defaults to 300/600. Hosted runners are slower than a
       # development machine, so give build and the full suite more room.
       BUILD_TIMEOUT: 900
@@ -53,6 +56,23 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      # A malformed expression is not a YAML error and not a shell error, so
+      # neither `bash -n` nor a YAML parser catches it - only the workflow
+      # schema does. Lint first so such a mistake cannot silently disable every
+      # step below it. The install is best effort; the lint itself is fatal.
+      - name: Lint workflow (actionlint)
+        run: |
+          set -euo pipefail
+          if ! command -v actionlint >/dev/null 2>&1; then
+            if ! brew install actionlint; then
+              echo '::warning title=actionlint unavailable::skipping workflow lint'
+              exit 0
+            fi
+          fi
+          # Schema/expression checks only: shellcheck integration would flag
+          # unrelated shell style in the existing scripts.
+          actionlint -shellcheck= .github/workflows/ci.yml
 
       - name: Report toolchain
         run: |
@@ -73,6 +93,10 @@ jobs:
             brew install xcodegen
           fi
           version="$(xcodegen --version | sed -n 's/^Version: //p')"
+          if [ -z "$version" ]; then
+            printf '::error title=Unparseable xcodegen version::xcodegen --version did not print Version: x.y.z\n'
+            exit 1
+          fi
           echo "xcodegen version: $version"
           echo "version=$version" >> "$GITHUB_OUTPUT"
           if [ "$version" != "$XCODEGEN_GENERATED_WITH" ]; then
@@ -109,7 +133,7 @@ jobs:
           # layout, the fix is to regenerate and commit it in the same change.
           if ! git -C "$GITHUB_WORKSPACE" diff --quiet -- \
               DevPulseNative/DevPulseNative.xcodeproj/project.pbxproj; then
-            echo '::error title=Generated pbxproj drift::project.pbxproj is not reproducible from project.yml (xcodegen '"$XCODEGEN_VERSION"')'
+            printf '::error title=Generated pbxproj drift::project.pbxproj is not reproducible from project.yml (xcodegen %s)\n' "$XCODEGEN_VERSION"
             git -C "$GITHUB_WORKSPACE" diff --stat -- DevPulseNative/DevPulseNative.xcodeproj
             exit 1
           fi
@@ -125,7 +149,7 @@ jobs:
             git -C "$GITHUB_WORKSPACE" status --porcelain -- \
               DevPulseNative/DevPulseNative.xcodeproj
             if [ "$XCODEGEN_VERSION" = "$XCODEGEN_GENERATED_WITH" ]; then
-              echo '::warning title=xcodegen scheme drift::regenerated schemes differ from the committed ones (xcodegen '"$XCODEGEN_VERSION"')'
+              printf '::warning title=xcodegen scheme drift::regenerated schemes differ from the committed ones (xcodegen %s)\n' "$XCODEGEN_VERSION"
             else
               echo "scheme drift not annotated: xcodegen $XCODEGEN_VERSION != $XCODEGEN_GENERATED_WITH"
             fi
@@ -146,11 +170,19 @@ jobs:
           restore-keys: |
             deriveddata-${{ runner.os }}-${{ runner.arch }}-
 
+      # TMPDIR is set per step, not at job level: `runner` is not a valid
+      # context for jobs.<job_id>.env. verify.sh writes its plain-text logs
+      # with `mktemp "${TMPDIR:-/tmp}/devpulse-*"`, so this puts them inside the
+      # upload path of the failure-only artifact step below.
       - name: Verify (build + full test suite)
+        env:
+          TMPDIR: ${{ runner.temp }}
         run: ./scripts/verify.sh final
 
       - name: Verify WidgetKit wiring
         timeout-minutes: 15
+        env:
+          TMPDIR: ${{ runner.temp }}
         run: ./scripts/verify.sh widgetkit
 
       # Cheap acceptance checks that AGENTS.md also lists.
@@ -172,16 +204,20 @@ jobs:
           restore-keys: |
             deriveddata-${{ runner.os }}-${{ runner.arch }}-
 
-      # verify.sh keeps its plain-text logs only when a run fails (a passing run
-      # deletes them), so this step usually has nothing to upload. `always()` is
-      # required because job-level timeouts end as `cancelled`, which a
-      # `failure()` condition would skip. TMPDIR above is what makes the glob
-      # match.
+      # verify.sh keeps its plain-text logs only when a run fails or times out
+      # (a passing run deletes them), so this only runs then. `cancelled()`
+      # covers a job-level timeout, which `failure()` alone would miss. The
+      # globs are the two verify.sh log names only: the same TMPDIR also holds
+      # the throwaway App Group container and a temporary profile file, which
+      # must not be uploaded.
       - name: Upload verify logs
-        if: always()
+        if: failure() || cancelled()
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: verify-logs
-          path: ${{ env.TMPDIR }}/devpulse-*
+          path: |
+            ${{ runner.temp }}/devpulse-build.*
+            ${{ runner.temp }}/devpulse-test.*
+            ${{ runner.temp }}/devpulse-widgetkit-*
           retention-days: 7
