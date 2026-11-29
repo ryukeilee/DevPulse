@@ -1,0 +1,115 @@
+name: macOS CI
+
+# Build + full test acceptance for the native macOS app and its WidgetKit
+# extension. Runs unsigned: `scripts/verify.sh` points the test host at a
+# throwaway App Group container and preferences suite, so no signing identity,
+# provisioning profile, or Apple account is required on the runner.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  # One run per branch; a newer push cancels the older, still-running one.
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: build + full test suite
+    runs-on: macos-15
+    timeout-minutes: 45
+
+    env:
+      # verify.sh: auto | signed | unsigned. Unsigned needs no local
+      # provisioning profiles; tests stay isolated from the real App Group.
+      DEVPULSE_SIGNING_MODE: unsigned
+      # Reused by the cache steps below and by every verify.sh invocation.
+      DERIVED_DATA_PATH: ${{ github.workspace }}/.ci-derived-data
+      # verify.sh already defaults to 300s / 600s, and falls back to running
+      # without `timeout` when the binary is missing; raise the test budget
+      # here because hosted runners are slower than the development machine.
+      BUILD_TIMEOUT: 900
+      TEST_TIMEOUT: 1800
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Report toolchain
+        run: |
+          sw_vers
+          uname -m
+          xcode-select -p
+          xcodebuild -version
+          xcodebuild -showsdks | head -20
+
+      - name: Install XcodeGen
+        run: |
+          set -euo pipefail
+          if command -v xcodegen >/dev/null 2>&1; then
+            echo "xcodegen is preinstalled: $(command -v xcodegen)"
+          else
+            echo "xcodegen not found; installing with Homebrew"
+            brew install xcodegen
+          fi
+          xcodegen --version
+
+      - name: Generate Xcode project
+        working-directory: DevPulseNative
+        run: |
+          set -euo pipefail
+          xcodegen generate
+          # project.yml's postGenCommand (scripts/ensure-app-groups-capability.sh)
+          # repairs the App Group capability and fails the step if it cannot.
+          # Re-assert the outcome here so a silent generator change is visible.
+          test -f DevPulseNative.xcodeproj/project.pbxproj
+          grep -Fq 'com.apple.ApplicationGroups' DevPulseNative.xcodeproj/project.pbxproj
+          if grep -Fq 'SystemCapabilities = "[\"com.apple.ApplicationGroups\"' \
+              DevPulseNative.xcodeproj/project.pbxproj; then
+            echo 'App Group capability was left in the malformed serialized form' >&2
+            exit 1
+          fi
+
+      # Cache failures must never fail the build, so every cache step is
+      # continue-on-error and the run only ever benefits from a hit.
+      - name: Restore DerivedData cache
+        id: deriveddata-cache
+        continue-on-error: true
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.DERIVED_DATA_PATH }}
+          key: deriveddata-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('DevPulseNative/project.yml', 'DevPulseNative/DevPulseNative.xcodeproj/project.pbxproj') }}
+          restore-keys: |
+            deriveddata-${{ runner.os }}-${{ runner.arch }}-
+
+      - name: Verify (build + full test suite)
+        run: ./scripts/verify.sh final
+
+      - name: Verify WidgetKit wiring
+        run: ./scripts/verify.sh widgetkit
+
+      - name: Save DerivedData cache
+        if: always() && steps.deriveddata-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.DERIVED_DATA_PATH }}
+          key: deriveddata-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('DevPulseNative/project.yml', 'DevPulseNative/DevPulseNative.xcodeproj/project.pbxproj') }}
+          restore-keys: |
+            deriveddata-${{ runner.os }}-${{ runner.arch }}-
+
+      - name: Upload build/test logs
+        if: failure()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-logs
+          path: |
+            .ci-derived-data/Logs/**/*.xcactivitylog
+          if-no-files-found: ignore
+          retention-days: 7

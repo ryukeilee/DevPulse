@@ -75,6 +75,8 @@ It does not:
 
 Changed files are shown as basenames only.
 
+DevPulse reads no environment variables or secret files: there is nothing to configure in a `.env` file before building or running, and the repository intentionally ships no `.env` template.
+
 ## Install And Run
 
 ### Prerequisites
