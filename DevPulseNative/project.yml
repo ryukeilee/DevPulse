@@ -54,7 +54,14 @@ targets:
     type: app-extension
     platform: macOS
     sources:
+      # DevPulseWidget.swift stays the @main entry point; the remaining files
+      # hold one responsibility each. Keep both source lists in sync.
       - path: Widget/DevPulseWidget.swift
+      - path: Widget/DevPulseWidgetSnapshot.swift
+      - path: Widget/DevPulseWidgetProvider.swift
+      - path: Widget/DevPulseWidgetVisuals.swift
+      - path: Widget/DevPulseWidgetCards.swift
+      - path: Widget/DevPulseWidgetFamilies.swift
       - path: Core/CommitReadinessEngine.swift
       - path: Core/CommitReadinessBadge.swift
       - path: Core/ActivityEvent.swift
@@ -96,6 +103,11 @@ targets:
       - path: DevPulseNativeTests
       - path: DevPulseNativeTests/ScanConcurrencyTests.swift
       - path: Widget/DevPulseWidget.swift
+      - path: Widget/DevPulseWidgetSnapshot.swift
+      - path: Widget/DevPulseWidgetProvider.swift
+      - path: Widget/DevPulseWidgetVisuals.swift
+      - path: Widget/DevPulseWidgetCards.swift
+      - path: Widget/DevPulseWidgetFamilies.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: local.devpulse.DevPulseTests
