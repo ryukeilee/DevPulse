@@ -102,7 +102,7 @@ cd /tmp/devpulse-t0060-base-src
 
 输出：`[verify] Build succeeded`，`real 38.28`、`user 147.43`、`sys 11.80` 秒。两次均成功，但编译器/系统缓存与采样时负载不同，这两个冷 build 时间不是配对样本，不能据此声称 build 加速；候选也没有改 build 路径。
 
-候选 `DERIVED_DATA_PATH=/tmp/devpulse-t0060-candidate-dd ./scripts/verify.sh widgetkit` → `WidgetKit verification passed: 16 PASS, 0 FAIL`。`bash scripts/verify-build-consistency.sh` → `20 pass, 0 fail, 1 skip`（未给 `--app-path`，所以跳过构建包检查）。直接执行 `./scripts/verify-build-consistency.sh` 在该文件现有执行权限下返回 `126 Permission denied`，因此用 `bash` 调用现有脚本完成检查；未顺手修改其文件模式。
+候选 `DERIVED_DATA_PATH=/tmp/devpulse-t0060-candidate-dd ./scripts/verify.sh widgetkit` → `WidgetKit verification passed: 16 PASS, 0 FAIL`。`bash scripts/verify-build-consistency.sh` → `20 pass, 0 fail, 1 skip`（未给 `--app-path`，所以跳过构建包检查）。直接执行 `./scripts/verify-build-consistency.sh` 当时在该文件的执行权限下返回 `126 Permission denied`，因此用 `bash` 调用完成检查，未在该轮修改其文件模式（该脚本的执行位已在后续 PR 中修正为 `100755`）。
 
 ## 环境、边界与风险
 

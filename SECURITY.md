@@ -4,7 +4,7 @@
 
 Do not commit credentials, tokens, private keys, certificates, production database dumps, or personal data.
 
-Use local `.env` files for real secrets. Keep `.env.example` limited to placeholder names and safe defaults.
+Do not commit any `.env*` file. The repository ships no `.env` template: there are no credentials to configure, and running the app needs no environment variables. (Tests may point the app at a scratch App Group through the test-only `DEVPULSE_APP_GROUP_*` overrides; see `docs/test-signing-modes.md`.)
 
 Before pushing, run:
 
