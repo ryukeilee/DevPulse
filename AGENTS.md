@@ -51,7 +51,7 @@ Preserve these boundaries unless the task explicitly changes product scope:
 │   ├── build-and-install.sh         # 通用多项目签名安装脚本（DevPulse/TinyBuddy 等）
 │   └── build-and-install.sh.disabled  # replaced by install-and-self-check.sh
 ├── .github/
-│   └── workflows/ci.yml       # macOS CI: xcodegen generate + verify.sh final (unsigned)
+│   └── workflows/ci.yml       # macOS CI: xcodegen generate (drift gate) + verify.sh final/widgetkit + config & timeline checks, unsigned
 ├── docs/
 │   ├── README.md              # documentation index (acceptance, perf baselines, evidence)
 │   └── widgetkit-troubleshooting.md

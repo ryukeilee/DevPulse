@@ -71,7 +71,7 @@
 ### Documentation, CI 与开发工具
 
 - 新增文档索引 [docs/README.md](docs/README.md)。
-- 新增 macOS CI 工作流：`xcodegen generate` + `./scripts/verify.sh final` + Widget 接线检查，无需签名证书。
+- 新增 macOS CI 工作流：`xcodegen generate`（含工程漂移门禁）+ `./scripts/verify.sh final`（完整测试）+ Widget 接线检查 + 构建配置与活动时间线检查，全程 unsigned，无需签名证书。
 - 测试与真实 App Group 隔离：`test` / `final` 使用一次性容器与偏好域（`e221536`，见 [docs/test-signing-modes.md](docs/test-signing-modes.md)）。
 - `verify.sh` 支持可选的签名测试环境（`3775025`、`42ff685`）。
 - `verify.sh` 增加可移植 `timeout` 降级，恢复最小 PATH 环境的构建入口（`ab4fcca`），并补回执行位（`4c5c6b7`）。

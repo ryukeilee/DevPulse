@@ -1,6 +1,8 @@
 name: macOS CI
 
-# Build + test acceptance for the native macOS app and its WidgetKit extension.
+# Acceptance for the native macOS app and its WidgetKit extension:
+#   xcodegen generate -> verify.sh final -> verify.sh widgetkit
+#   -> build-consistency + activity-timeline checks
 # Runs unsigned: `scripts/verify.sh` points the test host at a throwaway App
 # Group container and preferences suite, so no signing identity, provisioning
 # profile, or Apple account is required on the runner.
@@ -22,7 +24,7 @@ concurrency:
 
 jobs:
   verify:
-    name: verify.sh final + widget wiring
+    name: verify.sh final + widget wiring + config checks
     runs-on: macos-15
     # Keep the job budget above BUILD_TIMEOUT + TEST_TIMEOUT (900 + 1800 = 45m)
     # so verify.sh's own watchdogs fire first and print the failure tail,
@@ -35,10 +37,18 @@ jobs:
       DEVPULSE_SIGNING_MODE: unsigned
       # Reused by the cache steps below and by every verify.sh invocation.
       DERIVED_DATA_PATH: ${{ github.workspace }}/.ci-derived-data
+      # verify.sh writes its plain-text build/test logs with `mktemp
+      # "${TMPDIR:-/tmp}/devpulse-*"`. Pointing TMPDIR at runner.temp keeps
+      # them inside the upload path below, so a failed run stays diagnosable.
+      TMPDIR: ${{ runner.temp }}
       # verify.sh defaults to 300/600. Hosted runners are slower than a
       # development machine, so give build and the full suite more room.
       BUILD_TIMEOUT: 900
       TEST_TIMEOUT: 1800
+      # The xcodegen release that produced the committed .xcodeproj. Homebrew
+      # cannot pin a version, so when the runner resolves a different one, the
+      # scheme drift report below is logged instead of annotated.
+      XCODEGEN_GENERATED_WITH: "2.49.0"
 
     steps:
       - name: Checkout
@@ -53,21 +63,26 @@ jobs:
           xcodebuild -showsdks | head -20
 
       - name: Install XcodeGen
+        id: xcodegen
         run: |
           set -euo pipefail
           if command -v xcodegen >/dev/null 2>&1; then
             echo "xcodegen is preinstalled: $(command -v xcodegen)"
           else
             echo "xcodegen not found; installing with Homebrew"
-            # Homebrew serves the current stable release and cannot pin a
-            # version, so the generated output is version-dependent. The
-            # drift check below reports that version for diagnosis.
             brew install xcodegen
           fi
-          xcodegen --version
+          version="$(xcodegen --version | sed -n 's/^Version: //p')"
+          echo "xcodegen version: $version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [ "$version" != "$XCODEGEN_GENERATED_WITH" ]; then
+            echo "::notice title=xcodegen version differs::installed $version, committed project generated with $XCODEGEN_GENERATED_WITH; scheme drift is logged, not annotated"
+          fi
 
       - name: Generate Xcode project
         working-directory: DevPulseNative
+        env:
+          XCODEGEN_VERSION: ${{ steps.xcodegen.outputs.version }}
         run: |
           set -euo pipefail
           xcodegen generate
@@ -89,23 +104,31 @@ jobs:
           # plain `verify.sh` builds locally, so it must stay reproducible from
           # project.yml. Fail on drift in the build-defining file: otherwise a
           # change to the committed .xcodeproj alone would be silently
-          # overwritten here while a forgotten regeneration would pass CI and
-          # fail locally.
+          # overwritten here, while a forgotten regeneration would pass CI and
+          # fail locally. If an xcodegen upgrade ever changes this file's
+          # layout, the fix is to regenerate and commit it in the same change.
           if ! git -C "$GITHUB_WORKSPACE" diff --quiet -- \
               DevPulseNative/DevPulseNative.xcodeproj/project.pbxproj; then
-            echo '::error title=Generated pbxproj drift::project.pbxproj is not reproducible from project.yml (xcodegen '"$(xcodegen --version)"')'
+            echo '::error title=Generated pbxproj drift::project.pbxproj is not reproducible from project.yml (xcodegen '"$XCODEGEN_VERSION"')'
             git -C "$GITHUB_WORKSPACE" diff --stat -- DevPulseNative/DevPulseNative.xcodeproj
             exit 1
           fi
 
-          # Scheme/workspace output varies between xcodegen releases (for
-          # example the scheme buildArchitectures attribute) and does not change
-          # what xcodebuild builds, so drift there is reported, not fatal.
+          # Scheme/workspace output varies between xcodegen releases (the 2.49
+          # scheme carries a buildArchitectures attribute 2.48 does not) and
+          # does not change what xcodebuild builds, so drift there is reported
+          # but never fatal - and only annotated when the generator matches the
+          # release that produced the committed project, so a runner-side
+          # version bump cannot spam the run with warnings.
           if [ -n "$(git -C "$GITHUB_WORKSPACE" status --porcelain -- \
               DevPulseNative/DevPulseNative.xcodeproj)" ]; then
-            echo '::warning title=xcodegen scheme drift::Regenerated schemes differ from the committed ones (xcodegen '"$(xcodegen --version)"'); see git status below'
             git -C "$GITHUB_WORKSPACE" status --porcelain -- \
               DevPulseNative/DevPulseNative.xcodeproj
+            if [ "$XCODEGEN_VERSION" = "$XCODEGEN_GENERATED_WITH" ]; then
+              echo '::warning title=xcodegen scheme drift::regenerated schemes differ from the committed ones (xcodegen '"$XCODEGEN_VERSION"')'
+            else
+              echo "scheme drift not annotated: xcodegen $XCODEGEN_VERSION != $XCODEGEN_GENERATED_WITH"
+            fi
           fi
 
       # Cache failures must never fail the build, so every cache/artifact step
@@ -116,7 +139,10 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ env.DERIVED_DATA_PATH }}
-          key: deriveddata-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('DevPulseNative/project.yml', 'DevPulseNative/DevPulseNative.xcodeproj/project.pbxproj') }}
+          # The key covers the project definition and every Swift source, so a
+          # source change rotates the cache instead of silently reusing a
+          # frozen build product for the whole life of one project.yml.
+          key: deriveddata-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('DevPulseNative/**/*.swift', 'DevPulseNative/project.yml', 'DevPulseNative/DevPulseNative.xcodeproj/project.pbxproj') }}
           restore-keys: |
             deriveddata-${{ runner.os }}-${{ runner.arch }}-
 
@@ -127,38 +153,35 @@ jobs:
         timeout-minutes: 15
         run: ./scripts/verify.sh widgetkit
 
-      # Cheap acceptance checks that AGENTS.md also lists; the build-consistency
-      # script is not executable in the repository, so call it through bash.
+      # Cheap acceptance checks that AGENTS.md also lists.
       - name: Verify build config consistency
-        run: bash scripts/verify-build-consistency.sh
+        run: ./scripts/verify-build-consistency.sh
 
       - name: Verify activity timeline logic
         run: ./scripts/verify-activity-timeline.sh
 
       # Only cache a complete, successful run: a failed or cancelled build
-      # leaves partial DerivedData, and the key does not include Swift sources,
-      # so that state would otherwise be restored by later commits.
+      # leaves partial DerivedData behind.
       - name: Save DerivedData cache
         if: success() && steps.deriveddata-cache.outputs.cache-hit != 'true'
         continue-on-error: true
         uses: actions/cache@v4
         with:
           path: ${{ env.DERIVED_DATA_PATH }}
-          key: deriveddata-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('DevPulseNative/project.yml', 'DevPulseNative/DevPulseNative.xcodeproj/project.pbxproj') }}
+          key: deriveddata-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('DevPulseNative/**/*.swift', 'DevPulseNative/project.yml', 'DevPulseNative/DevPulseNative.xcodeproj/project.pbxproj') }}
           restore-keys: |
             deriveddata-${{ runner.os }}-${{ runner.arch }}-
 
-      # verify.sh writes its plain-text build/test logs to $TMPDIR, not to
-      # DerivedData; upload those so a failed run stays diagnosable. `always()`
-      # is required because job-level timeouts end as `cancelled`, which a
-      # `failure()` condition would skip.
+      # verify.sh keeps its plain-text logs only when a run fails (a passing run
+      # deletes them), so this step usually has nothing to upload. `always()` is
+      # required because job-level timeouts end as `cancelled`, which a
+      # `failure()` condition would skip. TMPDIR above is what makes the glob
+      # match.
       - name: Upload verify logs
         if: always()
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: verify-logs
-          path: |
-            ${{ runner.temp }}/devpulse-*
-            ${{ env.DERIVED_DATA_PATH }}/Logs/Test/*.xcactivitylog
+          path: ${{ env.TMPDIR }}/devpulse-*
           retention-days: 7

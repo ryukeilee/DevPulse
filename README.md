@@ -75,7 +75,7 @@ It does not:
 
 Changed files are shown as basenames only.
 
-Running DevPulse needs no environment variables, `.env` file, or secret: there is nothing to configure before building or launching, and the repository intentionally ships no `.env` template. (The only environment variables the code honours are the test-only `DEVPULSE_APP_GROUP_*` overrides that keep tests off your real App Group; see [docs/test-signing-modes.md](docs/test-signing-modes.md). Normal use never needs them.)
+Running DevPulse needs no environment variables, `.env` file, or secret: there is nothing to configure before building or launching, and the repository intentionally ships no `.env` template. Tests can point the app at a scratch App Group through the test-only `DEVPULSE_APP_GROUP_*` overrides described in [docs/test-signing-modes.md](docs/test-signing-modes.md); normal use never needs them.
 
 ## Install And Run
 
