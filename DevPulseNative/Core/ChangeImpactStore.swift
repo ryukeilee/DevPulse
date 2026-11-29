@@ -105,8 +105,9 @@ final class ChangeImpactStore: @unchecked Sendable {
     // MARK: - Initialization
 
     init(fileURL: URL? = nil, config: Configuration = .default) {
-        let url = fileURL ?? (SharedSnapshotLocation.containerURL?.appendingPathComponent(Self.fileName))
-        ?? FileManager.default.temporaryDirectory.appendingPathComponent(Self.fileName)
+        let url =
+            fileURL ?? (SharedSnapshotLocation.containerURL?.appendingPathComponent(Self.fileName))
+            ?? FileManager.default.temporaryDirectory.appendingPathComponent(Self.fileName)
 
         self.fileURL = url
         self.config = config
@@ -137,7 +138,8 @@ final class ChangeImpactStore: @unchecked Sendable {
 
             // Check compaction
             let totalAnalyses = self.container.analysesByRepo.values.reduce(0) { $0 + $1.count }
-            let shouldCompact = self.writeCountSinceLastCompaction >= self.config.compactionInterval
+            let shouldCompact =
+                self.writeCountSinceLastCompaction >= self.config.compactionInterval
                 && Double(totalAnalyses) > self.config.compactionThreshold * Double(self.config.maxTotalAnalyses)
 
             if shouldCompact || totalAnalyses > self.config.maxTotalAnalyses {
@@ -215,13 +217,14 @@ final class ChangeImpactStore: @unchecked Sendable {
                 }
             }
             self.container.analysesByRepo = rebuilt
-            self.container.migrationLog.append(MigrationRecord(
-                fromVersion: before,
-                toVersion: 1,
-                migratedAt: ISO8601DateFormatter().string(from: Date()),
-                recordCount: rebuilt.values.reduce(0) { $0 + $1.count },
-                success: true
-            ))
+            self.container.migrationLog.append(
+                MigrationRecord(
+                    fromVersion: before,
+                    toVersion: 1,
+                    migratedAt: ISO8601DateFormatter().string(from: Date()),
+                    recordCount: rebuilt.values.reduce(0) { $0 + $1.count },
+                    success: true
+                ))
 
             self.diagnostics.totalRebuilds += 1
             self.logger.debug("Rebuild store: \(before) → \(rebuilt.values.reduce(0) { $0 + $1.count }) records")
@@ -256,13 +259,14 @@ final class ChangeImpactStore: @unchecked Sendable {
             // v1 → latest migration
             self.container.schemaVersion = ChangeImpactSchema.version
 
-            self.container.migrationLog.append(MigrationRecord(
-                fromVersion: fromVersion,
-                toVersion: ChangeImpactSchema.version,
-                migratedAt: ISO8601DateFormatter().string(from: Date()),
-                recordCount: self.container.analysesByRepo.values.reduce(0) { $0 + $1.count },
-                success: true
-            ))
+            self.container.migrationLog.append(
+                MigrationRecord(
+                    fromVersion: fromVersion,
+                    toVersion: ChangeImpactSchema.version,
+                    migratedAt: ISO8601DateFormatter().string(from: Date()),
+                    recordCount: self.container.analysesByRepo.values.reduce(0) { $0 + $1.count },
+                    success: true
+                ))
 
             self.diagnostics.totalMigrations += 1
             let result = self.saveStore()
@@ -357,11 +361,14 @@ final class ChangeImpactStore: @unchecked Sendable {
             }
 
             if self.container.schemaVersion < ChangeImpactSchema.version {
-                self.logger.info("Store schema v\(self.container.schemaVersion) needs migration to v\(ChangeImpactSchema.version)")
+                self.logger.info(
+                    "Store schema v\(self.container.schemaVersion) needs migration to v\(ChangeImpactSchema.version)")
                 _ = self.migrateIfNeeded()
             }
 
-            self.logger.debug("Loaded store with \(self.totalAnalysisCount) analyses across \(self.container.analysesByRepo.keys.count) repos")
+            self.logger.debug(
+                "Loaded store with \(self.totalAnalysisCount) analyses across \(self.container.analysesByRepo.keys.count) repos"
+            )
         } catch {
             self.logger.error("Failed to load store: \(error.localizedDescription). Rebuilding from scratch.")
             self.container = StoreContainer.empty()

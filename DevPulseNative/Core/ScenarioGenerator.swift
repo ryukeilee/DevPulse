@@ -91,7 +91,9 @@ public enum ScenarioBuilder {
     }
 
     /// Create a large repository with many commits and files.
-    public static func largeRepo(fileCount: Int = 200, commitCount: Int = 50, label: String = "large") -> ScenarioEnvironment {
+    public static func largeRepo(fileCount: Int = 200, commitCount: Int = 50, label: String = "large")
+        -> ScenarioEnvironment
+    {
         let root = tempDir(label: label)
         let repo = root.appendingPathComponent("large-repo")
         createRepo(at: repo)

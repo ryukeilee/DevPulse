@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import Testing
 @testable import DevPulse
@@ -30,6 +31,33 @@ struct BuildConfigConsistencyTests {
         )
     }
 
+    @Test("App is a regular window app, not a menu-bar agent")
+    func windowAppActivationPolicy() {
+        let info = Bundle.main.infoDictionary ?? [:]
+        #expect(
+            info["LSUIElement"] == nil,
+            "LSUIElement must stay absent: DevPulse is a Dock-visible window app"
+        )
+    }
+
+    @Test("Re-opening a windowless app runs the reopen handler")
+    @MainActor
+    func reopenHandlerRunsForWindowlessApp() {
+        let delegate = StartupCommandDelegate()
+        var calls = 0
+        StartupCommandDelegate.reopenHandler = { calls += 1 }
+        defer { StartupCommandDelegate.reopenHandler = nil }
+
+        // With a visible window macOS restores it itself; the handler must not
+        // fire a redundant lifecycle refresh.
+        #expect(delegate.applicationShouldHandleReopen(NSApplication.shared, hasVisibleWindows: true))
+        #expect(calls == 0)
+
+        // Windowless (closed) app: the reopened-window refresh path must run.
+        #expect(delegate.applicationShouldHandleReopen(NSApplication.shared, hasVisibleWindows: false))
+        #expect(calls == 1)
+    }
+
     @Test("AppGroupStore constants match expected values")
     func appGroupConstants() {
         #expect(AppGroupStore.appGroupIdentifier == "group.local.devpulse")
@@ -55,18 +83,23 @@ struct BuildConfigConsistencyTests {
 
     @Test("Schema versions are consistent across RepositorySnapshotSchema and UnifiedLifecycleSchema")
     func schemaVersionConsistency() {
-        #expect(UnifiedLifecycleSchema.schemaVersion == RepositorySnapshotSchema.version,
-                "UnifiedLifecycleSchema.schemaVersion (\(UnifiedLifecycleSchema.schemaVersion)) must match RepositorySnapshotSchema.version (\(RepositorySnapshotSchema.version))")
-        #expect(UnifiedLifecycleSchema.oldestMigratableSchemaVersion == RepositorySnapshotSchema.oldestMigratableVersion,
-                "oldestMigratable versions must match")
+        #expect(
+            UnifiedLifecycleSchema.schemaVersion == RepositorySnapshotSchema.version,
+            "UnifiedLifecycleSchema.schemaVersion (\(UnifiedLifecycleSchema.schemaVersion)) must match RepositorySnapshotSchema.version (\(RepositorySnapshotSchema.version))"
+        )
+        #expect(
+            UnifiedLifecycleSchema.oldestMigratableSchemaVersion == RepositorySnapshotSchema.oldestMigratableVersion,
+            "oldestMigratable versions must match")
     }
 
     @Test("Storage format versions are consistent")
     func storageFormatConsistency() {
-        #expect(UnifiedLifecycleSchema.supportedStorageFormatVersion >= 1,
-                "Must support at least storage format v1")
-        #expect(UnifiedLifecycleSchema.storageFormatVersion == 1,
-                "Current storage format should be v1")
+        #expect(
+            UnifiedLifecycleSchema.supportedStorageFormatVersion >= 1,
+            "Must support at least storage format v1")
+        #expect(
+            UnifiedLifecycleSchema.storageFormatVersion == 1,
+            "Current storage format should be v1")
     }
 
     // ────────────────────────────────────────────────────────────────
@@ -179,8 +212,9 @@ struct BuildConfigConsistencyTests {
     func crossTargetSchemaConsistency() {
         // The snapshot schema version compiled into Core/Models.swift
         // must be used by both the app and Widget extension.
-        #expect(RepositorySnapshotSchema.version == 3,
-                "Current schema version is 3 — update this test when bumping")
+        #expect(
+            RepositorySnapshotSchema.version == 3,
+            "Current schema version is 3 — update this test when bumping")
         #expect(UnifiedLifecycleSchema.schemaVersion == RepositorySnapshotSchema.version)
     }
 }

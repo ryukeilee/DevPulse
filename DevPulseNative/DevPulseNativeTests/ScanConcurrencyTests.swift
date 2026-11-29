@@ -57,8 +57,9 @@ struct ScanRefreshCoordinatorTests {
         // Replace with second
         let second = coordinator.request(signature: sig2, forceRepositoryDiscovery: false, source: .manual)
         #expect(second == true)
-        #expect(coordinator.nextRequest?.signature == sig2,
-                "Queued request should be replaced by newer different-signature request")
+        #expect(
+            coordinator.nextRequest?.signature == sig2,
+            "Queued request should be replaced by newer different-signature request")
     }
 
     @Test("beginNext returns nil when nothing queued")
@@ -147,8 +148,9 @@ struct ScanRefreshCoordinatorTests {
         // Replace with manual (higher priority)
         let r2 = coordinator.request(signature: "s", forceRepositoryDiscovery: false, source: .manual)
         #expect(r2)
-        #expect(coordinator.nextRequest?.source == .manual,
-                "Merged request should preserve higher priority source")
+        #expect(
+            coordinator.nextRequest?.source == .manual,
+            "Merged request should preserve higher priority source")
     }
 
     @Test("Full lifecycle: request, beginNext, completeCurrent, request, beginNext")
@@ -186,8 +188,9 @@ struct ScanRefreshCoordinatorTests {
 
         // Queue sig1 again while running
         let r2 = coordinator.request(signature: "sig", forceRepositoryDiscovery: false, source: .timer)
-        #expect(r2 == false,
-                "Same-signature while running should be rejected")
+        #expect(
+            r2 == false,
+            "Same-signature while running should be rejected")
 
         // Complete current
         let cc = coordinator.completeCurrent()
@@ -203,8 +206,9 @@ struct ScanRefreshCoordinatorTests {
         // Replace with forced
         let r2 = coordinator.request(signature: "s", forceRepositoryDiscovery: true, source: .manual)
         #expect(r2)
-        #expect(coordinator.nextRequest?.forceRepositoryDiscovery == true,
-                "forceRepositoryDiscovery should be true after merge with forced request")
+        #expect(
+            coordinator.nextRequest?.forceRepositoryDiscovery == true,
+            "forceRepositoryDiscovery should be true after merge with forced request")
     }
 }
 
@@ -267,8 +271,9 @@ struct ProcessRunnerCancellationTests {
             timeout: 5,
             isCancelled: isCancelled
         )
-        #expect(result == .cancelled,
-                "Should return .cancelled when cancellation flag is raised during execution")
+        #expect(
+            result == .cancelled,
+            "Should return .cancelled when cancellation flag is raised during execution")
     }
 
     @Test("Timeout returns .timeout")
@@ -351,13 +356,15 @@ struct ScanRefreshCoordinatorMergingTests {
         // A lifecycle recovery request with the same signature should be preserved
         // because lifecycleRecovery.preservesSuccessorForMatchingRun is true
         let queued = coordinator.request(signature: sig, forceRepositoryDiscovery: false, source: .lifecycleRecovery)
-        #expect(queued == true,
-                "Lifecycle recovery should be preserved as successor when same signature is running")
+        #expect(
+            queued == true,
+            "Lifecycle recovery should be preserved as successor when same signature is running")
 
         // Complete current — should get the preserved lifecycle recovery
         let completed = coordinator.completeCurrent()
-        #expect(completed?.source == .lifecycleRecovery,
-                "Preserved lifecycle recovery should be returned from completeCurrent")
+        #expect(
+            completed?.source == .lifecycleRecovery,
+            "Preserved lifecycle recovery should be returned from completeCurrent")
     }
 
     @Test("DiscardScheduledAutomaticRequests clears automatic requests")
@@ -370,8 +377,9 @@ struct ScanRefreshCoordinatorMergingTests {
         #expect(coordinator.nextRequest?.isAutomatic == true)
 
         coordinator.discardScheduledAutomaticRequests()
-        #expect(coordinator.nextRequest == nil,
-                "Automatic request should be discarded")
+        #expect(
+            coordinator.nextRequest == nil,
+            "Automatic request should be discarded")
     }
 
     @Test("RetainOnlyRecovery replaces scheduled with recovery")

@@ -73,7 +73,7 @@ struct Workspace: Codable, Identifiable, Equatable, Sendable {
         let identity = [
             name,
             repositoryIDs.sorted().joined(separator: ","),
-            now
+            now,
         ].joined(separator: "\u{1F}")
         let digest = DigestHex.encode(SHA256.hash(data: Data(identity.utf8)))
         self.id = id ?? "ws-v1-\(digest)"
@@ -101,21 +101,24 @@ enum WorkspacePendingItemDrilldown {
         pendingItems: [PendingItem]
     ) -> [PendingItem] {
         guard workspaceItem.source == .workspaceDegraded,
-              let workspaceID = workspaceItem.workspaceID,
-              let workspace = workspaces.first(where: {
-                  $0.id == workspaceID && $0.autoSuggestConfirmed
-              }) else {
+            let workspaceID = workspaceItem.workspaceID,
+            let workspace = workspaces.first(where: {
+                $0.id == workspaceID && $0.autoSuggestConfirmed
+            })
+        else {
             return []
         }
 
         let memberIDs = Set(workspace.repositoryIDs)
         guard !memberIDs.isEmpty else { return [] }
 
-        return pendingItems
+        return
+            pendingItems
             .filter { item in
                 guard !isWorkspaceLevel(item.source),
-                      let repositoryID = item.repositoryID,
-                      memberIDs.contains(repositoryID) else {
+                    let repositoryID = item.repositoryID,
+                    memberIDs.contains(repositoryID)
+                else {
                     return false
                 }
                 return item.status == .active || item.status == .restored
@@ -257,13 +260,15 @@ final class WorkspaceStore: @unchecked Sendable {
     private var lastLoadResult: Result<WorkspaceArchive, WorkspaceStoreError>?
 
     init(fileURL: URL? = nil) {
-        let url = fileURL ?? (SharedSnapshotLocation.containerURL?.appendingPathComponent(Self.fileName))
-        ?? {
-            let fallback = FileManager.default.temporaryDirectory.appendingPathComponent(Self.fileName)
-            Logger(subsystem: "local.devpulse.app", category: "WorkspaceStore")
-                .warning("App Group container unavailable; falling back to /tmp. Data will not persist across reboots.")
-            return fallback
-        }()
+        let url =
+            fileURL ?? (SharedSnapshotLocation.containerURL?.appendingPathComponent(Self.fileName))
+            ?? {
+                let fallback = FileManager.default.temporaryDirectory.appendingPathComponent(Self.fileName)
+                Logger(subsystem: "local.devpulse.app", category: "WorkspaceStore")
+                    .warning(
+                        "App Group container unavailable; falling back to /tmp. Data will not persist across reboots.")
+                return fallback
+            }()
 
         self.fileURL = url
         self.lockURL = url.deletingLastPathComponent().appendingPathComponent(Self.lockFileName)
@@ -327,10 +332,11 @@ final class WorkspaceStore: @unchecked Sendable {
             }
 
             guard archive.schemaVersion <= WorkspaceArchive.currentSchemaVersion else {
-                return .failure(.schemaMismatch(
-                    expected: WorkspaceArchive.currentSchemaVersion,
-                    actual: archive.schemaVersion
-                ))
+                return .failure(
+                    .schemaMismatch(
+                        expected: WorkspaceArchive.currentSchemaVersion,
+                        actual: archive.schemaVersion
+                    ))
             }
 
             // Migrate if needed
@@ -481,7 +487,8 @@ final class WorkspaceStore: @unchecked Sendable {
         }
     }
 
-    func removeRepositoryIDs(_ ids: [String], from workspaceID: String) -> Result<WorkspaceArchive, WorkspaceStoreError> {
+    func removeRepositoryIDs(_ ids: [String], from workspaceID: String) -> Result<WorkspaceArchive, WorkspaceStoreError>
+    {
         switch load() {
         case .success(var archive):
             guard let idx = archive.workspaces.firstIndex(where: { $0.id == workspaceID }) else {
@@ -497,7 +504,9 @@ final class WorkspaceStore: @unchecked Sendable {
         }
     }
 
-    func moveRepository(id: String, from sourceID: String?, to targetID: String?) -> Result<WorkspaceArchive, WorkspaceStoreError> {
+    func moveRepository(id: String, from sourceID: String?, to targetID: String?) -> Result<
+        WorkspaceArchive, WorkspaceStoreError
+    > {
         switch load() {
         case .success(var archive):
             if let sourceID, let idx = archive.workspaces.firstIndex(where: { $0.id == sourceID }) {
@@ -521,7 +530,8 @@ final class WorkspaceStore: @unchecked Sendable {
         switch load() {
         case .success(var archive):
             guard let fromIdx = archive.workspaces.firstIndex(where: { $0.id == fromID }),
-                  let intoIdx = archive.workspaces.firstIndex(where: { $0.id == intoID }) else {
+                let intoIdx = archive.workspaces.firstIndex(where: { $0.id == intoID })
+            else {
                 return .failure(.writeFailed("one or both workspaces not found"))
             }
             let from = archive.workspaces[fromIdx]
@@ -657,9 +667,10 @@ enum WorkspaceIdentityResolver {
             }
             // Repo was re-cloned at same path (path still exists but ID changed)
             if FileManager.default.fileExists(atPath: canonicalOld),
-               let snap = currentSnapshots.first(where: {
-                   RepositoryIdentity.canonicalPath($0.path) == canonicalOld
-               }) {
+                let snap = currentSnapshots.first(where: {
+                    RepositoryIdentity.canonicalPath($0.path) == canonicalOld
+                })
+            {
                 migrations[oldID] = snap.id
             }
         }

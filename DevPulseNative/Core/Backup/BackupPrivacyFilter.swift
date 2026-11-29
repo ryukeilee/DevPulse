@@ -59,7 +59,7 @@ enum BackupPrivacyFilter {
         // Replace /Users/username with ~
         let homePatterns = [
             NSHomeDirectory(),
-            FileManager.default.homeDirectoryForCurrentUser.path
+            FileManager.default.homeDirectoryForCurrentUser.path,
         ]
         for home in Set(homePatterns).filter({ !$0.isEmpty }) {
             result = result.replacingOccurrences(of: home, with: "~")
@@ -116,7 +116,7 @@ enum BackupPrivacyFilter {
             "snapshotFilePath",
             "lastWidgetReloadDetail",
             "lastSnapshotStoreDetail",
-            "validationIssues"
+            "validationIssues",
         ]
         for key in diagnosticKeys {
             result = result.replacingOccurrences(

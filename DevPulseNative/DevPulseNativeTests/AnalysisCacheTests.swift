@@ -16,8 +16,9 @@ struct AnalysisCacheTests {
             analyzedAt: ISO8601DateFormatter().string(from: Date()),
             baselineState: .none(),
             changes: (0..<changeCount).map { i in
-                ChangeEntry(filePath: "f\(i).swift", relativePath: "f\(i).swift", changeKind: .modified,
-                           category: .source, isStaged: false, commitID: nil, commitSummary: nil)
+                ChangeEntry(
+                    filePath: "f\(i).swift", relativePath: "f\(i).swift", changeKind: .modified,
+                    category: .source, isStaged: false, commitID: nil, commitSummary: nil)
             },
             modules: [],
             impactEdges: [],
@@ -30,18 +31,22 @@ struct AnalysisCacheTests {
         )
     }
 
-    private func makeKey(repoID: String = "test-repo", branch: String = "main", status: String = "clean") -> InvalidationKey {
+    private func makeKey(repoID: String = "test-repo", branch: String = "main", status: String = "clean")
+        -> InvalidationKey
+    {
         InvalidationKey(
             repositoryID: repoID,
-            currentBranchHash: InvalidationKey.compute(for: ChangeCollectionInput(
-                repositoryPath: "/path", branch: branch, status: .clean,
-                modifiedFiles: [], addedFiles: [], deletedFiles: [],
-                untrackedFiles: [], conflictedFiles: [],
-                stagedFiles: [], unstagedFiles: [],
-                lastCommitID: nil, lastCommitSummary: nil,
-                aheadCount: nil, behindCount: nil, hasUpstream: nil,
-                workspaceKind: nil, recentCommits: nil
-            )).currentBranchHash,
+            currentBranchHash: InvalidationKey.compute(
+                for: ChangeCollectionInput(
+                    repositoryPath: "/path", branch: branch, status: .clean,
+                    modifiedFiles: [], addedFiles: [], deletedFiles: [],
+                    untrackedFiles: [], conflictedFiles: [],
+                    stagedFiles: [], unstagedFiles: [],
+                    lastCommitID: nil, lastCommitSummary: nil,
+                    aheadCount: nil, behindCount: nil, hasUpstream: nil,
+                    workspaceKind: nil, recentCommits: nil
+                )
+            ).currentBranchHash,
             statusHash: status,
             modifiedFilesHash: "",
             lastCommitHash: nil,
@@ -151,8 +156,10 @@ struct AnalysisCacheTests {
         let cache = AnalysisCache()
         let key = makeKey()
 
-        cache.set(repositoryID: "repo-1", snapshot: makeSnapshot(repoID: "repo-1"), key: key, generation: 0, isChanged: true)
-        cache.set(repositoryID: "repo-2", snapshot: makeSnapshot(repoID: "repo-2"), key: key, generation: 0, isChanged: true)
+        cache.set(
+            repositoryID: "repo-1", snapshot: makeSnapshot(repoID: "repo-1"), key: key, generation: 0, isChanged: true)
+        cache.set(
+            repositoryID: "repo-2", snapshot: makeSnapshot(repoID: "repo-2"), key: key, generation: 0, isChanged: true)
         #expect(cache.count == 2)
 
         cache.clear()

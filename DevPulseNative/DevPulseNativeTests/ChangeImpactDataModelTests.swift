@@ -271,12 +271,15 @@ struct ChangeImpactDataModelTests {
             scopeKind: .repository,
             level: .blocked,
             signals: [
-                ReadinessSignal(id: "s1", kind: .uncommittedChanges, level: .blocked,
-                               title: "Blocked", explanation: "", evidence: [], sourceRepositoryID: nil),
-                ReadinessSignal(id: "s2", kind: .behindBaseline, level: .attention,
-                               title: "Attention", explanation: "", evidence: [], sourceRepositoryID: nil),
-                ReadinessSignal(id: "s3", kind: .mergeConflict, level: .blocked,
-                               title: "Also Blocked", explanation: "", evidence: [], sourceRepositoryID: nil),
+                ReadinessSignal(
+                    id: "s1", kind: .uncommittedChanges, level: .blocked,
+                    title: "Blocked", explanation: "", evidence: [], sourceRepositoryID: nil),
+                ReadinessSignal(
+                    id: "s2", kind: .behindBaseline, level: .attention,
+                    title: "Attention", explanation: "", evidence: [], sourceRepositoryID: nil),
+                ReadinessSignal(
+                    id: "s3", kind: .mergeConflict, level: .blocked,
+                    title: "Also Blocked", explanation: "", evidence: [], sourceRepositoryID: nil),
             ],
             summary: "Summary",
             primaryExplanation: "Explanation",
@@ -299,13 +302,15 @@ struct ChangeImpactDataModelTests {
             analyzedAt: ISO8601DateFormatter().string(from: Date()),
             baselineState: .none(),
             changes: [
-                ChangeEntry(filePath: "f1.swift", relativePath: "f1.swift", changeKind: .modified,
-                           category: .source, isStaged: false, commitID: nil, commitSummary: nil)
+                ChangeEntry(
+                    filePath: "f1.swift", relativePath: "f1.swift", changeKind: .modified,
+                    category: .source, isStaged: false, commitID: nil, commitSummary: nil)
             ],
             modules: [
-                AffectedModule(id: "m1", name: "App", repositoryID: "repo-1", kind: .app,
-                              changeCount: 1, categoryBreakdown: [:], directChanges: ["f1.swift"],
-                              propagatedFrom: [], confidence: .direct, evidence: [])
+                AffectedModule(
+                    id: "m1", name: "App", repositoryID: "repo-1", kind: .app,
+                    changeCount: 1, categoryBreakdown: [:], directChanges: ["f1.swift"],
+                    propagatedFrom: [], confidence: .direct, evidence: [])
             ],
             impactEdges: [],
             scope: .singleFile,
@@ -396,7 +401,9 @@ struct ChangeImpactDataModelTests {
 
     @Test("ModuleKind display names")
     func moduleKindDisplayNames() {
-        for kind in [ModuleKind.app, .framework, .library, .testTarget, .widgetExtension, .package, .workspace, .unknown] {
+        for kind in [
+            ModuleKind.app, .framework, .library, .testTarget, .widgetExtension, .package, .workspace, .unknown,
+        ] {
             #expect(!kind.displayName.isEmpty)
         }
         #expect(ModuleKind.app.displayName == "应用")
@@ -407,7 +414,9 @@ struct ChangeImpactDataModelTests {
 
     @Test("DependencyKind display names")
     func dependencyKindDisplayNames() {
-        for kind in [DependencyKind.import, .targetDependency, .packageDependency, .workspaceMember, .fileReference, .inferred] {
+        for kind in [
+            DependencyKind.import, .targetDependency, .packageDependency, .workspaceMember, .fileReference, .inferred,
+        ] {
             #expect(!kind.displayName.isEmpty)
         }
     }

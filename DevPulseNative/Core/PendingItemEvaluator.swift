@@ -114,8 +114,9 @@ private struct OwnerKey: Hashable {
 private func isEarlierPrevious(_ lhs: PendingItem, _ rhs: PendingItem) -> Bool {
     if lhs.firstDetectedAt != rhs.firstDetectedAt {
         if let lhsDate = DateFormatting.date(from: lhs.firstDetectedAt),
-           let rhsDate = DateFormatting.date(from: rhs.firstDetectedAt),
-           lhsDate != rhsDate {
+            let rhsDate = DateFormatting.date(from: rhs.firstDetectedAt),
+            lhsDate != rhsDate
+        {
             return lhsDate < rhsDate
         }
         return lhs.firstDetectedAt < rhs.firstDetectedAt
@@ -127,8 +128,9 @@ private func isEarlierPrevious(_ lhs: PendingItem, _ rhs: PendingItem) -> Bool {
 /// offset cannot invert the order, then by string when a value is not parseable.
 private func earlierTimestamp(_ lhs: String, _ rhs: String) -> String {
     if let lhsDate = DateFormatting.date(from: lhs),
-       let rhsDate = DateFormatting.date(from: rhs),
-       lhsDate != rhsDate {
+        let rhsDate = DateFormatting.date(from: rhs),
+        lhsDate != rhsDate
+    {
         return lhsDate < rhsDate ? lhs : rhs
     }
     return lhs <= rhs ? lhs : rhs
@@ -138,8 +140,9 @@ private func earlierTimestamp(_ lhs: String, _ rhs: String) -> String {
 /// parse, otherwise by the raw value.
 private func isMoreRecentlyConfirmed(_ lhs: String, _ rhs: String) -> Bool {
     if let lhsDate = DateFormatting.date(from: lhs),
-       let rhsDate = DateFormatting.date(from: rhs),
-       lhsDate != rhsDate {
+        let rhsDate = DateFormatting.date(from: rhs),
+        lhsDate != rhsDate
+    {
         return lhsDate > rhsDate
     }
     return lhs > rhs
@@ -295,12 +298,13 @@ enum PendingItemEvaluator {
             if healthTrend != nil { firingCount += 1 }
 
             func run(_ source: PendingItemSource, _ candidate: PendingItem?) {
-                processRule(candidate: candidate,
-                            scope: .repository(source, repo.id),
-                            isSuperseded: candidate == nil ? firingCount > 0 : firingCount > 1,
-                            isRepositoryRule: true,
-                            previousByID: previousByID, previousByScope: previousByScope,
-                            context: context, state: &state)
+                processRule(
+                    candidate: candidate,
+                    scope: .repository(source, repo.id),
+                    isSuperseded: candidate == nil ? firingCount > 0 : firingCount > 1,
+                    isRepositoryRule: true,
+                    previousByID: previousByID, previousByScope: previousByScope,
+                    context: context, state: &state)
             }
 
             run(.dirtyWorkspace, dirtyWorkspace)
@@ -323,12 +327,13 @@ enum PendingItemEvaluator {
             let firingCount = (workspaceDegraded == nil ? 0 : 1) + (workspaceConflicts == nil ? 0 : 1)
 
             func run(_ source: PendingItemSource, _ candidate: PendingItem?) {
-                processRule(candidate: candidate,
-                            scope: .workspace(source, workspace.id),
-                            isSuperseded: candidate == nil ? firingCount > 0 : firingCount > 1,
-                            isRepositoryRule: false,
-                            previousByID: previousByID, previousByScope: previousByScope,
-                            context: context, state: &state)
+                processRule(
+                    candidate: candidate,
+                    scope: .workspace(source, workspace.id),
+                    isSuperseded: candidate == nil ? firingCount > 0 : firingCount > 1,
+                    isRepositoryRule: false,
+                    previousByID: previousByID, previousByScope: previousByScope,
+                    context: context, state: &state)
             }
 
             run(.workspaceDegraded, workspaceDegraded)
@@ -374,7 +379,8 @@ enum PendingItemEvaluator {
 
         for owner in ownerOrder {
             guard let matchingPrev = resolvablePreviousByOwner[owner],
-                  let liveIndices = liveIndicesByOwner[owner] else { continue }
+                let liveIndices = liveIndicesByOwner[owner]
+            else { continue }
             let targets = liveIndices.sorted { lhs, rhs in
                 let lhsRank = state.items[lhs].source.dispatchRank
                 let rhsRank = state.items[rhs].source.dispatchRank
@@ -390,7 +396,8 @@ enum PendingItemEvaluator {
                 // Skip a source that still produced a candidate (its rule handled
                 // it) and one the absent-candidate branch already resolved or kept.
                 guard !state.firingScopes.contains(prevScope),
-                      !state.absentScopes.contains(prevScope) else { continue }
+                    !state.absentScopes.contains(prevScope)
+                else { continue }
                 guard let targetIndex = targets.first(where: { state.items[$0].source != prev.source }) else {
                     continue
                 }
@@ -447,7 +454,8 @@ enum PendingItemEvaluator {
         }
 
         // Resolutions cancelled later in the evaluation never reach the caller.
-        let transitions = state.cancelledTransitionIndices.isEmpty
+        let transitions =
+            state.cancelledTransitionIndices.isEmpty
             ? state.transitions
             : state.transitions.enumerated()
                 .filter { !state.cancelledTransitionIndices.contains($0.offset) }
@@ -525,7 +533,8 @@ enum PendingItemEvaluator {
                 // One rule instance is handled once per evaluation: a duplicate
                 // repository occurrence must not archive a second copy.
                 guard state.absentScopes.insert(scope).inserted,
-                      state.itemIDs.insert(previous.id).inserted else { return }
+                    state.itemIDs.insert(previous.id).inserted
+                else { return }
                 // Register the position too, so a later dirty occurrence for the
                 // same repository replaces this entry instead of appending a
                 // second item with the same id.
@@ -544,7 +553,8 @@ enum PendingItemEvaluator {
                 return
             }
             guard state.absentScopes.insert(scope).inserted,
-                  state.itemIDs.insert(previous.id).inserted else { return }
+                state.itemIDs.insert(previous.id).inserted
+            else { return }
 
             let transition = PendingItemStatusTransition.evaluate(
                 current: previous,
@@ -575,7 +585,8 @@ enum PendingItemEvaluator {
         let previous = previousByID[candidate.id]
         let conditionChanged: Bool
         if let prev = previous {
-            conditionChanged = prev.severity != candidate.severity
+            conditionChanged =
+                prev.severity != candidate.severity
                 || prev.title != candidate.title
                 || (isRepositoryRule && prev.explanation != candidate.explanation)
         } else {
@@ -595,8 +606,9 @@ enum PendingItemEvaluator {
         if previous == nil { state.newCount += 1 }
         if transition.severityChanged {
             if let prevSeverity = transition.previousSeverity,
-               let newSeverity = transition.newSeverity,
-               newSeverity > prevSeverity {
+                let newSeverity = transition.newSeverity,
+                newSeverity > prevSeverity
+            {
                 state.escalatedCount += 1
             } else {
                 state.deescalatedCount += 1
@@ -659,8 +671,9 @@ enum PendingItemEvaluator {
         }
 
         // Check notification
-        if transition.to.allowsNotification &&
-            (previous == nil || transition.from != transition.to || transition.severityChanged) {
+        if transition.to.allowsNotification
+            && (previous == nil || transition.from != transition.to || transition.severityChanged)
+        {
             state.notifications.append((finalItem, transition, transition.reason))
         }
     }
@@ -674,7 +687,8 @@ enum PendingItemEvaluator {
         _ context: PendingItemEvaluationContext
     ) -> PendingItem? {
         // Condition: changed files > 0 or health signal present
-        let hasChanges = repo.resolvedDataSource == .current
+        let hasChanges =
+            repo.resolvedDataSource == .current
             && repo.status == .changed
             && repo.changedFileCount > 0
 
@@ -692,7 +706,8 @@ enum PendingItemEvaluator {
             severity = .low
         }
 
-        let evidence = health?.signals
+        let evidence =
+            health?.signals
             .filter { $0.kind == .dirtyWorkspaceDuration }
             .map { $0.evidence } ?? []
 
@@ -732,7 +747,8 @@ enum PendingItemEvaluator {
             severity = .low
         }
 
-        let evidence = health?.signals
+        let evidence =
+            health?.signals
             .filter { $0.kind == .unpushedCommitsDuration }
             .map { $0.evidence } ?? []
 
@@ -772,7 +788,8 @@ enum PendingItemEvaluator {
             severity = .low
         }
 
-        let evidence = health?.signals
+        let evidence =
+            health?.signals
             .filter { $0.kind == .behindRemoteDuration }
             .map { $0.evidence } ?? []
 
@@ -809,7 +826,8 @@ enum PendingItemEvaluator {
             severity = .medium
         }
 
-        let evidence = health?.signals
+        let evidence =
+            health?.signals
             .filter { $0.kind == .recurringConflicts }
             .map { $0.evidence } ?? []
 
@@ -834,8 +852,9 @@ enum PendingItemEvaluator {
         _ context: PendingItemEvaluationContext
     ) -> PendingItem? {
         guard repo.resolvedDataSource == .current,
-              repo.hasUpstream == false,
-              (repo.aheadCount ?? 0) > 0 || (repo.behindCount ?? 0) > 0 else {
+            repo.hasUpstream == false,
+            (repo.aheadCount ?? 0) > 0 || (repo.behindCount ?? 0) > 0
+        else {
             return nil
         }
 
@@ -862,7 +881,8 @@ enum PendingItemEvaluator {
 
         let sinceDate: Date
         if let unavailableSince = repo.unavailableSince,
-           let d = DateFormatting.date(from: unavailableSince) {
+            let d = DateFormatting.date(from: unavailableSince)
+        {
             sinceDate = d
         } else if let d = DateFormatting.date(from: repo.lastScannedAt) {
             sinceDate = d
@@ -888,7 +908,8 @@ enum PendingItemEvaluator {
             repositoryID: repo.id,
             repositoryName: repo.name,
             title: "仓库无法访问",
-            explanation: "仓库 \(repo.name) 从 \(DateFormatting.displayString(from: sinceDate)) 起不可访问，持续 \(formatDuration(duration))。",
+            explanation:
+                "仓库 \(repo.name) 从 \(DateFormatting.displayString(from: sinceDate)) 起不可访问，持续 \(formatDuration(duration))。",
             evidence: ["错误信息：\(repo.errorMessage ?? "未知")"],
             duration: max(0, duration)
         )
@@ -905,7 +926,8 @@ enum PendingItemEvaluator {
 
         let sinceDate: Date
         if let unavailableSince = repo.unavailableSince,
-           let d = DateFormatting.date(from: unavailableSince) {
+            let d = DateFormatting.date(from: unavailableSince)
+        {
             sinceDate = d
         } else if let d = DateFormatting.date(from: repo.lastScannedAt) {
             sinceDate = d
@@ -924,7 +946,8 @@ enum PendingItemEvaluator {
             repositoryID: repo.id,
             repositoryName: repo.name,
             title: "仓库已长期无法访问",
-            explanation: "仓库 \(repo.name) 从 \(DateFormatting.displayString(from: sinceDate)) 起已无法访问超过 7 天，持续 \(formatDuration(duration))。请在确认仓库本身已不存在后执行「清理」操作以移除跟踪。",
+            explanation:
+                "仓库 \(repo.name) 从 \(DateFormatting.displayString(from: sinceDate)) 起已无法访问超过 7 天，持续 \(formatDuration(duration))。请在确认仓库本身已不存在后执行「清理」操作以移除跟踪。",
             evidence: ["错误信息：\(repo.errorMessage ?? "未知")", "持续时间：\(formatDuration(duration))"],
             duration: max(0, duration)
         )
@@ -948,7 +971,8 @@ enum PendingItemEvaluator {
             severity = .low
         }
 
-        let evidence = health?.signals
+        let evidence =
+            health?.signals
             .filter { $0.kind == .frequentReadFailures }
             .map { $0.evidence } ?? []
 
@@ -972,7 +996,8 @@ enum PendingItemEvaluator {
     ) -> PendingItem? {
         guard cached?.creepingChanges == true else { return nil }
 
-        let evidence = health?.signals
+        let evidence =
+            health?.signals
             .filter { $0.kind == .creepingChanges }
             .map { $0.evidence } ?? []
 
@@ -1003,7 +1028,8 @@ enum PendingItemEvaluator {
             severity = .low
         }
 
-        let evidence = health?.signals
+        let evidence =
+            health?.signals
             .filter { $0.kind == .staleActivity }
             .map { $0.evidence } ?? []
 
@@ -1089,7 +1115,7 @@ enum PendingItemEvaluator {
                 "健康仓库：\(aggregation.healthyCount)",
                 "警告仓库：\(aggregation.warningCount)",
                 "错误仓库：\(aggregation.errorCount)",
-                "不可用仓库：\(aggregation.unavailableRepositoryCount)"
+                "不可用仓库：\(aggregation.unavailableRepositoryCount)",
             ],
             duration: 0
         )

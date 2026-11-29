@@ -18,18 +18,30 @@ struct RepositoryDiscoveryExperienceTests {
             var visited: [String] = []
             let result = ScanRootResolver.resolve(configuration, warningContext: context) {
                 visited.append($0.id)
-                return nil // Invalid bookmark falls back to the persisted path.
+                return nil  // Invalid bookmark falls back to the persisted path.
             }
             #expect(visited == entries.map(\.id))
-            #expect(result.roots == [fixture.path, missing, file.path].map { ScanLocationProvider.canonicalExistingFilePath($0) }.sorted())
+            #expect(
+                result.roots
+                    == [fixture.path, missing, file.path].map { ScanLocationProvider.canonicalExistingFilePath($0) }
+                    .sorted())
             #expect(result.warning == "检测到沙盒容器路径，已忽略。请把扫描目录改回真实用户目录。")
         }
-        let unavailable = ScanLocationConfiguration(enabledBuiltInPaths: [], customDirectories: [CustomScanDirectory(path: missing)])
-        #expect(ScanRootResolver.resolve(unavailable, warningContext: .settings) { _ in nil }.warning == "部分目录权限失效，请在 Settings 重新授权。")
-        #expect(ScanRootResolver.resolve(unavailable, warningContext: .scan) { _ in nil }.warning == "部分目录权限失效，请在设置中重新授权。")
-        let empty = ScanLocationConfiguration(enabledBuiltInPaths: [], customDirectories: [CustomScanDirectory(path: container)])
-        #expect(ScanRootResolver.resolve(empty, warningContext: .settings) { _ in nil }.warning == "未发现可用的扫描目录。请在 Settings 启用一个默认目录或添加真实的仓库根目录后再刷新。")
-        #expect(ScanRootResolver.resolve(empty, warningContext: .scan) { _ in nil }.warning == "没有找到可用的扫描目录。请在设置中添加一个真实的仓库根目录。")
+        let unavailable = ScanLocationConfiguration(
+            enabledBuiltInPaths: [], customDirectories: [CustomScanDirectory(path: missing)])
+        #expect(
+            ScanRootResolver.resolve(unavailable, warningContext: .settings) { _ in nil }.warning
+                == "部分目录权限失效，请在 Settings 重新授权。")
+        #expect(
+            ScanRootResolver.resolve(unavailable, warningContext: .scan) { _ in nil }.warning == "部分目录权限失效，请在设置中重新授权。")
+        let empty = ScanLocationConfiguration(
+            enabledBuiltInPaths: [], customDirectories: [CustomScanDirectory(path: container)])
+        #expect(
+            ScanRootResolver.resolve(empty, warningContext: .settings) { _ in nil }.warning
+                == "未发现可用的扫描目录。请在 Settings 启用一个默认目录或添加真实的仓库根目录后再刷新。")
+        #expect(
+            ScanRootResolver.resolve(empty, warningContext: .scan) { _ in nil }.warning
+                == "没有找到可用的扫描目录。请在设置中添加一个真实的仓库根目录。")
     }
 
     @Test func sharedRootResolverUsesResolvedBookmarkAndCanonicalizesAliases() throws {
@@ -37,10 +49,12 @@ struct RepositoryDiscoveryExperienceTests {
         defer { try? FileManager.default.removeItem(at: fixture) }
         let alias = fixture.appendingPathComponent("alias")
         try FileManager.default.createSymbolicLink(at: alias, withDestinationURL: fixture)
-        let configuration = ScanLocationConfiguration(enabledBuiltInPaths: [], customDirectories: [
-            CustomScanDirectory(path: fixture.appendingPathComponent("old").path),
-            CustomScanDirectory(path: alias.path)
-        ])
+        let configuration = ScanLocationConfiguration(
+            enabledBuiltInPaths: [],
+            customDirectories: [
+                CustomScanDirectory(path: fixture.appendingPathComponent("old").path),
+                CustomScanDirectory(path: alias.path),
+            ])
         let result = ScanRootResolver.resolve(configuration, warningContext: .scan) {
             $0.path.hasSuffix("/old") ? fixture : nil
         }
@@ -50,20 +64,25 @@ struct RepositoryDiscoveryExperienceTests {
 
     @Test func builtInMembershipMatchesExpandedSetWithoutCanonicalizingSymlinks() {
         let home = ScanLocationProvider.resolvedUserHomeDirectory()
-        let paths = ScanLocationProvider.builtInLocations + ScanLocationProvider.builtInAbsolute + [
-            "", "~", "~/Developer/child", "~/Developer/", " ~/Developer ",
-            home + "/Library/Containers/local.devpulse.app/Data/Projects",
-            home + "/Library/Containers/other.app/Data/Projects", "/tmp/Projects"
-        ]
+        let paths =
+            ScanLocationProvider.builtInLocations + ScanLocationProvider.builtInAbsolute + [
+                "", "~", "~/Developer/child", "~/Developer/", " ~/Developer ",
+                home + "/Library/Containers/local.devpulse.app/Data/Projects",
+                home + "/Library/Containers/other.app/Data/Projects", "/tmp/Projects",
+            ]
         for path in paths {
             let normalized = ScanLocationProvider.normalizePersistedPath(path)
-            #expect(ScanLocationProvider.isBuiltInPath(path) == ScanLocationProvider.builtInAbsoluteSet.contains(normalized))
+            #expect(
+                ScanLocationProvider.isBuiltInPath(path) == ScanLocationProvider.builtInAbsoluteSet.contains(normalized)
+            )
             if ScanLocationProvider.isBuiltInPath(path) {
                 #expect(ScanLocationProvider.canonicalExistingFilePath(path) == normalized)
             }
         }
         let enabled = ScanLocationProvider.builtInAbsoluteSet
-        let result = ScanRootResolver.resolve(ScanLocationConfiguration(enabledBuiltInPaths: enabled, customDirectories: []), warningContext: .scan) { _ in
+        let result = ScanRootResolver.resolve(
+            ScanLocationConfiguration(enabledBuiltInPaths: enabled, customDirectories: []), warningContext: .scan
+        ) { _ in
             Issue.record("No custom directories should be resolved")
             return nil
         }
@@ -82,9 +101,18 @@ struct RepositoryDiscoveryExperienceTests {
         let custom = root.appendingPathComponent("custom")
         try FileManager.default.createDirectory(at: custom, withIntermediateDirectories: true)
         let builtIn = ScanLocationProvider.expandTilde("~/Developer")
-        let config = ScanConfig(enabledBuiltInPaths: [], customPaths: [], maxDepth: ScanConfig.default.maxDepth, changedPreviewLimit: ScanConfig.default.changedPreviewLimit, maxConcurrentGitOps: ScanConfig.default.maxConcurrentGitOps, gitCommandTimeout: ScanConfig.default.gitCommandTimeout, scanTimeout: ScanConfig.default.scanTimeout, slowReposkipSeconds: ScanConfig.default.slowReposkipSeconds, activeRepoThreshold: ScanConfig.default.activeRepoThreshold)
+        let config = ScanConfig(
+            enabledBuiltInPaths: [], customPaths: [], maxDepth: ScanConfig.default.maxDepth,
+            changedPreviewLimit: ScanConfig.default.changedPreviewLimit,
+            maxConcurrentGitOps: ScanConfig.default.maxConcurrentGitOps,
+            gitCommandTimeout: ScanConfig.default.gitCommandTimeout, scanTimeout: ScanConfig.default.scanTimeout,
+            slowReposkipSeconds: ScanConfig.default.slowReposkipSeconds,
+            activeRepoThreshold: ScanConfig.default.activeRepoThreshold)
         defaults.set(try JSONEncoder().encode(config), forKey: "scan_config_json")
-        defaults.set(try JSONEncoder().encode([CustomScanDirectory(path: builtIn), CustomScanDirectory(path: custom.path, bookmarkData: Data([9]))]), forKey: "scan_directories_json")
+        defaults.set(
+            try JSONEncoder().encode([
+                CustomScanDirectory(path: builtIn), CustomScanDirectory(path: custom.path, bookmarkData: Data([9])),
+            ]), forKey: "scan_directories_json")
         let scheduler = ScanScheduler()
         #expect(scheduler.scanLocationConfiguration.enabledBuiltInPaths.isEmpty)
         #expect(scheduler.scanDirectories.count == 1)
@@ -99,7 +127,9 @@ struct RepositoryDiscoveryExperienceTests {
         let key = "scan_locations_v1_json"
         let previous = defaults.data(forKey: key)
         defer { restore(previous, forKey: key, in: defaults) }
-        defaults.set(try JSONEncoder().encode(ScanLocationConfiguration(enabledBuiltInPaths: [], customDirectories: [])), forKey: key)
+        defaults.set(
+            try JSONEncoder().encode(ScanLocationConfiguration(enabledBuiltInPaths: [], customDirectories: [])),
+            forKey: key)
         let recorder = ScanRequestRecorder()
         let scheduler = ScanScheduler { request in
             await recorder.record(request)
@@ -144,10 +174,12 @@ struct RepositoryDiscoveryExperienceTests {
         try FileManager.default.createDirectory(at: acceptedDirectory, withIntermediateDirectories: true)
 
         let recorder = ScanRequestRecorder()
-        let scheduler = ScanScheduler(commandMode: true, scanExecution: { request in
-            await recorder.record(request)
-            return (.empty(), [], [])
-        })
+        let scheduler = ScanScheduler(
+            commandMode: true,
+            scanExecution: { request in
+                await recorder.record(request)
+                return (.empty(), [], [])
+            })
         defer { scheduler.stopBackgroundScanning() }
 
         #expect(!scheduler.addCustomPath(missingDirectory.path))
@@ -182,13 +214,33 @@ struct RepositoryDiscoveryExperienceTests {
         let previousSnapshot = isolateSharedSnapshot()
         defer {
             restore(oldLocations, forKey: locationsKey, in: defaults)
-            if let oldSignature { defaults.set(oldSignature, forKey: discoveryKey) } else { defaults.removeObject(forKey: discoveryKey) }
+            if let oldSignature {
+                defaults.set(oldSignature, forKey: discoveryKey)
+            } else {
+                defaults.removeObject(forKey: discoveryKey)
+            }
             restoreSharedSnapshot(previousSnapshot)
         }
-        defaults.set(try JSONEncoder().encode(ScanLocationConfiguration(enabledBuiltInPaths: [], customDirectories: [CustomScanDirectory(path: canonical)])), forKey: locationsKey)
+        defaults.set(
+            try JSONEncoder().encode(
+                ScanLocationConfiguration(
+                    enabledBuiltInPaths: [], customDirectories: [CustomScanDirectory(path: canonical)])),
+            forKey: locationsKey)
         defaults.set(signature, forKey: discoveryKey)
         let now = DateFormatting.nowISO()
-        let snapshot = AppGroupData(schemaVersion: RepositorySnapshotSchema.version, generatedAt: now, writtenAt: now, lastSuccessfulRefreshAt: now, scanSummary: ScanSummary(totalRepositories: 1, changedRepositories: 0, totalChangedFiles: 0, errorRepositories: 0), repositories: [RepositorySnapshot(id: "startup-match", name: "startup-match", path: canonical, branch: "main", status: .clean, modifiedFileCount: 0, addedFileCount: 0, deletedFileCount: 0, untrackedFileCount: 0, stagedFileCount: 0, unstagedFileCount: 0, conflictedFileCount: 0, aheadCount: 0, changedFileCount: 0, changedFilesPreview: [], risk: .low, lastScannedAt: now, lastChangedAt: nil, errorMessage: nil, isPinned: false)])
+        let snapshot = AppGroupData(
+            schemaVersion: RepositorySnapshotSchema.version, generatedAt: now, writtenAt: now,
+            lastSuccessfulRefreshAt: now,
+            scanSummary: ScanSummary(
+                totalRepositories: 1, changedRepositories: 0, totalChangedFiles: 0, errorRepositories: 0),
+            repositories: [
+                RepositorySnapshot(
+                    id: "startup-match", name: "startup-match", path: canonical, branch: "main", status: .clean,
+                    modifiedFileCount: 0, addedFileCount: 0, deletedFileCount: 0, untrackedFileCount: 0,
+                    stagedFileCount: 0, unstagedFileCount: 0, conflictedFileCount: 0, aheadCount: 0,
+                    changedFileCount: 0, changedFilesPreview: [], risk: .low, lastScannedAt: now, lastChangedAt: nil,
+                    errorMessage: nil, isPinned: false)
+            ])
         _ = AppGroupStore.write(snapshot)
         let recorder = ScanRequestRecorder()
         let scheduler = ScanScheduler { request in
@@ -223,29 +275,32 @@ struct RepositoryDiscoveryExperienceTests {
             schemaVersion: RepositorySnapshotSchema.version,
             generatedAt: now,
             writtenAt: now,
-            scanSummary: ScanSummary(totalRepositories: 1, changedRepositories: 0, totalChangedFiles: 0, errorRepositories: 0),
-            repositories: [RepositorySnapshot(
-                id: "legacy-pin-id",
-                name: "legacy-pin-repo",
-                path: root.path,
-                branch: "main",
-                status: .clean,
-                modifiedFileCount: 0,
-                addedFileCount: 0,
-                deletedFileCount: 0,
-                untrackedFileCount: 0,
-                stagedFileCount: 0,
-                unstagedFileCount: 0,
-                conflictedFileCount: 0,
-                aheadCount: 0,
-                changedFileCount: 0,
-                changedFilesPreview: [],
-                risk: .low,
-                lastScannedAt: now,
-                lastChangedAt: nil,
-                errorMessage: nil,
-                isPinned: false
-            )]
+            scanSummary: ScanSummary(
+                totalRepositories: 1, changedRepositories: 0, totalChangedFiles: 0, errorRepositories: 0),
+            repositories: [
+                RepositorySnapshot(
+                    id: "legacy-pin-id",
+                    name: "legacy-pin-repo",
+                    path: root.path,
+                    branch: "main",
+                    status: .clean,
+                    modifiedFileCount: 0,
+                    addedFileCount: 0,
+                    deletedFileCount: 0,
+                    untrackedFileCount: 0,
+                    stagedFileCount: 0,
+                    unstagedFileCount: 0,
+                    conflictedFileCount: 0,
+                    aheadCount: 0,
+                    changedFileCount: 0,
+                    changedFilesPreview: [],
+                    risk: .low,
+                    lastScannedAt: now,
+                    lastChangedAt: nil,
+                    errorMessage: nil,
+                    isPinned: false
+                )
+            ]
         )
         _ = AppGroupStore.write(legacySnapshot)
         defaults.set(["legacy-pin-id", "legacy-unknown"], forKey: pinnedKey)
@@ -318,22 +373,25 @@ struct RepositoryDiscoveryExperienceTests {
             errorMessage: nil,
             isPinned: false
         )
-        _ = AppGroupStore.write(AppGroupData(
-            schemaVersion: RepositorySnapshotSchema.version,
-            generatedAt: now,
-            writtenAt: now,
-            scanSummary: ScanSummary.build(from: [repository]),
-            repositories: [repository],
-            recentActivityEvents: [ActivityEventSummary(
-                id: "ignored-summary",
-                repositoryID: repository.id,
-                repositoryName: repository.name,
-                kind: .workingTreeChanged,
-                occurredAt: now,
-                message: "ignored",
-                priority: ActivityEventKind.workingTreeChanged.priority
-            )]
-        ))
+        _ = AppGroupStore.write(
+            AppGroupData(
+                schemaVersion: RepositorySnapshotSchema.version,
+                generatedAt: now,
+                writtenAt: now,
+                scanSummary: ScanSummary.build(from: [repository]),
+                repositories: [repository],
+                recentActivityEvents: [
+                    ActivityEventSummary(
+                        id: "ignored-summary",
+                        repositoryID: repository.id,
+                        repositoryName: repository.name,
+                        kind: .workingTreeChanged,
+                        occurredAt: now,
+                        message: "ignored",
+                        priority: ActivityEventKind.workingTreeChanged.priority
+                    )
+                ]
+            ))
 
         let scheduler = ScanScheduler()
         defer { scheduler.stopBackgroundScanning() }
@@ -373,10 +431,11 @@ struct RepositoryDiscoveryExperienceTests {
             forKey: archiveKey
         )
         defaults.set(
-            try JSONEncoder().encode(ScanLocationConfiguration(
-                enabledBuiltInPaths: [],
-                customDirectories: [CustomScanDirectory(path: root.path)]
-            )),
+            try JSONEncoder().encode(
+                ScanLocationConfiguration(
+                    enabledBuiltInPaths: [],
+                    customDirectories: [CustomScanDirectory(path: root.path)]
+                )),
             forKey: locationsKey
         )
 
@@ -412,12 +471,21 @@ struct RepositoryDiscoveryExperienceTests {
         defer {
             restore(previousArchive, forKey: archiveKey, in: defaults)
             restore(previousLocations, forKey: locationsKey, in: defaults)
-            if let previousLegacy { defaults.set(previousLegacy, forKey: legacyKey) }
-            else { defaults.removeObject(forKey: legacyKey) }
-            if let previousDiscovered { defaults.set(previousDiscovered, forKey: discoveredKey) }
-            else { defaults.removeObject(forKey: discoveredKey) }
-            if let previousPins { defaults.set(previousPins, forKey: pinnedKey) }
-            else { defaults.removeObject(forKey: pinnedKey) }
+            if let previousLegacy {
+                defaults.set(previousLegacy, forKey: legacyKey)
+            } else {
+                defaults.removeObject(forKey: legacyKey)
+            }
+            if let previousDiscovered {
+                defaults.set(previousDiscovered, forKey: discoveredKey)
+            } else {
+                defaults.removeObject(forKey: discoveredKey)
+            }
+            if let previousPins {
+                defaults.set(previousPins, forKey: pinnedKey)
+            } else {
+                defaults.removeObject(forKey: pinnedKey)
+            }
             restoreSharedSnapshot(previousSnapshot)
         }
 
@@ -427,28 +495,33 @@ struct RepositoryDiscoveryExperienceTests {
         let repository = repositorySnapshot(path: canonicalPath)
         defaults.set(try JSONEncoder().encode(IgnoredRepositoryArchive(paths: [])), forKey: archiveKey)
         defaults.removeObject(forKey: legacyKey)
-        defaults.set(try JSONEncoder().encode(ScanLocationConfiguration(
-            enabledBuiltInPaths: [],
-            customDirectories: [CustomScanDirectory(path: canonicalPath)]
-        )), forKey: locationsKey)
+        defaults.set(
+            try JSONEncoder().encode(
+                ScanLocationConfiguration(
+                    enabledBuiltInPaths: [],
+                    customDirectories: [CustomScanDirectory(path: canonicalPath)]
+                )), forKey: locationsKey)
         defaults.set([canonicalPath], forKey: discoveredKey)
         defaults.set([RepositoryIdentity.id(for: canonicalPath)], forKey: pinnedKey)
-        _ = AppGroupStore.write(AppGroupData(
-            schemaVersion: RepositorySnapshotSchema.version,
-            generatedAt: DateFormatting.nowISO(),
-            writtenAt: DateFormatting.nowISO(),
-            scanSummary: ScanSummary.build(from: [repository]),
-            repositories: [repository],
-            recentActivityEvents: [ActivityEventSummary(
-                id: "ignored-event",
-                repositoryID: repository.id,
-                repositoryName: repository.name,
-                kind: .workingTreeChanged,
-                occurredAt: DateFormatting.nowISO(),
-                message: "ignored",
-                priority: ActivityEventKind.workingTreeChanged.priority
-            )]
-        ))
+        _ = AppGroupStore.write(
+            AppGroupData(
+                schemaVersion: RepositorySnapshotSchema.version,
+                generatedAt: DateFormatting.nowISO(),
+                writtenAt: DateFormatting.nowISO(),
+                scanSummary: ScanSummary.build(from: [repository]),
+                repositories: [repository],
+                recentActivityEvents: [
+                    ActivityEventSummary(
+                        id: "ignored-event",
+                        repositoryID: repository.id,
+                        repositoryName: repository.name,
+                        kind: .workingTreeChanged,
+                        occurredAt: DateFormatting.nowISO(),
+                        message: "ignored",
+                        priority: ActivityEventKind.workingTreeChanged.priority
+                    )
+                ]
+            ))
 
         let recorder = ScanRequestRecorder()
         let scheduler = ScanScheduler { request in
@@ -486,10 +559,16 @@ struct RepositoryDiscoveryExperienceTests {
         defer {
             restore(previousArchive, forKey: archiveKey, in: defaults)
             restore(previousLocations, forKey: locationsKey, in: defaults)
-            if let previousDiscovered { defaults.set(previousDiscovered, forKey: discoveredKey) }
-            else { defaults.removeObject(forKey: discoveredKey) }
-            if let previousPins { defaults.set(previousPins, forKey: pinnedKey) }
-            else { defaults.removeObject(forKey: pinnedKey) }
+            if let previousDiscovered {
+                defaults.set(previousDiscovered, forKey: discoveredKey)
+            } else {
+                defaults.removeObject(forKey: discoveredKey)
+            }
+            if let previousPins {
+                defaults.set(previousPins, forKey: pinnedKey)
+            } else {
+                defaults.removeObject(forKey: pinnedKey)
+            }
             restoreSharedSnapshot(previousSnapshot)
         }
 
@@ -519,10 +598,12 @@ struct RepositoryDiscoveryExperienceTests {
             repositories: [retainedUnavailable]
         )
         defaults.set(try JSONEncoder().encode(IgnoredRepositoryArchive(paths: [])), forKey: archiveKey)
-        defaults.set(try JSONEncoder().encode(ScanLocationConfiguration(
-            enabledBuiltInPaths: [],
-            customDirectories: [CustomScanDirectory(path: root.path)]
-        )), forKey: locationsKey)
+        defaults.set(
+            try JSONEncoder().encode(
+                ScanLocationConfiguration(
+                    enabledBuiltInPaths: [],
+                    customDirectories: [CustomScanDirectory(path: root.path)]
+                )), forKey: locationsKey)
         defaults.set([deleted.path, unavailable.path], forKey: discoveredKey)
         defaults.set([deleted.id, unavailable.id], forKey: pinnedKey)
 
@@ -538,10 +619,12 @@ struct RepositoryDiscoveryExperienceTests {
         scheduler.scanNow(forceRepositoryDiscovery: true)
         try await waitForSchedulerToFinish(scheduler)
 
-        #expect(scheduler.refreshPhase == .failure || scheduler.refreshPhase == .degraded,
-                "Expected failure or degraded phase")
+        #expect(
+            scheduler.refreshPhase == .failure || scheduler.refreshPhase == .degraded,
+            "Expected failure or degraded phase")
         #expect(scheduler.lastResult.repositories.map(\.path) == [RepositoryIdentity.canonicalPath(unavailablePath)])
-        #expect(!scheduler.lastResult.repositories.contains { $0.path == RepositoryIdentity.canonicalPath(deletedPath) })
+        #expect(
+            !scheduler.lastResult.repositories.contains { $0.path == RepositoryIdentity.canonicalPath(deletedPath) })
         #expect(!scheduler.pinnedRepoIDs.contains(deleted.id))
         #expect(scheduler.pinnedRepoIDs.contains(unavailable.id))
         // In command mode the scheduler manages pins in memory, so the
@@ -549,9 +632,10 @@ struct RepositoryDiscoveryExperienceTests {
         // Verify the shared snapshot was correctly persisted (async write).
         try? await Task.sleep(nanoseconds: 100_000_000)
         if let shared = try? AppGroupStore.read().get() {
-            #expect(shared.repositories.map(\.path) == [RepositoryIdentity.canonicalPath(unavailablePath)]
+            #expect(
+                shared.repositories.map(\.path) == [RepositoryIdentity.canonicalPath(unavailablePath)]
                     || shared.repositories.isEmpty,
-                    "Expected either the correct repos or empty (if write is still in-flight)")
+                "Expected either the correct repos or empty (if write is still in-flight)")
         }
     }
 
@@ -561,7 +645,8 @@ struct RepositoryDiscoveryExperienceTests {
         let start = Date()
         while Date().timeIntervalSince(start) < 3.0 {
             if case .success(let data) = AppGroupStore.read(),
-               data.repositories.contains(where: { RepositoryIdentity.canonicalPath($0.path) == expectedPath }) {
+                data.repositories.contains(where: { RepositoryIdentity.canonicalPath($0.path) == expectedPath })
+            {
                 return data
             }
             try? await Task.sleep(nanoseconds: 50_000_000)
@@ -586,12 +671,21 @@ struct RepositoryDiscoveryExperienceTests {
         defer {
             restore(previousArchive, forKey: archiveKey, in: defaults)
             restore(previousLocations, forKey: locationsKey, in: defaults)
-            if let previousDiscovered { defaults.set(previousDiscovered, forKey: discoveredKey) }
-            else { defaults.removeObject(forKey: discoveredKey) }
-            if let previousDiscoveryAt { defaults.set(previousDiscoveryAt, forKey: discoveryAtKey) }
-            else { defaults.removeObject(forKey: discoveryAtKey) }
-            if let previousSignature { defaults.set(previousSignature, forKey: discoverySignatureKey) }
-            else { defaults.removeObject(forKey: discoverySignatureKey) }
+            if let previousDiscovered {
+                defaults.set(previousDiscovered, forKey: discoveredKey)
+            } else {
+                defaults.removeObject(forKey: discoveredKey)
+            }
+            if let previousDiscoveryAt {
+                defaults.set(previousDiscoveryAt, forKey: discoveryAtKey)
+            } else {
+                defaults.removeObject(forKey: discoveryAtKey)
+            }
+            if let previousSignature {
+                defaults.set(previousSignature, forKey: discoverySignatureKey)
+            } else {
+                defaults.removeObject(forKey: discoverySignatureKey)
+            }
             restoreSharedSnapshot(previousSnapshot)
         }
 
@@ -610,10 +704,12 @@ struct RepositoryDiscoveryExperienceTests {
             repositories: [repository]
         )
         defaults.set(try JSONEncoder().encode(IgnoredRepositoryArchive(paths: [])), forKey: archiveKey)
-        defaults.set(try JSONEncoder().encode(ScanLocationConfiguration(
-            enabledBuiltInPaths: [],
-            customDirectories: [CustomScanDirectory(path: canonicalPath)]
-        )), forKey: locationsKey)
+        defaults.set(
+            try JSONEncoder().encode(
+                ScanLocationConfiguration(
+                    enabledBuiltInPaths: [],
+                    customDirectories: [CustomScanDirectory(path: canonicalPath)]
+                )), forKey: locationsKey)
         defaults.set([canonicalPath], forKey: discoveredKey)
         defaults.set(Date(), forKey: discoveryAtKey)
         defaults.set(signature, forKey: discoverySignatureKey)
@@ -647,13 +743,21 @@ struct RepositoryDiscoveryExperienceTests {
         let previousSnapshot = isolateSharedSnapshot()
         defer {
             restore(previousLocations, forKey: locationsKey, in: defaults)
-            if let previousDiscovery { defaults.set(previousDiscovery, forKey: discoveryKey) } else { defaults.removeObject(forKey: discoveryKey) }
+            if let previousDiscovery {
+                defaults.set(previousDiscovery, forKey: discoveryKey)
+            } else {
+                defaults.removeObject(forKey: discoveryKey)
+            }
             restoreSharedSnapshot(previousSnapshot)
         }
         let root = try temporaryDirectory(named: "startup-mismatch")
         defer { try? FileManager.default.removeItem(at: root) }
         let canonical = ScanLocationProvider.canonicalExistingFilePath(root.path)
-        defaults.set(try JSONEncoder().encode(ScanLocationConfiguration(enabledBuiltInPaths: [], customDirectories: [CustomScanDirectory(path: canonical)])), forKey: locationsKey)
+        defaults.set(
+            try JSONEncoder().encode(
+                ScanLocationConfiguration(
+                    enabledBuiltInPaths: [], customDirectories: [CustomScanDirectory(path: canonical)])),
+            forKey: locationsKey)
         defaults.set("different", forKey: discoveryKey)
         let now = DateFormatting.nowISO()
         let freshSnapshot = AppGroupData(
@@ -661,8 +765,16 @@ struct RepositoryDiscoveryExperienceTests {
             generatedAt: now,
             writtenAt: now,
             lastSuccessfulRefreshAt: now,
-            scanSummary: ScanSummary(totalRepositories: 1, changedRepositories: 0, totalChangedFiles: 0, errorRepositories: 0),
-            repositories: [RepositorySnapshot(id: "startup-repo", name: "startup-repo", path: canonical, branch: "main", status: .clean, modifiedFileCount: 0, addedFileCount: 0, deletedFileCount: 0, untrackedFileCount: 0, stagedFileCount: 0, unstagedFileCount: 0, conflictedFileCount: 0, aheadCount: 0, changedFileCount: 0, changedFilesPreview: [], risk: .low, lastScannedAt: now, lastChangedAt: nil, errorMessage: nil, isPinned: false)]
+            scanSummary: ScanSummary(
+                totalRepositories: 1, changedRepositories: 0, totalChangedFiles: 0, errorRepositories: 0),
+            repositories: [
+                RepositorySnapshot(
+                    id: "startup-repo", name: "startup-repo", path: canonical, branch: "main", status: .clean,
+                    modifiedFileCount: 0, addedFileCount: 0, deletedFileCount: 0, untrackedFileCount: 0,
+                    stagedFileCount: 0, unstagedFileCount: 0, conflictedFileCount: 0, aheadCount: 0,
+                    changedFileCount: 0, changedFilesPreview: [], risk: .low, lastScannedAt: now, lastChangedAt: nil,
+                    errorMessage: nil, isPinned: false)
+            ]
         )
         _ = AppGroupStore.write(freshSnapshot)
         let recorder = ScanRequestRecorder()
@@ -701,13 +813,20 @@ struct RepositoryDiscoveryExperienceTests {
         try FileManager.default.createDirectory(at: custom, withIntermediateDirectories: true)
         let builtIn = ScanLocationProvider.expandTilde("~/Developer")
         let bookmark = Data([1, 2, 3, 4])
-        let config = ScanConfig(enabledBuiltInPaths: [builtIn], customPaths: [], maxDepth: ScanConfig.default.maxDepth, changedPreviewLimit: ScanConfig.default.changedPreviewLimit, maxConcurrentGitOps: ScanConfig.default.maxConcurrentGitOps, gitCommandTimeout: ScanConfig.default.gitCommandTimeout, scanTimeout: ScanConfig.default.scanTimeout, slowReposkipSeconds: ScanConfig.default.slowReposkipSeconds, activeRepoThreshold: ScanConfig.default.activeRepoThreshold)
+        let config = ScanConfig(
+            enabledBuiltInPaths: [builtIn], customPaths: [], maxDepth: ScanConfig.default.maxDepth,
+            changedPreviewLimit: ScanConfig.default.changedPreviewLimit,
+            maxConcurrentGitOps: ScanConfig.default.maxConcurrentGitOps,
+            gitCommandTimeout: ScanConfig.default.gitCommandTimeout, scanTimeout: ScanConfig.default.scanTimeout,
+            slowReposkipSeconds: ScanConfig.default.slowReposkipSeconds,
+            activeRepoThreshold: ScanConfig.default.activeRepoThreshold)
         defaults.set(try JSONEncoder().encode(config), forKey: "scan_config_json")
-        defaults.set(try JSONEncoder().encode([
-            CustomScanDirectory(path: custom.path, bookmarkData: bookmark),
-            CustomScanDirectory(path: custom.path, bookmarkData: nil),
-            CustomScanDirectory(path: builtIn, bookmarkData: bookmark)
-        ]), forKey: "scan_directories_json")
+        defaults.set(
+            try JSONEncoder().encode([
+                CustomScanDirectory(path: custom.path, bookmarkData: bookmark),
+                CustomScanDirectory(path: custom.path, bookmarkData: nil),
+                CustomScanDirectory(path: builtIn, bookmarkData: bookmark),
+            ]), forKey: "scan_directories_json")
 
         let scheduler = ScanScheduler()
         #expect(scheduler.scanLocationConfiguration.enabledBuiltInPaths == [builtIn])
@@ -792,7 +911,6 @@ struct RepositoryDiscoveryExperienceTests {
         }
     }
 
-
     @MainActor
     @Test func schedulerUsesInjectedExecutionForForcedScan() async throws {
         let recorder = ScanRequestRecorder()
@@ -829,13 +947,14 @@ struct RepositoryDiscoveryExperienceTests {
         ).withStorageRevision(1)
         let recorder = BlockingScanRequestRecorder()
         let scheduler = ScanScheduler(commandMode: true) { _ in
-            _ = await recorder.record(.init(
-                config: .default,
-                roots: [],
-                rootsSignature: "",
-                knownRepositoryPaths: [],
-                forceRepositoryDiscovery: false
-            ))
+            _ = await recorder.record(
+                .init(
+                    config: .default,
+                    roots: [],
+                    rootsSignature: "",
+                    knownRepositoryPaths: [],
+                    forceRepositoryDiscovery: false
+                ))
             await recorder.waitUntilReleased()
             return (oldSnapshot, [], [])
         }
@@ -1275,7 +1394,7 @@ struct RepositoryDiscoveryExperienceTests {
             code.path,
             root.appendingPathComponent("Missing").path,
             developer.path,
-            code.path
+            code.path,
         ]
 
         #expect(ScanLocationProvider.defaultDiscoveryRoots(from: paths) == [code.path, developer.path])
@@ -1374,13 +1493,13 @@ struct RepositoryDiscoveryExperienceTests {
         // decoder should fill newly introduced fields from ScanConfig.default
         // instead of discarding the user's explicit empty built-in selection.
         let legacyJSON = """
-        {
-          "enabledBuiltInPaths": [],
-          "customPaths": ["\(custom.path)"],
-          "maxDepth": 4,
-          "changedPreviewLimit": 5
-        }
-        """.data(using: .utf8)!
+            {
+              "enabledBuiltInPaths": [],
+              "customPaths": ["\(custom.path)"],
+              "maxDepth": 4,
+              "changedPreviewLimit": 5
+            }
+            """.data(using: .utf8)!
         defaults.set(legacyJSON, forKey: "scan_config_json")
 
         let scheduler = ScanScheduler()
@@ -1405,11 +1524,11 @@ struct RepositoryDiscoveryExperienceTests {
         try FileManager.default.createDirectory(at: custom, withIntermediateDirectories: true)
 
         let legacyLocationsJSON = """
-        {
-          "enabledBuiltInPaths": [],
-          "customDirectories": [{"path": "\(custom.path)"}]
-        }
-        """.data(using: .utf8)!
+            {
+              "enabledBuiltInPaths": [],
+              "customDirectories": [{"path": "\(custom.path)"}]
+            }
+            """.data(using: .utf8)!
         defaults.set(legacyLocationsJSON, forKey: "scan_locations_v1_json")
 
         let scheduler = ScanScheduler()
@@ -1433,7 +1552,7 @@ struct RepositoryDiscoveryExperienceTests {
             repository.path,
             alias.path,
             repository.path,
-            missing.path
+            missing.path,
         ])
         let archive = try JSONDecoder().decode(IgnoredRepositoryArchive.self, from: legacy)
 
@@ -1441,10 +1560,11 @@ struct RepositoryDiscoveryExperienceTests {
         #expect(archive.paths.count == 2)
         #expect(archive.paths.contains(RepositoryIdentity.canonicalPath(repository.path)))
         #expect(archive.paths.contains(RepositoryIdentity.canonicalPath(missing.path)))
-        #expect(try JSONDecoder().decode(
-            IgnoredRepositoryArchive.self,
-            from: JSONEncoder().encode(archive)
-        ) == archive)
+        #expect(
+            try JSONDecoder().decode(
+                IgnoredRepositoryArchive.self,
+                from: JSONEncoder().encode(archive)
+            ) == archive)
     }
 
     @Test func ignoredNonexistentPathStillFiltersRepositoryWhenItReappears() throws {
@@ -1461,15 +1581,17 @@ struct RepositoryDiscoveryExperienceTests {
             writtenAt: nil,
             scanSummary: ScanSummary.build(from: [repositorySnapshot]),
             repositories: [repositorySnapshot],
-            recentActivityEvents: [ActivityEventSummary(
-                id: "ignored-event",
-                repositoryID: repositorySnapshot.id,
-                repositoryName: repositorySnapshot.name,
-                kind: .workingTreeChanged,
-                occurredAt: DateFormatting.nowISO(),
-                message: "ignored",
-                priority: ActivityEventKind.workingTreeChanged.priority
-            )],
+            recentActivityEvents: [
+                ActivityEventSummary(
+                    id: "ignored-event",
+                    repositoryID: repositorySnapshot.id,
+                    repositoryName: repositorySnapshot.name,
+                    kind: .workingTreeChanged,
+                    occurredAt: DateFormatting.nowISO(),
+                    message: "ignored",
+                    priority: ActivityEventKind.workingTreeChanged.priority
+                )
+            ],
             repositoryUnavailableSinceByPath: [
                 RepositoryIdentity.canonicalPath(repository.path): "2026-07-01T00:00:00Z"
             ]
@@ -1653,7 +1775,9 @@ struct RepositoryDiscoveryExperienceTests {
         let deadline = clock.now + .seconds(3)
         while defaults.string(forKey: key) != expected {
             guard clock.now < deadline else {
-                throw NSError(domain: "DevPulseTests", code: 1, userInfo: [NSLocalizedDescriptionKey: "Timed out waiting for \(key)"])
+                throw NSError(
+                    domain: "DevPulseTests", code: 1,
+                    userInfo: [NSLocalizedDescriptionKey: "Timed out waiting for \(key)"])
             }
             await Task.yield()
         }
@@ -1680,7 +1804,9 @@ struct RepositoryDiscoveryExperienceTests {
         let deadline = clock.now + .seconds(3)
         while await recorder.requestCount() == 0 {
             guard clock.now < deadline else {
-                throw NSError(domain: "DevPulseTests", code: 3, userInfo: [NSLocalizedDescriptionKey: "Timed out waiting for blocked scan request"])
+                throw NSError(
+                    domain: "DevPulseTests", code: 3,
+                    userInfo: [NSLocalizedDescriptionKey: "Timed out waiting for blocked scan request"])
             }
             await Task.yield()
         }
@@ -1695,7 +1821,9 @@ struct RepositoryDiscoveryExperienceTests {
         let deadline = clock.now + .seconds(3)
         while scheduler.isRetryingRepository(repositoryID) {
             guard clock.now < deadline else {
-                throw NSError(domain: "DevPulseTests", code: 4, userInfo: [NSLocalizedDescriptionKey: "Timed out waiting for repository retry completion"])
+                throw NSError(
+                    domain: "DevPulseTests", code: 4,
+                    userInfo: [NSLocalizedDescriptionKey: "Timed out waiting for repository retry completion"])
             }
             await Task.yield()
         }

@@ -67,7 +67,8 @@ final class RestoreManager: @unchecked Sendable {
 
         // Check schema compatibility
         guard manifest.schemaVersion >= BackupSchema.oldestCompatibleVersion,
-              manifest.schemaVersion <= BackupSchema.currentVersion else {
+            manifest.schemaVersion <= BackupSchema.currentVersion
+        else {
             return RestorePrecheckResult(
                 backupID: backupID,
                 backupVersion: manifest.schemaVersion,
@@ -89,7 +90,8 @@ final class RestoreManager: @unchecked Sendable {
 
         // Check migration need
         let needsMigration = manifest.schemaVersion != BackupSchema.currentVersion
-        let migrationDesc = needsMigration
+        let migrationDesc =
+            needsMigration
             ? "将从 v\(manifest.schemaVersion) 迁移到 v\(BackupSchema.currentVersion)"
             : nil
 
@@ -98,19 +100,19 @@ final class RestoreManager: @unchecked Sendable {
         let free = BackupFreeSpace.availableBytes(at: dir) ?? 0
         if free < neededSize + config.retention.minimumFreeSpaceBytes {
             return RestorePrecheckResult(
-                    backupID: backupID,
-                    backupVersion: manifest.schemaVersion,
-                    isCompatible: false,
-                    incompatibleReason: "磁盘空间不足：需要 \(neededSize / 1_048_576) MB，可用不足",
-                    entriesToCreate: [], entriesToOverwrite: [],
-                    entriesToMerge: [], entriesToSkip: [],
-                    entriesInConflict: [:],
-                    totalEntriesInBackup: manifest.content.totalEntryCount,
-                    targetDeviceName: nil,
-                    sourceDeviceName: manifest.metadata.deviceName,
-                    requiresMigration: needsMigration,
-                    migrationDescription: migrationDesc
-                )
+                backupID: backupID,
+                backupVersion: manifest.schemaVersion,
+                isCompatible: false,
+                incompatibleReason: "磁盘空间不足：需要 \(neededSize / 1_048_576) MB，可用不足",
+                entriesToCreate: [], entriesToOverwrite: [],
+                entriesToMerge: [], entriesToSkip: [],
+                entriesInConflict: [:],
+                totalEntriesInBackup: manifest.content.totalEntryCount,
+                targetDeviceName: nil,
+                sourceDeviceName: manifest.metadata.deviceName,
+                requiresMigration: needsMigration,
+                migrationDescription: migrationDesc
+            )
         }
 
         // Classify entries
@@ -131,7 +133,8 @@ final class RestoreManager: @unchecked Sendable {
                         id: "schema-\(storeType.rawValue)",
                         storeType: storeType,
                         conflictType: .schemaVersionMismatch,
-                        description: "\(storeType.displayName)：备份 schema v\(entryInfo.schemaVersion) vs 当前 v\(currentStore.schemaVersion)",
+                        description:
+                            "\(storeType.displayName)：备份 schema v\(entryInfo.schemaVersion) vs 当前 v\(currentStore.schemaVersion)",
                         resolution: .merge
                     )
                     conflicts[entryID] = [conflict]
@@ -203,15 +206,16 @@ final class RestoreManager: @unchecked Sendable {
                 action = .skip
             }
 
-            items.append(RestoreDiffItem(
-                id: entryID,
-                storeType: storeType,
-                action: action,
-                backupEntryInfo: entryInfo,
-                currentSchemaVersion: currentSchema,
-                backupSchemaVersion: entryInfo.schemaVersion,
-                detail: actionDetail(action, storeType: storeType, entryInfo: entryInfo)
-            ))
+            items.append(
+                RestoreDiffItem(
+                    id: entryID,
+                    storeType: storeType,
+                    action: action,
+                    backupEntryInfo: entryInfo,
+                    currentSchemaVersion: currentSchema,
+                    backupSchemaVersion: entryInfo.schemaVersion,
+                    detail: actionDetail(action, storeType: storeType, entryInfo: entryInfo)
+                ))
         }
         return items
     }
@@ -268,11 +272,13 @@ final class RestoreManager: @unchecked Sendable {
         for entryID in manifest.content.entryOrder {
             guard let entry = manifest.content.entries[entryID] else { continue }
             let current = currentStores[entry.storeType]
-            let alreadyMatches = current.map {
-                $0.schemaVersion == entry.schemaVersion
-                    && storeDataHash($0.data) == entry.dataHash
-            } ?? false
-            let resolution = resolveConflicts[entryID]
+            let alreadyMatches =
+                current.map {
+                    $0.schemaVersion == entry.schemaVersion
+                        && storeDataHash($0.data) == entry.dataHash
+                } ?? false
+            let resolution =
+                resolveConflicts[entryID]
                 ?? resolveConflicts["schema-\(entry.storeType.rawValue)"]
             let intentionallySkipped = resolution == .skip || resolution == .useExistingVersion
             if !alreadyMatches, !intentionallySkipped {
@@ -341,8 +347,9 @@ final class RestoreManager: @unchecked Sendable {
 
             // Skip entries that match current data
             if let currentStore = currentStores[storeType],
-               storeDataHash(currentStore.data) == entryInfo.dataHash,
-               currentStore.schemaVersion == entryInfo.schemaVersion {
+                storeDataHash(currentStore.data) == entryInfo.dataHash,
+                currentStore.schemaVersion == entryInfo.schemaVersion
+            {
                 restoredEntries.append(entryID)
                 continue
             }
@@ -364,7 +371,8 @@ final class RestoreManager: @unchecked Sendable {
                 // Merge if applicable
                 let resolvedData: Data
                 if let currentStore = currentStores[storeType],
-                   storeType == .repositorySnapshot || storeType == .workspaces {
+                    storeType == .repositorySnapshot || storeType == .workspaces
+                {
                     // Use merge resolver
                     resolvedData = try BackupMergeResolver.mergeRepositoryData(
                         backupJSON: migratedData,
@@ -375,7 +383,8 @@ final class RestoreManager: @unchecked Sendable {
                 }
 
                 // Check if a conflict resolution says "skip"
-                let resolution = resolveConflicts[entryID]
+                let resolution =
+                    resolveConflicts[entryID]
                     ?? resolveConflicts["schema-\(storeType.rawValue)"]
                 if resolution == .skip || resolution == .useExistingVersion {
                     restoredEntries.append(entryID)
@@ -455,10 +464,12 @@ final class RestoreManager: @unchecked Sendable {
             logger.warning("回滚：快照目录不存在")
             return false
         }
-        guard let snapshotContents = try? fileManager.contentsOfDirectory(
-            at: snapshotDir,
-            includingPropertiesForKeys: nil
-        ) else {
+        guard
+            let snapshotContents = try? fileManager.contentsOfDirectory(
+                at: snapshotDir,
+                includingPropertiesForKeys: nil
+            )
+        else {
             logger.error("回滚：无法读取快照目录")
             return false
         }
@@ -511,7 +522,8 @@ final class RestoreManager: @unchecked Sendable {
         let dir = backupManager.backupDirectoryURL(config: config)
         let txURL = dir.appendingPathComponent(Self.transactionFileName)
         guard let data = try? Data(contentsOf: txURL),
-              let txState = try? JSONDecoder().decode(RestoreTransactionState.self, from: data) else {
+            let txState = try? JSONDecoder().decode(RestoreTransactionState.self, from: data)
+        else {
             if FileManager.default.fileExists(atPath: txURL.path) {
                 logger.warning("Found restore transaction file but could not decode it at \(txURL.path)")
             }
@@ -542,7 +554,9 @@ final class RestoreManager: @unchecked Sendable {
 
     // MARK: - Private helpers
 
-    private func actionDetail(_ action: RestoreDiffAction, storeType: BackupStoreType, entryInfo: BackupEntryInfo) -> String? {
+    private func actionDetail(_ action: RestoreDiffAction, storeType: BackupStoreType, entryInfo: BackupEntryInfo)
+        -> String?
+    {
         switch action {
         case .create: return "新存储，将从备份创建"
         case .overwrite: return "数据不同，将覆盖当前版本"
@@ -555,7 +569,8 @@ final class RestoreManager: @unchecked Sendable {
     private func loadManifest(from backupURL: URL) -> BackupManifest? {
         let manifestURL = backupURL.appendingPathComponent(BackupFileLayout.manifestFileName)
         guard let data = try? Data(contentsOf: manifestURL),
-              let manifest = try? JSONDecoder().decode(BackupManifest.self, from: data) else {
+            let manifest = try? JSONDecoder().decode(BackupManifest.self, from: data)
+        else {
             return nil
         }
         return manifest
@@ -567,7 +582,7 @@ final class RestoreManager: @unchecked Sendable {
             guard let info = manifest.content.entries[entryID] else { continue }
             total += info.uncompressedSizeBytes
         }
-        return total + 1024 * 1024 // 1MB overhead for snapshots
+        return total + 1024 * 1024  // 1MB overhead for snapshots
     }
 
     private func saveTransactionState(_ state: RestoreTransactionState, in dir: URL) {

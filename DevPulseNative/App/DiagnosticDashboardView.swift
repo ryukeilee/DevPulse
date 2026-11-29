@@ -72,8 +72,9 @@ struct DiagnosticDashboardView: View {
         }
         .sheet(isPresented: compareSheetBinding) {
             if let id1 = compareRunID1, let id2 = compareRunID2,
-               let obs1 = observations.first(where: { $0.runID == id1 }),
-               let obs2 = observations.first(where: { $0.runID == id2 }) {
+                let obs1 = observations.first(where: { $0.runID == id1 }),
+                let obs2 = observations.first(where: { $0.runID == id2 })
+            {
                 CompareRunsView(observation1: obs1, observation2: obs2)
             }
         }
@@ -136,7 +137,8 @@ struct DiagnosticDashboardView: View {
 
     private func previousObservation(for obs: RefreshObservation) -> RefreshObservation? {
         guard let index = observations.firstIndex(where: { $0.runID == obs.runID }),
-              index + 1 < observations.count else { return nil }
+            index + 1 < observations.count
+        else { return nil }
         return observations[index + 1]
     }
 }
@@ -202,7 +204,8 @@ struct StageWaterfallView: View {
                 Text("No stage data available")
                     .foregroundStyle(.secondary)
             } else {
-                let maxDuration = observation.stageSpans.values
+                let maxDuration =
+                    observation.stageSpans.values
                     .flatMap { $0 }
                     .map(\.duration)
                     .max() ?? 1
@@ -417,7 +420,9 @@ struct RunDetailView: View {
         }
     }
 
-    private func labeledDeltaRow(label: String, value: String, current: Double, previous: Double?, format: String, suffix: String) -> some View {
+    private func labeledDeltaRow(
+        label: String, value: String, current: Double, previous: Double?, format: String, suffix: String
+    ) -> some View {
         HStack {
             Text(label + ":")
                 .foregroundStyle(.secondary)
@@ -436,13 +441,17 @@ struct CompareRunsView: View {
 
     var body: some View {
         HSplitView {
-            CompareRunColumn(observation: observation1, label: "Run A",
-                             other: observation2)
-                .frame(minWidth: 280, idealWidth: 350)
+            CompareRunColumn(
+                observation: observation1, label: "Run A",
+                other: observation2
+            )
+            .frame(minWidth: 280, idealWidth: 350)
 
-            CompareRunColumn(observation: observation2, label: "Run B",
-                             other: observation1)
-                .frame(minWidth: 280, idealWidth: 350)
+            CompareRunColumn(
+                observation: observation2, label: "Run B",
+                other: observation1
+            )
+            .frame(minWidth: 280, idealWidth: 350)
         }
         .frame(minWidth: 600, minHeight: 400)
     }

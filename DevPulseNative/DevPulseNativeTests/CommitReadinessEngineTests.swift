@@ -5,10 +5,22 @@ import Testing
 struct CommitReadinessEngineTests {
     @Test func legacyBuiltInMigrationKeepsLoadedConfigAuthoritative() {
         let defaultBuiltIns: Set<String> = ["D"]
-        #expect(ScanSchedulerPolicy.migratedBuiltInPaths(configWasLoaded: true, configuredBuiltIns: [], directoryBuiltIns: ["B"], defaultBuiltIns: defaultBuiltIns) == [])
-        #expect(ScanSchedulerPolicy.migratedBuiltInPaths(configWasLoaded: true, configuredBuiltIns: ["A"], directoryBuiltIns: ["B"], defaultBuiltIns: defaultBuiltIns) == ["A"])
-        #expect(ScanSchedulerPolicy.migratedBuiltInPaths(configWasLoaded: false, configuredBuiltIns: [], directoryBuiltIns: ["B"], defaultBuiltIns: defaultBuiltIns) == ["B"])
-        #expect(ScanSchedulerPolicy.migratedBuiltInPaths(configWasLoaded: false, configuredBuiltIns: [], directoryBuiltIns: [], defaultBuiltIns: defaultBuiltIns) == defaultBuiltIns)
+        #expect(
+            ScanSchedulerPolicy.migratedBuiltInPaths(
+                configWasLoaded: true, configuredBuiltIns: [], directoryBuiltIns: ["B"],
+                defaultBuiltIns: defaultBuiltIns) == [])
+        #expect(
+            ScanSchedulerPolicy.migratedBuiltInPaths(
+                configWasLoaded: true, configuredBuiltIns: ["A"], directoryBuiltIns: ["B"],
+                defaultBuiltIns: defaultBuiltIns) == ["A"])
+        #expect(
+            ScanSchedulerPolicy.migratedBuiltInPaths(
+                configWasLoaded: false, configuredBuiltIns: [], directoryBuiltIns: ["B"],
+                defaultBuiltIns: defaultBuiltIns) == ["B"])
+        #expect(
+            ScanSchedulerPolicy.migratedBuiltInPaths(
+                configWasLoaded: false, configuredBuiltIns: [], directoryBuiltIns: [], defaultBuiltIns: defaultBuiltIns)
+                == defaultBuiltIns)
     }
     @Test func scanRefreshCoordinatorFailureDrainsOnlyLatestPendingRequest() {
         var coordinator = ScanRefreshCoordinator()
@@ -33,46 +45,61 @@ struct CommitReadinessEngineTests {
     }
 
     @Test func startupRefreshPolicyDoesNotForceMatchingOrAllOffRoots() {
-        #expect(!ScanSchedulerPolicy.startupRefreshDecision(snapshotIsFresh: true, currentRootsSignature: "A", lastDiscoveryRootsSignature: "A").forceRepositoryDiscovery)
-        #expect(ScanSchedulerPolicy.startupRefreshDecision(snapshotIsFresh: true, currentRootsSignature: "A", lastDiscoveryRootsSignature: nil).forceRepositoryDiscovery)
-        #expect(!ScanSchedulerPolicy.startupRefreshDecision(snapshotIsFresh: true, currentRootsSignature: "", lastDiscoveryRootsSignature: "").forceRepositoryDiscovery)
+        #expect(
+            !ScanSchedulerPolicy.startupRefreshDecision(
+                snapshotIsFresh: true, currentRootsSignature: "A", lastDiscoveryRootsSignature: "A"
+            ).forceRepositoryDiscovery)
+        #expect(
+            ScanSchedulerPolicy.startupRefreshDecision(
+                snapshotIsFresh: true, currentRootsSignature: "A", lastDiscoveryRootsSignature: nil
+            ).forceRepositoryDiscovery)
+        #expect(
+            !ScanSchedulerPolicy.startupRefreshDecision(
+                snapshotIsFresh: true, currentRootsSignature: "", lastDiscoveryRootsSignature: ""
+            ).forceRepositoryDiscovery)
     }
 
     @Test func lifecycleRefreshPolicyUsesSuccessfulWatermarkAndDegradedState() {
         let now = Date(timeIntervalSince1970: 1_800_000_000)
-        #expect(!ScanSchedulerPolicy.shouldRefreshForLifecycle(
-            lastSuccessfulRefreshAt: now.addingTimeInterval(-60),
-            refreshPhase: .success,
-            now: now
-        ))
-        #expect(ScanSchedulerPolicy.shouldRefreshForLifecycle(
-            lastSuccessfulRefreshAt: now.addingTimeInterval(-11 * 60),
-            refreshPhase: .success,
-            now: now
-        ))
-        #expect(ScanSchedulerPolicy.shouldRefreshForLifecycle(
-            lastSuccessfulRefreshAt: now,
-            refreshPhase: .degraded,
-            now: now
-        ))
+        #expect(
+            !ScanSchedulerPolicy.shouldRefreshForLifecycle(
+                lastSuccessfulRefreshAt: now.addingTimeInterval(-60),
+                refreshPhase: .success,
+                now: now
+            ))
+        #expect(
+            ScanSchedulerPolicy.shouldRefreshForLifecycle(
+                lastSuccessfulRefreshAt: now.addingTimeInterval(-11 * 60),
+                refreshPhase: .success,
+                now: now
+            ))
+        #expect(
+            ScanSchedulerPolicy.shouldRefreshForLifecycle(
+                lastSuccessfulRefreshAt: now,
+                refreshPhase: .degraded,
+                now: now
+            ))
     }
 
     @Test func incompleteRefreshPreservesOnlyKnownUnchangedDiscoveryScope() {
-        #expect(ScanSchedulerPolicy.shouldPreserveDiscoveryScopeAfterIncompleteRefresh(
-            knownRepositoryPaths: ["/Volumes/Work/repo"],
-            currentScanRootsSignature: "/Volumes/Work",
-            lastScanRootsSignature: "/Volumes/Work"
-        ))
-        #expect(!ScanSchedulerPolicy.shouldPreserveDiscoveryScopeAfterIncompleteRefresh(
-            knownRepositoryPaths: [],
-            currentScanRootsSignature: "/Volumes/Work",
-            lastScanRootsSignature: "/Volumes/Work"
-        ))
-        #expect(!ScanSchedulerPolicy.shouldPreserveDiscoveryScopeAfterIncompleteRefresh(
-            knownRepositoryPaths: ["/Volumes/Work/repo"],
-            currentScanRootsSignature: "/Volumes/New",
-            lastScanRootsSignature: "/Volumes/Work"
-        ))
+        #expect(
+            ScanSchedulerPolicy.shouldPreserveDiscoveryScopeAfterIncompleteRefresh(
+                knownRepositoryPaths: ["/Volumes/Work/repo"],
+                currentScanRootsSignature: "/Volumes/Work",
+                lastScanRootsSignature: "/Volumes/Work"
+            ))
+        #expect(
+            !ScanSchedulerPolicy.shouldPreserveDiscoveryScopeAfterIncompleteRefresh(
+                knownRepositoryPaths: [],
+                currentScanRootsSignature: "/Volumes/Work",
+                lastScanRootsSignature: "/Volumes/Work"
+            ))
+        #expect(
+            !ScanSchedulerPolicy.shouldPreserveDiscoveryScopeAfterIncompleteRefresh(
+                knownRepositoryPaths: ["/Volumes/Work/repo"],
+                currentScanRootsSignature: "/Volumes/New",
+                lastScanRootsSignature: "/Volumes/Work"
+            ))
     }
 
     @Test func scanRefreshCoordinatorCoalescesBurstToLatestForcedRequest() {
@@ -379,7 +406,8 @@ struct CommitReadinessEngineTests {
             generatedAt: attemptedAt,
             writtenAt: attemptedAt,
             lastSuccessfulRefreshAt: successfulAt,
-            scanSummary: ScanSummary(totalRepositories: 1, changedRepositories: 0, totalChangedFiles: 0, errorRepositories: 0),
+            scanSummary: ScanSummary(
+                totalRepositories: 1, changedRepositories: 0, totalChangedFiles: 0, errorRepositories: 0),
             repositories: [
                 snapshot(
                     status: .clean,
@@ -410,7 +438,8 @@ struct CommitReadinessEngineTests {
             generatedAt: attemptedAt,
             writtenAt: attemptedAt,
             lastSuccessfulRefreshAt: successfulAt,
-            scanSummary: ScanSummary(totalRepositories: 2, changedRepositories: 0, totalChangedFiles: 0, errorRepositories: 1),
+            scanSummary: ScanSummary(
+                totalRepositories: 2, changedRepositories: 0, totalChangedFiles: 0, errorRepositories: 1),
             repositories: [
                 snapshot(
                     status: .clean,
@@ -423,7 +452,7 @@ struct CommitReadinessEngineTests {
                     lastScannedAt: attemptedAt,
                     dataSource: .current,
                     lastSuccessfulScanAt: attemptedAt
-                )
+                ),
             ]
         )
 
@@ -444,7 +473,8 @@ struct CommitReadinessEngineTests {
             generatedAt: attemptedAt,
             writtenAt: attemptedAt,
             lastSuccessfulRefreshAt: successfulAt,
-            scanSummary: ScanSummary(totalRepositories: 1, changedRepositories: 0, totalChangedFiles: 0, errorRepositories: 0),
+            scanSummary: ScanSummary(
+                totalRepositories: 1, changedRepositories: 0, totalChangedFiles: 0, errorRepositories: 0),
             repositories: [
                 snapshot(
                     status: .clean,
@@ -484,7 +514,8 @@ struct CommitReadinessEngineTests {
             generatedAt: "2026-07-03T00:00:00Z",
             writtenAt: "2026-07-03T00:00:00Z",
             lastSuccessfulRefreshAt: "2026-07-03T00:00:00Z",
-            scanSummary: ScanSummary(totalRepositories: 1, changedRepositories: 0, totalChangedFiles: 0, errorRepositories: 0),
+            scanSummary: ScanSummary(
+                totalRepositories: 1, changedRepositories: 0, totalChangedFiles: 0, errorRepositories: 0),
             repositories: [snapshot(status: .clean, dataSource: .current)],
             persistenceState: .migrated
         )
@@ -502,7 +533,8 @@ struct CommitReadinessEngineTests {
             generatedAt: "2026-07-03T00:00:00Z",
             writtenAt: "2026-07-03T00:00:00Z",
             lastSuccessfulRefreshAt: "2026-07-03T00:00:00Z",
-            scanSummary: ScanSummary(totalRepositories: 1, changedRepositories: 0, totalChangedFiles: 0, errorRepositories: 0),
+            scanSummary: ScanSummary(
+                totalRepositories: 1, changedRepositories: 0, totalChangedFiles: 0, errorRepositories: 0),
             repositories: [snapshot(status: .clean, dataSource: .current)],
             persistenceState: .recovered
         )
@@ -520,7 +552,8 @@ struct CommitReadinessEngineTests {
             generatedAt: "2026-07-03T00:05:00Z",
             writtenAt: "2026-07-03T00:05:00Z",
             lastSuccessfulRefreshAt: "2026-07-02T00:00:00Z",
-            scanSummary: ScanSummary(totalRepositories: 1, changedRepositories: 0, totalChangedFiles: 0, errorRepositories: 1),
+            scanSummary: ScanSummary(
+                totalRepositories: 1, changedRepositories: 0, totalChangedFiles: 0, errorRepositories: 1),
             repositories: [
                 snapshot(
                     id: "unknown",
@@ -547,7 +580,8 @@ struct CommitReadinessEngineTests {
             generatedAt: "2026-07-03T00:05:00Z",
             writtenAt: "2026-07-03T00:05:00Z",
             lastSuccessfulRefreshAt: "2026-07-02T00:00:00Z",
-            scanSummary: ScanSummary(totalRepositories: 2, changedRepositories: 0, totalChangedFiles: 0, errorRepositories: 2),
+            scanSummary: ScanSummary(
+                totalRepositories: 2, changedRepositories: 0, totalChangedFiles: 0, errorRepositories: 2),
             repositories: [
                 snapshot(
                     id: "stale",
@@ -566,7 +600,7 @@ struct CommitReadinessEngineTests {
                     dataSource: .unknown,
                     lastSuccessfulScanAt: nil,
                     errorMessage: "读取失败"
-                )
+                ),
             ]
         )
 
@@ -603,7 +637,7 @@ struct CommitReadinessEngineTests {
                 lastScannedAt: newer,
                 dataSource: .current,
                 lastSuccessfulScanAt: newer
-            )
+            ),
         ]
         let data = AppGroupData(
             schemaVersion: RepositorySnapshotSchema.version,
@@ -745,7 +779,7 @@ struct CommitReadinessEngineTests {
     @Test func widgetRepositoryPriorityBuilderPrefersDirtyRepos() {
         let repos = [
             snapshot(id: "clean", name: "clean", modified: 0, status: .clean, lastChangedAt: "2026-06-20T10:00:00Z"),
-            snapshot(id: "dirty", name: "dirty", modified: 1, status: .changed, lastChangedAt: "2026-06-18T10:00:00Z")
+            snapshot(id: "dirty", name: "dirty", modified: 1, status: .changed, lastChangedAt: "2026-06-18T10:00:00Z"),
         ]
 
         let items = WidgetRepositoryPriorityBuilder.build(from: repos)
@@ -756,7 +790,7 @@ struct CommitReadinessEngineTests {
     @Test func widgetRepositoryPriorityBuilderUsesReadinessAndRiskBeforeRecency() {
         let repos = [
             snapshot(id: "review", name: "review", modified: 1, risk: .low, lastChangedAt: "2026-06-22T10:00:00Z"),
-            snapshot(id: "dirty", name: "dirty", modified: 5, risk: .high, lastChangedAt: "2026-06-21T10:00:00Z")
+            snapshot(id: "dirty", name: "dirty", modified: 5, risk: .high, lastChangedAt: "2026-06-21T10:00:00Z"),
         ]
 
         let items = WidgetRepositoryPriorityBuilder.build(from: repos)
@@ -766,8 +800,12 @@ struct CommitReadinessEngineTests {
 
     @Test func widgetRepositoryPriorityBuilderUsesCanonicalDecisionBeforeRecency() {
         let repos = [
-            snapshot(id: "older-high-risk", name: "older-high-risk", modified: 1, risk: .high, lastChangedAt: "2026-06-20T10:00:00Z"),
-            snapshot(id: "newer-low-risk", name: "newer-low-risk", modified: 1, risk: .low, lastChangedAt: "2026-06-22T10:00:00Z")
+            snapshot(
+                id: "older-high-risk", name: "older-high-risk", modified: 1, risk: .high,
+                lastChangedAt: "2026-06-20T10:00:00Z"),
+            snapshot(
+                id: "newer-low-risk", name: "newer-low-risk", modified: 1, risk: .low,
+                lastChangedAt: "2026-06-22T10:00:00Z"),
         ]
 
         let items = WidgetRepositoryPriorityBuilder.build(from: repos)
@@ -778,7 +816,7 @@ struct CommitReadinessEngineTests {
     @Test func widgetRepositoryPriorityBuilderUsesRecentActivityAsStableTieBreaker() {
         let repos = [
             snapshot(id: "older", name: "older", modified: 1, risk: .low, lastChangedAt: "2026-06-20T10:00:00Z"),
-            snapshot(id: "newer", name: "newer", modified: 1, risk: .low, lastChangedAt: "2026-06-22T10:00:00Z")
+            snapshot(id: "newer", name: "newer", modified: 1, risk: .low, lastChangedAt: "2026-06-22T10:00:00Z"),
         ]
 
         let items = WidgetRepositoryPriorityBuilder.build(from: repos)
@@ -791,7 +829,7 @@ struct CommitReadinessEngineTests {
             snapshot(id: "conflict", name: "conflict", modified: 1, conflicted: 1),
             snapshot(id: "dirty", name: "dirty", modified: 2),
             snapshot(id: "ahead", name: "ahead", modified: 0, ahead: 2, status: .clean),
-            snapshot(id: "event-repository", name: "event-repository", modified: 0, status: .clean)
+            snapshot(id: "event-repository", name: "event-repository", modified: 0, status: .clean),
         ]
         let feed = ActivityTimelineBuilder.build(
             from: repositories,
@@ -809,7 +847,7 @@ struct CommitReadinessEngineTests {
         for (family, expectedLimit) in [
             (WidgetPrimaryContentFamily.small, 1),
             (.medium, 2),
-            (.large, 3)
+            (.large, 3),
         ] {
             let selection = WidgetPrimaryContentSelectionBuilder.build(
                 feed: feed,
@@ -871,7 +909,8 @@ struct CommitReadinessEngineTests {
 
         #expect(overview.severity == .warning)
         #expect(overview.headline == "共享数据链路")
-        #expect(overview.sections.first?.items.contains(where: { $0.title == "数据文件" && $0.severity == .warning }) == true)
+        #expect(
+            overview.sections.first?.items.contains(where: { $0.title == "数据文件" && $0.severity == .warning }) == true)
     }
 
     @Test func diagnosticsOverviewFlagsMissingSnapshotAfterRepositoriesExist() {
@@ -919,7 +958,10 @@ struct CommitReadinessEngineTests {
 
         let widgetSection = try #require(overview.sections.first(where: { $0.id == "widget-state" }))
         #expect(widgetSection.severity == .warning)
-        #expect(widgetSection.items.contains(where: { $0.title == "Widget 数据可信度" && $0.value == WidgetRefreshCopy.waitingRefreshTitle }) == true)
+        #expect(
+            widgetSection.items.contains(where: {
+                $0.title == "Widget 数据可信度" && $0.value == WidgetRefreshCopy.waitingRefreshTitle
+            }) == true)
     }
 
     @Test func diagnosticsOverviewHighlightsGitReadFailure() throws {
@@ -1044,19 +1086,21 @@ struct CommitReadinessEngineTests {
     }
 
     @Test func missingSharedSnapshotUsesContainerWritableState() {
-        #expect(AppGroupStore.resolveSnapshotWritable(
-            snapshotExists: false,
-            fileWritable: false,
-            containerWritable: true
-        ))
+        #expect(
+            AppGroupStore.resolveSnapshotWritable(
+                snapshotExists: false,
+                fileWritable: false,
+                containerWritable: true
+            ))
     }
 
     @Test func existingSharedSnapshotUsesFileWritableState() {
-        #expect(AppGroupStore.resolveSnapshotWritable(
-            snapshotExists: true,
-            fileWritable: false,
-            containerWritable: true
-        ) == false)
+        #expect(
+            AppGroupStore.resolveSnapshotWritable(
+                snapshotExists: true,
+                fileWritable: false,
+                containerWritable: true
+            ) == false)
     }
 
     @Test func widgetReloadDecisionRequestsReloadForManualRefreshPaths() {
@@ -1080,7 +1124,8 @@ struct CommitReadinessEngineTests {
             schemaVersion: RepositorySnapshotSchema.version,
             generatedAt: "2026-06-18T10:00:00Z",
             writtenAt: "2026-06-18T10:00:05Z",
-            scanSummary: ScanSummary(totalRepositories: 1, changedRepositories: 1, totalChangedFiles: 1, errorRepositories: 0),
+            scanSummary: ScanSummary(
+                totalRepositories: 1, changedRepositories: 1, totalChangedFiles: 1, errorRepositories: 0),
             repositories: [baseline]
         )
         let nextSnapshot = previousSnapshot
@@ -1102,14 +1147,16 @@ struct CommitReadinessEngineTests {
             schemaVersion: RepositorySnapshotSchema.version,
             generatedAt: "2026-06-18T10:00:00Z",
             writtenAt: "2026-06-18T10:00:05Z",
-            scanSummary: ScanSummary(totalRepositories: 1, changedRepositories: 0, totalChangedFiles: 0, errorRepositories: 0),
+            scanSummary: ScanSummary(
+                totalRepositories: 1, changedRepositories: 0, totalChangedFiles: 0, errorRepositories: 0),
             repositories: [snapshot(modified: 1, branch: "main")]
         )
         let nextSnapshot = AppGroupData(
             schemaVersion: RepositorySnapshotSchema.version,
             generatedAt: "2026-06-18T10:05:00Z",
             writtenAt: "2026-06-18T10:05:00Z",
-            scanSummary: ScanSummary(totalRepositories: 1, changedRepositories: 0, totalChangedFiles: 0, errorRepositories: 0),
+            scanSummary: ScanSummary(
+                totalRepositories: 1, changedRepositories: 0, totalChangedFiles: 0, errorRepositories: 0),
             repositories: [snapshot(modified: 1, branch: "feature")]
         )
 
@@ -1505,7 +1552,7 @@ struct CommitReadinessEngineTests {
             "/Users/example/private/Config.plist",
             "Other/Secret.swift",
             "README.md",
-            "  "
+            "  ",
         ])
 
         #expect(names == ["Secret.swift", "Config.plist", "README.md"])
@@ -1538,13 +1585,14 @@ struct CommitReadinessEngineTests {
         let repositories = [
             snapshot(id: "clean", name: "clean", status: .clean),
             snapshot(id: "changed", name: "changed", modified: 1),
-            snapshot(id: "error", name: "error", status: .error, errorMessage: "读取失败")
+            snapshot(id: "error", name: "error", status: .error, errorMessage: "读取失败"),
         ]
         let current = AppGroupData(
             schemaVersion: 1,
             generatedAt: "2026-07-14T00:00:00Z",
             writtenAt: "2026-07-14T00:00:01Z",
-            scanSummary: ScanSummary(totalRepositories: 3, changedRepositories: 3, totalChangedFiles: 99, errorRepositories: 0),
+            scanSummary: ScanSummary(
+                totalRepositories: 3, changedRepositories: 3, totalChangedFiles: 99, errorRepositories: 0),
             repositories: repositories
         )
         let encoded = try JSONEncoder().encode(current)
@@ -1630,7 +1678,8 @@ struct CommitReadinessEngineTests {
             generatedAt: successfulAt,
             writtenAt: successfulAt,
             lastSuccessfulRefreshAt: successfulAt,
-            scanSummary: ScanSummary(totalRepositories: 1, changedRepositories: 1, totalChangedFiles: 1, errorRepositories: 0),
+            scanSummary: ScanSummary(
+                totalRepositories: 1, changedRepositories: 1, totalChangedFiles: 1, errorRepositories: 0),
             repositories: [
                 snapshot(
                     modified: 1,
@@ -1714,8 +1763,12 @@ struct CommitReadinessEngineTests {
             snapshot(id: "behind", name: "behind", modified: 0, ahead: 0, behind: 2, hasUpstream: true, status: .clean),
             snapshot(id: "changed", name: "changed", modified: 1, ahead: 0, behind: 0, hasUpstream: true),
             snapshot(id: "ahead", name: "ahead", modified: 0, ahead: 2, behind: 0, hasUpstream: true, status: .clean),
-            snapshot(id: "error", name: "error", modified: 0, ahead: nil, status: .error, branch: "unknown", errorMessage: "读取失败"),
-            snapshot(id: "pinned", name: "pinned", modified: 0, ahead: 0, behind: 0, hasUpstream: true, status: .clean, isPinned: true)
+            snapshot(
+                id: "error", name: "error", modified: 0, ahead: nil, status: .error, branch: "unknown",
+                errorMessage: "读取失败"),
+            snapshot(
+                id: "pinned", name: "pinned", modified: 0, ahead: 0, behind: 0, hasUpstream: true, status: .clean,
+                isPinned: true),
         ]
 
         let sorted = RepositorySorter.sort(repositories)
@@ -1740,7 +1793,7 @@ struct CommitReadinessEngineTests {
                 status: .clean,
                 isPinned: true
             ),
-            snapshot(id: "other", name: "Other", modified: 0, status: .clean)
+            snapshot(id: "other", name: "Other", modified: 0, status: .clean),
         ]
 
         let nameMatches = RepositoryListQuery.apply(
@@ -1787,7 +1840,7 @@ struct CommitReadinessEngineTests {
                 modified: 0,
                 status: .clean,
                 lastActivityAt: "2026-08-11T12:00:00Z"
-            )
+            ),
         ]
 
         let favorites = RepositoryListQuery.apply(
@@ -1860,11 +1913,12 @@ struct CommitReadinessEngineTests {
         let repositories = [clean, noUpstream, changed, ahead, retained]
 
         func ids(for filter: RepositoryListFilter) -> Set<String> {
-            Set(RepositoryListQuery.apply(
-                to: repositories,
-                searchText: "",
-                filter: filter
-            ).map(\.id))
+            Set(
+                RepositoryListQuery.apply(
+                    to: repositories,
+                    searchText: "",
+                    filter: filter
+                ).map(\.id))
         }
 
         #expect(ids(for: .all) == ["clean", "no-upstream", "changed", "ahead", "retained"])
@@ -1921,15 +1975,16 @@ struct CommitReadinessEngineTests {
         let repositories = [
             snapshot(id: "first", name: "Same", lastActivityAt: "2026-07-01T12:00:00Z"),
             snapshot(id: "second", name: "Same", lastActivityAt: "2026-07-01T12:00:00Z"),
-            snapshot(id: "third", name: "Same", lastActivityAt: "2026-07-01T12:00:00Z")
+            snapshot(id: "third", name: "Same", lastActivityAt: "2026-07-01T12:00:00Z"),
         ]
 
-        #expect(RepositoryListQuery.apply(
-            to: repositories,
-            searchText: "",
-            filter: .all,
-            sortOrder: .recentActivity
-        ).map(\.id) == ["first", "second", "third"])
+        #expect(
+            RepositoryListQuery.apply(
+                to: repositories,
+                searchText: "",
+                filter: .all,
+                sortOrder: .recentActivity
+            ).map(\.id) == ["first", "second", "third"])
         #expect(RepositorySorter.sort(repositories).map(\.id) == ["first", "second", "third"])
     }
 
@@ -1937,15 +1992,16 @@ struct CommitReadinessEngineTests {
         let repositories = [
             snapshot(id: "zeta", name: "Zeta", lastActivityAt: "2026-07-01T12:00:00Z"),
             snapshot(id: "alpha", name: "Alpha", lastActivityAt: "2026-07-01T12:00:00Z"),
-            snapshot(id: "older", name: "Older", lastActivityAt: "2026-07-01T11:00:00Z")
+            snapshot(id: "older", name: "Older", lastActivityAt: "2026-07-01T11:00:00Z"),
         ]
 
-        #expect(RepositoryListQuery.apply(
-            to: repositories,
-            searchText: "",
-            filter: .all,
-            sortOrder: .recentActivity
-        ).map(\.id) == ["alpha", "zeta", "older"])
+        #expect(
+            RepositoryListQuery.apply(
+                to: repositories,
+                searchText: "",
+                filter: .all,
+                sortOrder: .recentActivity
+            ).map(\.id) == ["alpha", "zeta", "older"])
     }
 
     @Test func mostRecentActivityPrefersLastActivityAtOnEqualDates() throws {
@@ -1954,28 +2010,31 @@ struct CommitReadinessEngineTests {
         let equalDate = "2026-07-31T12:00:00Z"
 
         // Ties keep lastActivityAt, matching the previous first-wins behavior.
-        #expect(RepositorySnapshot.mostRecentActivity(
-            lastActivityAt: equalDate,
-            lastChangedAt: equalDate,
-            now: now,
-            parser: parser
-        )?.timestamp == equalDate)
+        #expect(
+            RepositorySnapshot.mostRecentActivity(
+                lastActivityAt: equalDate,
+                lastChangedAt: equalDate,
+                now: now,
+                parser: parser
+            )?.timestamp == equalDate)
 
         // A newer lastChangedAt still wins over an older lastActivityAt.
-        #expect(RepositorySnapshot.mostRecentActivity(
-            lastActivityAt: "2026-07-30T12:00:00Z",
-            lastChangedAt: "2026-07-31T18:00:00Z",
-            now: now,
-            parser: parser
-        )?.timestamp == "2026-07-31T18:00:00Z")
+        #expect(
+            RepositorySnapshot.mostRecentActivity(
+                lastActivityAt: "2026-07-30T12:00:00Z",
+                lastChangedAt: "2026-07-31T18:00:00Z",
+                now: now,
+                parser: parser
+            )?.timestamp == "2026-07-31T18:00:00Z")
 
         // Implausible future timestamps stay filtered.
-        #expect(RepositorySnapshot.mostRecentActivity(
-            lastActivityAt: "2027-01-01T00:00:00Z",
-            lastChangedAt: nil,
-            now: now,
-            parser: parser
-        ) == nil)
+        #expect(
+            RepositorySnapshot.mostRecentActivity(
+                lastActivityAt: "2027-01-01T00:00:00Z",
+                lastChangedAt: nil,
+                now: now,
+                parser: parser
+            ) == nil)
     }
 
     @Test func mostRecentActivityAcceptsExactlySixtySecondsInFuture() throws {
@@ -1986,7 +2045,7 @@ struct CommitReadinessEngineTests {
             ("2026-08-01T00:00:59.999Z", true),
             ("2026-08-01T00:01:00Z", true),
             ("2026-08-01T00:01:00.000Z", true),
-            ("2026-08-01T00:01:00.001Z", false)
+            ("2026-08-01T00:01:00.001Z", false),
         ]
 
         for (timestamp, accepted) in cases {
@@ -2003,9 +2062,10 @@ struct CommitReadinessEngineTests {
                     )
                     #expect(result?.timestamp == expected)
                     #expect(result?.date == expected.flatMap { parser.date(from: $0) })
-                    #expect(RepositorySnapshot.mostRecentActivityTimestamp(
-                        lastActivityAt: activity, lastChangedAt: changed, now: now
-                    ) == expected)
+                    #expect(
+                        RepositorySnapshot.mostRecentActivityTimestamp(
+                            lastActivityAt: activity, lastChangedAt: changed, now: now
+                        ) == expected)
                 }
             }
         }
@@ -2014,10 +2074,11 @@ struct CommitReadinessEngineTests {
     @Test func repositoryDecisionOrderingPreservesNegativeCountOrdering() {
         let repositories = [
             snapshot(id: "negative", name: "Alpha", ahead: -1, behind: -1),
-            snapshot(id: "zero", name: "Zeta", ahead: 0, behind: 0)
+            snapshot(id: "zero", name: "Zeta", ahead: 0, behind: 0),
         ]
-        #expect(RepositorySorter.sort(repositories).map(\.id)
-            == referenceRepositorySorterOrder(repositories).map(\.id))
+        #expect(
+            RepositorySorter.sort(repositories).map(\.id)
+                == referenceRepositorySorterOrder(repositories).map(\.id))
     }
 
     @Test func mostRecentActivityTimestampMatchesParsedCompanion() throws {
@@ -2028,7 +2089,7 @@ struct CommitReadinessEngineTests {
             "2026-07-31T12:00:00Z",
             "2026-07-31T12:00:00.250Z",
             "not-a-timestamp",
-            "2027-01-01T00:00:00Z"
+            "2027-01-01T00:00:00Z",
         ]
 
         for lastActivityAt in candidates {
@@ -2072,7 +2133,8 @@ struct CommitReadinessEngineTests {
             }
             let scanDay = String(format: "%02d", index % 20 + 1)
             let lastScannedAt = "2026-07-\(scanDay)T08:00:00Z"
-            let status: RepositoryStatus = index % 9 == 0
+            let status: RepositoryStatus =
+                index % 9 == 0
                 ? .error
                 : (index % 3 == 0 ? .clean : .changed)
             let dataSource: RepositoryDataSource?
@@ -2157,10 +2219,12 @@ struct CommitReadinessEngineTests {
         _ repositories: [RepositorySnapshot]
     ) -> [RepositorySnapshot] {
         func activityDate(_ repository: RepositorySnapshot) -> Date? {
-            guard let timestamp = RepositorySnapshot.mostRecentActivityTimestamp(
-                lastActivityAt: repository.lastActivityAt,
-                lastChangedAt: repository.lastChangedAt
-            ) else { return nil }
+            guard
+                let timestamp = RepositorySnapshot.mostRecentActivityTimestamp(
+                    lastActivityAt: repository.lastActivityAt,
+                    lastChangedAt: repository.lastChangedAt
+                )
+            else { return nil }
             return DateFormatting.date(from: timestamp)
         }
         func precedes(_ lhs: RepositorySnapshot, _ rhs: RepositorySnapshot) -> Bool {
@@ -2289,7 +2353,7 @@ struct CommitReadinessEngineTests {
         let legacyData = try JSONSerialization.data(withJSONObject: [
             "version": RepositoryListPreferences.currentVersion,
             "searchText": "legacy",
-            "filter": RepositoryListFilter.all.rawValue
+            "filter": RepositoryListFilter.all.rawValue,
         ])
         defaults.set(legacyData, forKey: RepositoryListPreferencesStore.storageKey)
         #expect(rebuiltStore.load().sortOrder == .smart)
@@ -2301,11 +2365,12 @@ struct CommitReadinessEngineTests {
         #expect(rebuiltStore.load() == .defaultValue)
 
         defaults.set(
-            try JSONEncoder().encode(RepositoryListPreferences(
-                version: RepositoryListPreferences.currentVersion + 1,
-                searchText: "future",
-                filter: .errors
-            )),
+            try JSONEncoder().encode(
+                RepositoryListPreferences(
+                    version: RepositoryListPreferences.currentVersion + 1,
+                    searchText: "future",
+                    filter: .errors
+                )),
             forKey: RepositoryListPreferencesStore.storageKey
         )
         #expect(rebuiltStore.load() == .defaultValue)
@@ -2496,7 +2561,7 @@ struct CommitReadinessEngineTests {
                 ),
                 "overview-current-failure 状态读取失败",
                 .openDiagnostics
-            )
+            ),
         ]
 
         for (repository, title, actionKind) in rows {
@@ -2674,30 +2739,31 @@ struct CommitReadinessEngineTests {
             status: .clean
         )
 
-        let rows: [(
-            snapshot: RepositorySnapshot,
-            trust: RepositoryDataSource,
-            action: RepositoryActionKind,
-            blocker: RepositoryDecisionBlockingReason?,
-            readiness: CommitReadinessLevel
-        )] = [
-            (retained, .lastSuccessful, .refreshRepositoryState, .retainedData, .unknown),
-            (unknown, .unknown, .diagnoseReadFailure, .unavailableData, .unknown),
-            (currentReadFailure, .current, .diagnoseReadFailure, .readFailure, .unknown),
-            (conflict, .current, .resolveConflicts, .conflicts(count: 1), .dirty),
-            (unknownBranch, .current, .confirmBranch, .branchUnknown, .review),
-            (detached, .current, .confirmBranch, .detachedHead, .review),
-            (diverged, .current, .synchronizeDivergedBranch, .divergedBranch(ahead: 2, behind: 3), .review),
-            (behindWithChanges, .current, .reviewLocalChanges, .remoteUpdatesWithLocalChanges(count: 2), .review),
-            (aheadWithChanges, .current, .reviewLocalChanges, nil, .review),
-            (stagedOnly, .current, .commitStagedChanges, nil, .ready),
-            (mixed, .current, .reviewLocalChanges, nil, .review),
-            (untracked, .current, .reviewLocalChanges, nil, .review),
-            (aheadOnly, .current, .pushLocalCommits, nil, .ready),
-            (behindOnly, .current, .pullRemoteUpdates, .remoteUpdates(count: 2), .review),
-            (noUpstream, .current, .noActionNeeded, nil, .idle),
-            (clean, .current, .noActionNeeded, nil, .idle)
-        ]
+        let rows:
+            [(
+                snapshot: RepositorySnapshot,
+                trust: RepositoryDataSource,
+                action: RepositoryActionKind,
+                blocker: RepositoryDecisionBlockingReason?,
+                readiness: CommitReadinessLevel
+            )] = [
+                (retained, .lastSuccessful, .refreshRepositoryState, .retainedData, .unknown),
+                (unknown, .unknown, .diagnoseReadFailure, .unavailableData, .unknown),
+                (currentReadFailure, .current, .diagnoseReadFailure, .readFailure, .unknown),
+                (conflict, .current, .resolveConflicts, .conflicts(count: 1), .dirty),
+                (unknownBranch, .current, .confirmBranch, .branchUnknown, .review),
+                (detached, .current, .confirmBranch, .detachedHead, .review),
+                (diverged, .current, .synchronizeDivergedBranch, .divergedBranch(ahead: 2, behind: 3), .review),
+                (behindWithChanges, .current, .reviewLocalChanges, .remoteUpdatesWithLocalChanges(count: 2), .review),
+                (aheadWithChanges, .current, .reviewLocalChanges, nil, .review),
+                (stagedOnly, .current, .commitStagedChanges, nil, .ready),
+                (mixed, .current, .reviewLocalChanges, nil, .review),
+                (untracked, .current, .reviewLocalChanges, nil, .review),
+                (aheadOnly, .current, .pushLocalCommits, nil, .ready),
+                (behindOnly, .current, .pullRemoteUpdates, .remoteUpdates(count: 2), .review),
+                (noUpstream, .current, .noActionNeeded, nil, .idle),
+                (clean, .current, .noActionNeeded, nil, .idle),
+            ]
 
         for row in rows {
             let decision = row.snapshot.decision
@@ -2732,7 +2798,9 @@ struct CommitReadinessEngineTests {
             snapshot(id: "local", name: "local", modified: 1, ahead: 0, behind: 0, hasUpstream: true),
             snapshot(id: "push", name: "push", modified: 0, ahead: 2, behind: 0, hasUpstream: true, status: .clean),
             snapshot(id: "behind-local", name: "behind-local", modified: 1, ahead: 0, behind: 2, hasUpstream: true),
-            snapshot(id: "diverged-order", name: "diverged-order", modified: 0, ahead: 1, behind: 1, hasUpstream: true, status: .clean),
+            snapshot(
+                id: "diverged-order", name: "diverged-order", modified: 0, ahead: 1, behind: 1, hasUpstream: true,
+                status: .clean),
             snapshot(id: "branch-order", name: "branch-order", modified: 1, branch: "detached"),
             snapshot(id: "conflict-order", name: "conflict-order", modified: 1, conflicted: 1),
             snapshot(
@@ -2743,7 +2811,8 @@ struct CommitReadinessEngineTests {
                 lastSuccessfulScanAt: "2026-07-15T10:00:00Z",
                 errorMessage: "本轮读取失败"
             ),
-            snapshot(id: "unknown-order", name: "unknown-order", status: .error, dataSource: .unknown, errorMessage: "读取失败")
+            snapshot(
+                id: "unknown-order", name: "unknown-order", status: .error, dataSource: .unknown, errorMessage: "读取失败"),
         ]
 
         #expect(
@@ -2757,7 +2826,7 @@ struct CommitReadinessEngineTests {
                 "push",
                 "local",
                 "pull",
-                "idle"
+                "idle",
             ]
         )
     }
@@ -2791,7 +2860,7 @@ struct CommitReadinessEngineTests {
         #expect(
             RepositorySorter.sort([olderHighRisk, newerLowRisk]).map(\.id) == [
                 "newer-low-risk-retained",
-                "older-high-risk-retained"
+                "older-high-risk-retained",
             ]
         )
     }
@@ -2799,11 +2868,13 @@ struct CommitReadinessEngineTests {
     @Test func displayedTimelineContextMatchesFullContextAcrossRefreshes() {
         let repositories = [
             snapshot(id: "conflict", modified: 1, conflicted: 1),
-            snapshot(id: "retained", status: .error, dataSource: .lastSuccessful,
-                     lastSuccessfulScanAt: "2026-07-15T10:00:00Z", errorMessage: "读取失败"),
+            snapshot(
+                id: "retained", status: .error, dataSource: .lastSuccessful,
+                lastSuccessfulScanAt: "2026-07-15T10:00:00Z", errorMessage: "读取失败"),
             snapshot(id: "hidden", modified: 2),
-            snapshot(id: "conflict", modified: 0, ahead: 0, behind: 0,
-                     hasUpstream: true, status: .clean)
+            snapshot(
+                id: "conflict", modified: 0, ahead: 0, behind: 0,
+                hasUpstream: true, status: .clean),
         ]
         let full = ActivityTimelineDecisionContextBuilder.build(from: repositories)
         let displayedIDs: Set<String> = ["conflict", "retained", "removed"]
@@ -2813,15 +2884,17 @@ struct CommitReadinessEngineTests {
         #expect(displayed == full.filter { displayedIDs.contains($0.key) })
         #expect(displayed["conflict"] == repositories.last?.decision)
         #expect(displayed["removed"] == nil)
-        #expect(ActivityTimelineDecisionContextBuilder.build(
-            from: repositories, repositoryIDs: []
-        ).isEmpty)
+        #expect(
+            ActivityTimelineDecisionContextBuilder.build(
+                from: repositories, repositoryIDs: []
+            ).isEmpty)
 
         // Expanding and a later refresh must use current snapshots, not a
         // retained context from the folded page or previous scan.
-        #expect(ActivityTimelineDecisionContextBuilder.build(
-            from: repositories, repositoryIDs: Set(repositories.map(\.id))
-        ) == full)
+        #expect(
+            ActivityTimelineDecisionContextBuilder.build(
+                from: repositories, repositoryIDs: Set(repositories.map(\.id))
+            ) == full)
         let refreshed = [snapshot(id: "conflict", modified: 1, conflicted: 1)]
         let next = ActivityTimelineDecisionContextBuilder.build(
             from: refreshed, repositoryIDs: displayedIDs
@@ -2833,7 +2906,9 @@ struct CommitReadinessEngineTests {
 
     @Test func listDetailTimelineWidgetAndCompatibilityProjectionsShareOneDecision() {
         let repositories = [
-            snapshot(id: "shared-retained", status: .error, dataSource: .lastSuccessful, lastSuccessfulScanAt: "2026-07-15T10:00:00Z", errorMessage: "读取失败"),
+            snapshot(
+                id: "shared-retained", status: .error, dataSource: .lastSuccessful,
+                lastSuccessfulScanAt: "2026-07-15T10:00:00Z", errorMessage: "读取失败"),
             snapshot(id: "shared-unknown", status: .error, dataSource: .unknown, errorMessage: "读取失败"),
             snapshot(id: "shared-current-failure", status: .error, dataSource: .current, errorMessage: "读取失败"),
             snapshot(id: "shared-conflict", modified: 1, conflicted: 1),
@@ -2843,8 +2918,9 @@ struct CommitReadinessEngineTests {
             snapshot(id: "shared-ahead-local", modified: 1, ahead: 1, behind: 0, hasUpstream: true),
             snapshot(id: "shared-mixed", modified: 2, staged: 1, unstaged: 1, ahead: 0, behind: 0, hasUpstream: true),
             snapshot(id: "shared-untracked", untracked: 1, ahead: 0, behind: 0, hasUpstream: true),
-            snapshot(id: "shared-no-upstream", modified: 0, ahead: nil, behind: nil, hasUpstream: false, status: .clean),
-            snapshot(id: "shared-clean", modified: 0, ahead: 0, behind: 0, hasUpstream: true, status: .clean)
+            snapshot(
+                id: "shared-no-upstream", modified: 0, ahead: nil, behind: nil, hasUpstream: false, status: .clean),
+            snapshot(id: "shared-clean", modified: 0, ahead: 0, behind: 0, hasUpstream: true, status: .clean),
         ]
         let timeline = ActivityTimelineBuilder.build(
             from: repositories,
@@ -3118,7 +3194,7 @@ struct CommitReadinessEngineTests {
                     status: .error,
                     branch: "feature/error",
                     errorMessage: "Failed to run git status"
-                )
+                ),
             ],
             lastScanAt: Date(timeIntervalSince1970: 1_718_000_000)
         )
@@ -3181,10 +3257,11 @@ struct CommitReadinessEngineTests {
             encoding: .utf8
         )
 
-        let retried = try #require(await GitRepositoryScanner.retryRepository(
-            config: testScanConfig,
-            previousSnapshot: previous
-        ))
+        let retried = try #require(
+            await GitRepositoryScanner.retryRepository(
+                config: testScanConfig,
+                previousSnapshot: previous
+            ))
 
         #expect(retried.id == previous.id)
         #expect(retried.resolvedDataSource == .current)
@@ -3347,14 +3424,15 @@ struct CommitReadinessEngineTests {
             "",
             "worktree /tmp/project.git",
             "bare",
-            ""
+            "",
         ].joined(separator: "\0")
 
-        #expect(GitWorktreeListParser.parse(output) == [
-            GitWorktreeListRecord(path: "/tmp/Main Project", isBare: false),
-            GitWorktreeListRecord(path: "/tmp/任务 worktree", isBare: false),
-            GitWorktreeListRecord(path: "/tmp/project.git", isBare: true)
-        ])
+        #expect(
+            GitWorktreeListParser.parse(output) == [
+                GitWorktreeListRecord(path: "/tmp/Main Project", isBare: false),
+                GitWorktreeListRecord(path: "/tmp/任务 worktree", isBare: false),
+                GitWorktreeListRecord(path: "/tmp/project.git", isBare: true),
+            ])
         #expect(GitWorktreeListParser.parse("HEAD without a worktree record\0").isEmpty)
     }
 
@@ -3790,7 +3868,8 @@ struct CommitReadinessEngineTests {
             scanRoots: [root.path]
         )
         #expect(firstScan.data.scanSummary.totalRepositories == 1)
-        #expect(normalizeRepositoryPaths(firstScan.discoveredRepositoryPaths) == normalizeRepositoryPaths([firstRepo.path]))
+        #expect(
+            normalizeRepositoryPaths(firstScan.discoveredRepositoryPaths) == normalizeRepositoryPaths([firstRepo.path]))
 
         let secondRepo = root.appendingPathComponent("second-repo")
         try createCommittedRepository(at: secondRepo)
@@ -3831,7 +3910,9 @@ struct CommitReadinessEngineTests {
             knownRepositoryPaths: firstScan.data.repositories.map(\.path)
         )
         #expect(reusedKnownPathsScan.data.scanSummary.totalRepositories == 1)
-        #expect(normalizeRepositoryPaths(reusedKnownPathsScan.discoveredRepositoryPaths) == normalizeRepositoryPaths([firstRepo.path]))
+        #expect(
+            normalizeRepositoryPaths(reusedKnownPathsScan.discoveredRepositoryPaths)
+                == normalizeRepositoryPaths([firstRepo.path]))
 
         let rediscoveredScan = await GitRepositoryScanner.scan(
             config: testScanConfig,
@@ -4002,15 +4083,17 @@ struct CommitReadinessEngineTests {
         )
 
         // Should retain within the old grace window
-        #expect(RepositoryRetentionPolicy.shouldRetain(
-            retained,
-            now: unavailableAt.addingTimeInterval(60 * 60)
-        ))
+        #expect(
+            RepositoryRetentionPolicy.shouldRetain(
+                retained,
+                now: unavailableAt.addingTimeInterval(60 * 60)
+            ))
         // Should still retain long after the old 7-day window
-        #expect(RepositoryRetentionPolicy.shouldRetain(
-            retained,
-            now: unavailableAt.addingTimeInterval(60 * 24 * 60 * 60)
-        ))
+        #expect(
+            RepositoryRetentionPolicy.shouldRetain(
+                retained,
+                now: unavailableAt.addingTimeInterval(60 * 24 * 60 * 60)
+            ))
     }
 
     @Test func retentionDropsUnknownRepoAfterGraceWindow() throws {
@@ -4033,14 +4116,16 @@ struct CommitReadinessEngineTests {
             errorMessage: "无法访问", isPinned: false
         )
 
-        #expect(RepositoryRetentionPolicy.shouldRetain(
-            unknown,
-            now: unavailableAt.addingTimeInterval(60 * 60)
-        ))
-        #expect(!RepositoryRetentionPolicy.shouldRetain(
-            unknown,
-            now: unavailableAt.addingTimeInterval(8 * 24 * 60 * 60)
-        ))
+        #expect(
+            RepositoryRetentionPolicy.shouldRetain(
+                unknown,
+                now: unavailableAt.addingTimeInterval(60 * 60)
+            ))
+        #expect(
+            !RepositoryRetentionPolicy.shouldRetain(
+                unknown,
+                now: unavailableAt.addingTimeInterval(8 * 24 * 60 * 60)
+            ))
     }
 
     @Test func gitScannerFindsChangesAcrossManyRepositoriesWithinOneRefresh() async throws {
@@ -4112,8 +4197,9 @@ struct CommitReadinessEngineTests {
         let scratch = root.appendingPathComponent("scratch")
         try FileManager.default.createDirectory(at: scratch, withIntermediateDirectories: true)
         for index in 0..<200 {
-            try "file \(index)\n".write(to: scratch.appendingPathComponent("file-\(index).txt"),
-                                         atomically: true, encoding: .utf8)
+            try "file \(index)\n".write(
+                to: scratch.appendingPathComponent("file-\(index).txt"),
+                atomically: true, encoding: .utf8)
         }
         for name in ["node_modules", "DerivedData", ".cache"] {
             let excluded = scratch.appendingPathComponent(name)
@@ -4187,8 +4273,9 @@ struct CommitReadinessEngineTests {
         // Verify the timeout path was exercised through the snapshot reuse.
         #expect(retained.id == RepositoryIdentity.id(for: retained.path))
         #expect(baselineRepo.resolvedDataSource == .current)
-        #expect(retained.resolvedDataSource == .lastSuccessful,
-                "Timed-out repo should retain the last successful snapshot")
+        #expect(
+            retained.resolvedDataSource == .lastSuccessful,
+            "Timed-out repo should retain the last successful snapshot")
         #expect(retained.resolvedLastSuccessfulScanAt == baselineRepo.resolvedLastSuccessfulScanAt)
         // The retained snapshot from a failed read shows unknown readiness
         // and an actionable state prompting the user to refresh.
@@ -4217,7 +4304,8 @@ struct CommitReadinessEngineTests {
         let baselineRepository = try #require(baseline.data.repositories.first)
         let gitDirectory = repository.appendingPathComponent(".git")
         let originalPermissions = try #require(
-            (try FileManager.default.attributesOfItem(atPath: gitDirectory.path)[.posixPermissions] as? NSNumber)?.intValue
+            (try FileManager.default.attributesOfItem(atPath: gitDirectory.path)[.posixPermissions] as? NSNumber)?
+                .intValue
         )
         try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: gitDirectory.path)
         defer {
@@ -4303,7 +4391,8 @@ struct CommitReadinessEngineTests {
 
         let gitDirectory = repository.appendingPathComponent(".git")
         let originalPermissions = try #require(
-            (try FileManager.default.attributesOfItem(atPath: gitDirectory.path)[.posixPermissions] as? NSNumber)?.intValue
+            (try FileManager.default.attributesOfItem(atPath: gitDirectory.path)[.posixPermissions] as? NSNumber)?
+                .intValue
         )
         try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: gitDirectory.path)
         defer {
@@ -4334,7 +4423,8 @@ struct CommitReadinessEngineTests {
             knownRepositoryPaths: firstHidden.discoveredRepositoryPaths,
             previousSnapshot: firstHidden.data
         )
-        #expect(!secondHidden.data.repositories.isEmpty, "Previously-known repo should still be retained on second scan")
+        #expect(
+            !secondHidden.data.repositories.isEmpty, "Previously-known repo should still be retained on second scan")
         let retainedSecond = try #require(secondHidden.data.repositories.first(where: { $0.path == canonicalPath }))
         #expect(retainedSecond.resolvedDataSource == .lastSuccessful)
         #expect(secondHidden.data.repositoryUnavailableSinceByPath?[canonicalPath] == unavailableSince)
@@ -4643,7 +4733,8 @@ struct CommitReadinessEngineTests {
             RepositoryIdentity.id(for: "/tmp/devpulse/repo-b")
                 == "repo-v1-859523e533d3e1b18365db670bd71098f137e2832bad6881cd761bb96b6081b8"
         )
-        #expect(RepositoryIdentity.id(for: "/tmp/devpulse/repo-a") != RepositoryIdentity.id(for: "/tmp/devpulse/repo-b"))
+        #expect(
+            RepositoryIdentity.id(for: "/tmp/devpulse/repo-a") != RepositoryIdentity.id(for: "/tmp/devpulse/repo-b"))
     }
 
     @Test func repositoryIdentityResolvesExistingSymlinkAliases() throws {
@@ -4667,15 +4758,16 @@ struct CommitReadinessEngineTests {
         try FileManager.default.createSymbolicLink(at: alias, withDestinationURL: repository)
         let repositories = [
             snapshot(id: "legacy-a", name: "repository", path: repository.path),
-            snapshot(id: "legacy-b", name: "alias", path: alias.path)
+            snapshot(id: "legacy-b", name: "alias", path: alias.path),
         ]
-        let normalized = RepositoryIdentity.normalize(AppGroupData(
-            schemaVersion: RepositorySnapshotSchema.version,
-            generatedAt: "2026-07-21T00:00:00Z",
-            writtenAt: "2026-07-21T00:00:00Z",
-            scanSummary: ScanSummary.build(from: repositories),
-            repositories: repositories
-        ))
+        let normalized = RepositoryIdentity.normalize(
+            AppGroupData(
+                schemaVersion: RepositorySnapshotSchema.version,
+                generatedAt: "2026-07-21T00:00:00Z",
+                writtenAt: "2026-07-21T00:00:00Z",
+                scanSummary: ScanSummary.build(from: repositories),
+                repositories: repositories
+            ))
 
         #expect(normalized.repositories.count == 1)
         #expect(normalized.repositories.first?.isPinned == false)
@@ -4714,13 +4806,15 @@ struct CommitReadinessEngineTests {
             snapshot(id: "legacy-safe", name: "safe", path: safe.path),
             snapshot(id: "legacy-safe", name: "safe-alias", path: safeAlias.path),
             snapshot(id: "legacy-ambiguous", name: "ambiguous-a", path: ambiguousA.path),
-            snapshot(id: "legacy-ambiguous", name: "ambiguous-b", path: ambiguousB.path)
+            snapshot(id: "legacy-ambiguous", name: "ambiguous-b", path: ambiguousB.path),
         ]
         let data = AppGroupData(
             schemaVersion: RepositorySnapshotSchema.version,
             generatedAt: now,
             writtenAt: now,
-            scanSummary: ScanSummary(totalRepositories: repositories.count, changedRepositories: 0, totalChangedFiles: 0, errorRepositories: 0),
+            scanSummary: ScanSummary(
+                totalRepositories: repositories.count, changedRepositories: 0, totalChangedFiles: 0,
+                errorRepositories: 0),
             repositories: repositories
         )
 
@@ -4751,7 +4845,7 @@ struct CommitReadinessEngineTests {
         let legacyID = "legacy-colliding-worktree-id"
         let repositories = [
             snapshot(id: legacyID, name: "main", path: main.path, isPinned: true),
-            snapshot(id: legacyID, name: "linked", path: linked.path, isPinned: true)
+            snapshot(id: legacyID, name: "linked", path: linked.path, isPinned: true),
         ]
         let data = AppGroupData(
             schemaVersion: RepositorySnapshotSchema.version,
@@ -4806,7 +4900,8 @@ struct CommitReadinessEngineTests {
             generatedAt: "2026-07-12T00:00:00Z",
             writtenAt: "2026-07-12T00:00:00Z",
             lastSuccessfulRefreshAt: "2026-07-12T00:00:00Z",
-            scanSummary: ScanSummary(totalRepositories: 1, changedRepositories: 1, totalChangedFiles: 1, errorRepositories: 0),
+            scanSummary: ScanSummary(
+                totalRepositories: 1, changedRepositories: 1, totalChangedFiles: 1, errorRepositories: 0),
             repositories: [RepositoryIdentity.normalize(repository)]
         )
         let encoded = try JSONEncoder().encode(data)

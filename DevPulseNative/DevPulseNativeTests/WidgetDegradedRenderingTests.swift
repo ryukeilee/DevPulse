@@ -40,20 +40,24 @@ struct WidgetDegradedRenderingTests {
             .snapshotMissing(path: "/tmp/test"),
             .readFailed(path: "/tmp/test", reason: "IO error"),
             .decodeFailed(path: "/tmp/test", reason: "invalid JSON"),
-            .schemaMismatch(expected: 3, actual: 5)
+            .schemaMismatch(expected: 3, actual: 5),
         ]
         for error in errors {
             let entry = WidgetEntry.loadFailed(error)
             #expect(entry.loadState == .loadFailed)
             #expect(entry.loadFailure != nil)
-            #expect(entry.loadFailure?.title.isEmpty == false,
-                    "Title must be non-empty for \(error)")
-            #expect(entry.loadFailure?.detail.isEmpty == false,
-                    "Detail must be non-empty for \(error)")
-            #expect(entry.loadFailure?.icon.isEmpty == false,
-                    "Icon must be non-empty for \(error)")
-            #expect(entry.loadFailure?.footerText.isEmpty == false,
-                    "Footer text must be non-empty for \(error)")
+            #expect(
+                entry.loadFailure?.title.isEmpty == false,
+                "Title must be non-empty for \(error)")
+            #expect(
+                entry.loadFailure?.detail.isEmpty == false,
+                "Detail must be non-empty for \(error)")
+            #expect(
+                entry.loadFailure?.icon.isEmpty == false,
+                "Icon must be non-empty for \(error)")
+            #expect(
+                entry.loadFailure?.footerText.isEmpty == false,
+                "Footer text must be non-empty for \(error)")
         }
     }
 
@@ -83,9 +87,11 @@ struct WidgetDegradedRenderingTests {
         }
 
         let stale = AppGroupData.empty()
-            .withWrittenAt(DateFormatting.isoString(
-                from: now.addingTimeInterval(-RefreshStatusFormatter.staleThreshold - 1)
-            ))
+            .withWrittenAt(
+                DateFormatting.isoString(
+                    from: now.addingTimeInterval(-RefreshStatusFormatter.staleThreshold - 1)
+                )
+            )
             .withIsRefreshing(true)
         let staleEntry = WidgetEntry.content(
             snapshot: stale,
@@ -125,7 +131,7 @@ struct WidgetDegradedRenderingTests {
             .snapshotMissing(path: "/tmp/test"),
             .readFailed(path: "/tmp/test", reason: "IO"),
             .decodeFailed(path: "/tmp/test", reason: "bad JSON"),
-            .schemaMismatch(expected: 3, actual: 5)
+            .schemaMismatch(expected: 3, actual: 5),
         ]
         for error in errors {
             let entry = WidgetEntry.loadFailed(error)
@@ -241,25 +247,28 @@ struct WidgetDegradedRenderingTests {
             generatedAt: formatter.string(from: now.addingTimeInterval(-30)),
             writtenAt: formatter.string(from: now.addingTimeInterval(-30)),
             lastSuccessfulRefreshAt: formatter.string(from: now.addingTimeInterval(-30)),
-            scanSummary: ScanSummary(totalRepositories: 1, changedRepositories: 0, totalChangedFiles: 0, errorRepositories: 0),
-            repositories: [RepositorySnapshot(
-                id: "test-id", name: "test-repo", path: "/tmp/test",
-                workspaceKind: nil, branch: "main",
-                status: .clean, modifiedFileCount: 0, addedFileCount: 0,
-                deletedFileCount: 0, untrackedFileCount: 0,
-                stagedFileCount: 0, unstagedFileCount: 0,
-                conflictedFileCount: 0, aheadCount: 0, behindCount: 0,
-                hasUpstream: true, changedFileCount: 0,
-                changedFilesPreview: [], risk: .low,
-                lastScannedAt: formatter.string(from: now.addingTimeInterval(-30)),
-                dataSource: .current,
-                lastSuccessfulScanAt: formatter.string(from: now.addingTimeInterval(-30)),
-                lastChangedAt: nil, lastCommitID: nil,
-                lastCommitSummary: nil,
-                lastCommitMetadataAvailable: false,
-                lastActivityAt: nil, unavailableSince: nil,
-                errorMessage: nil, isPinned: false
-            )],
+            scanSummary: ScanSummary(
+                totalRepositories: 1, changedRepositories: 0, totalChangedFiles: 0, errorRepositories: 0),
+            repositories: [
+                RepositorySnapshot(
+                    id: "test-id", name: "test-repo", path: "/tmp/test",
+                    workspaceKind: nil, branch: "main",
+                    status: .clean, modifiedFileCount: 0, addedFileCount: 0,
+                    deletedFileCount: 0, untrackedFileCount: 0,
+                    stagedFileCount: 0, unstagedFileCount: 0,
+                    conflictedFileCount: 0, aheadCount: 0, behindCount: 0,
+                    hasUpstream: true, changedFileCount: 0,
+                    changedFilesPreview: [], risk: .low,
+                    lastScannedAt: formatter.string(from: now.addingTimeInterval(-30)),
+                    dataSource: .current,
+                    lastSuccessfulScanAt: formatter.string(from: now.addingTimeInterval(-30)),
+                    lastChangedAt: nil, lastCommitID: nil,
+                    lastCommitSummary: nil,
+                    lastCommitMetadataAvailable: false,
+                    lastActivityAt: nil, unavailableSince: nil,
+                    errorMessage: nil, isPinned: false
+                )
+            ],
             recentActivityEvents: nil,
             repositoryUnavailableSinceByPath: nil,
             storageRevision: 1,
@@ -295,8 +304,9 @@ struct WidgetDegradedRenderingTests {
         _ = store.commit(snapshot)
 
         // Verify backup exists.
-        #expect(FileManager.default.fileExists(atPath: store.backupURL.path),
-                "Backup must exist after commit")
+        #expect(
+            FileManager.default.fileExists(atPath: store.backupURL.path),
+            "Backup must exist after commit")
 
         // Corrupt the primary file.
         try "corrupted data".write(to: store.primaryURL, atomically: true, encoding: .utf8)
@@ -306,8 +316,9 @@ struct WidgetDegradedRenderingTests {
         switch loadResult {
         case .success(let read):
             #expect(read.source == .backup, "Should load from backup when primary is corrupt")
-            #expect(read.snapshot.persistenceState == .recovered,
-                    "Backup fallback should be marked as recovered")
+            #expect(
+                read.snapshot.persistenceState == .recovered,
+                "Backup fallback should be marked as recovered")
         case .failure(let error):
             Issue.record("Fallback to backup failed: \(error)")
         }
@@ -355,7 +366,7 @@ struct WidgetDegradedRenderingTests {
             .snapshotMissing(path: "/tmp/test"),
             .readFailed(path: "/tmp/test", reason: "IO"),
             .decodeFailed(path: "/tmp/test", reason: "bad"),
-            .schemaMismatch(expected: 3, actual: 5)
+            .schemaMismatch(expected: 3, actual: 5),
         ]
         for error in errors {
             let entry = WidgetEntry.loadFailed(error)
@@ -375,24 +386,27 @@ struct WidgetDegradedRenderingTests {
 
     @Test("timeline refresh interval for every load state")
     func refreshIntervalForLoadStates() {
-        #expect(Provider.nextRefreshInterval(
-            loadState: .placeholder,
-            isRefreshing: false,
-            trustState: nil,
-            lastSuccessfulRefreshAt: nil
-        ) == 60)
-        #expect(Provider.nextRefreshInterval(
-            loadState: .noSnapshot,
-            isRefreshing: false,
-            trustState: nil,
-            lastSuccessfulRefreshAt: nil
-        ) == 60)
-        #expect(Provider.nextRefreshInterval(
-            loadState: .loadFailed,
-            isRefreshing: false,
-            trustState: nil,
-            lastSuccessfulRefreshAt: nil
-        ) == 180)
+        #expect(
+            Provider.nextRefreshInterval(
+                loadState: .placeholder,
+                isRefreshing: false,
+                trustState: nil,
+                lastSuccessfulRefreshAt: nil
+            ) == 60)
+        #expect(
+            Provider.nextRefreshInterval(
+                loadState: .noSnapshot,
+                isRefreshing: false,
+                trustState: nil,
+                lastSuccessfulRefreshAt: nil
+            ) == 60)
+        #expect(
+            Provider.nextRefreshInterval(
+                loadState: .loadFailed,
+                isRefreshing: false,
+                trustState: nil,
+                lastSuccessfulRefreshAt: nil
+            ) == 180)
     }
 
     @Test("timeline refresh is bounded for ready entries")
@@ -403,30 +417,33 @@ struct WidgetDegradedRenderingTests {
         let oldIso = DateFormatting.isoString(from: now.addingTimeInterval(-3600))
 
         // Refreshing snapshot: fast poll to pick up the completed write.
-        #expect(Provider.nextRefreshInterval(
-            loadState: .ready,
-            isRefreshing: true,
-            trustState: .fresh,
-            lastSuccessfulRefreshAt: iso,
-            now: now
-        ) == 60)
+        #expect(
+            Provider.nextRefreshInterval(
+                loadState: .ready,
+                isRefreshing: true,
+                trustState: .fresh,
+                lastSuccessfulRefreshAt: iso,
+                now: now
+            ) == 60)
 
         // Stale / expired snapshots: recovery poll until the app's next
         // background scan writes fresh data.
-        #expect(Provider.nextRefreshInterval(
-            loadState: .ready,
-            isRefreshing: false,
-            trustState: .stale,
-            lastSuccessfulRefreshAt: staleIso,
-            now: now
-        ) == 60)
-        #expect(Provider.nextRefreshInterval(
-            loadState: .ready,
-            isRefreshing: false,
-            trustState: .expired,
-            lastSuccessfulRefreshAt: oldIso,
-            now: now
-        ) == 60)
+        #expect(
+            Provider.nextRefreshInterval(
+                loadState: .ready,
+                isRefreshing: false,
+                trustState: .stale,
+                lastSuccessfulRefreshAt: staleIso,
+                now: now
+            ) == 60)
+        #expect(
+            Provider.nextRefreshInterval(
+                loadState: .ready,
+                isRefreshing: false,
+                trustState: .expired,
+                lastSuccessfulRefreshAt: oldIso,
+                now: now
+            ) == 60)
 
         // Fresh data: refresh just before the stale boundary, bounded to
         // 60…300 s so the widget re-reads the snapshot before it decays.

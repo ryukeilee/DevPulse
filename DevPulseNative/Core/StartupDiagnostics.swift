@@ -24,7 +24,9 @@ struct StartupDiagnosticsReport: Equatable {
             "startup_diagnostics.recovered=\(recoveredCount)",
         ]
         for check in checks {
-            lines.append("check.\(check.name)=\(check.passed ? "pass" : "fail") detail=\"\(check.detail)\" recovered=\(check.recovered)")
+            lines.append(
+                "check.\(check.name)=\(check.passed ? "pass" : "fail") detail=\"\(check.detail)\" recovered=\(check.recovered)"
+            )
         }
         return lines.joined(separator: "\n")
     }
@@ -140,7 +142,8 @@ enum StartupDiagnostics {
             return StartupCheckResult(
                 name: "snapshotFile",
                 passed: true,
-                detail: "Primary snapshot exists at \(primaryURL.lastPathComponent)" + (backupExists ? "; backup also present" : "; no backup file"),
+                detail: "Primary snapshot exists at \(primaryURL.lastPathComponent)"
+                    + (backupExists ? "; backup also present" : "; no backup file"),
                 recovered: false
             )
         }
@@ -203,7 +206,8 @@ enum StartupDiagnostics {
             return StartupCheckResult(
                 name: "snapshotDecode",
                 passed: false,
-                detail: "Snapshot decode failed: \(error.localizedDescription)" + (recoveryAttempted ? " (recovery attempted)" : ""),
+                detail: "Snapshot decode failed: \(error.localizedDescription)"
+                    + (recoveryAttempted ? " (recovery attempted)" : ""),
                 recovered: recoveryAttempted
             )
         }

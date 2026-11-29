@@ -160,7 +160,7 @@ enum AppGroupStore {
     /// Reload widget timelines after a successful write or manual refresh.
     static func reloadWidgets() {
         #if canImport(WidgetKit)
-        WidgetCenter.shared.reloadTimelines(ofKind: WidgetIdentity.kind)
+            WidgetCenter.shared.reloadTimelines(ofKind: WidgetIdentity.kind)
         #endif
     }
 

@@ -88,14 +88,16 @@ struct CrossProcessPipelineTests {
     @Test("CrossProcessToken correctly tracks revision advancement")
     func crossProcessTokenValidation() {
         // Current matches.
-        #expect(GenerationIsolation.validateCrossProcess(
-            observedRevision: 5, snapshotRevision: 5
-        ) == .current)
+        #expect(
+            GenerationIsolation.validateCrossProcess(
+                observedRevision: 5, snapshotRevision: 5
+            ) == .current)
 
         // Observed is ahead of snapshot — still current (no conflict).
-        #expect(GenerationIsolation.validateCrossProcess(
-            observedRevision: 10, snapshotRevision: 5
-        ) == .current)
+        #expect(
+            GenerationIsolation.validateCrossProcess(
+                observedRevision: 10, snapshotRevision: 5
+            ) == .current)
 
         // Snapshot advanced past observed — stale.
         let staleResult = GenerationIsolation.validateCrossProcess(
@@ -124,7 +126,7 @@ struct CrossProcessPipelineTests {
         let result = await context.run(
             operation: {
                 // Sleep longer than the operation timeout.
-                try await Task.sleep(nanoseconds: 200_000_000) // 200 ms
+                try await Task.sleep(nanoseconds: 200_000_000)  // 200 ms
                 return "done"
             },
             deadline: &deadline
@@ -132,7 +134,7 @@ struct CrossProcessPipelineTests {
 
         switch result {
         case .timeout:
-            #expect(true) // Expected
+            #expect(true)  // Expected
         case .success:
             Issue.record("Expected timeout for long operation")
         case .budgetExceeded:
@@ -152,7 +154,7 @@ struct CrossProcessPipelineTests {
         var deadline: TimeInterval?
         let result = await context.run(
             operation: {
-                try await Task.sleep(nanoseconds: 10_000_000) // 10 ms
+                try await Task.sleep(nanoseconds: 10_000_000)  // 10 ms
                 return "done"
             },
             deadline: &deadline
@@ -199,7 +201,7 @@ struct CrossProcessPipelineTests {
         let header: [String: Any] = [
             "schemaVersion": 3,
             "storageFormatVersion": 99,
-            "appVersion": "99.0.0"
+            "appVersion": "99.0.0",
         ]
         let data = try JSONSerialization.data(withJSONObject: header)
         try data.write(to: url)
@@ -221,7 +223,7 @@ struct CrossProcessPipelineTests {
 
         let header: [String: Any] = [
             "schemaVersion": 99,
-            "appVersion": "99.0.0"
+            "appVersion": "99.0.0",
         ]
         let data = try JSONSerialization.data(withJSONObject: header)
         try data.write(to: url)
@@ -243,7 +245,7 @@ struct CrossProcessPipelineTests {
 
         let header: [String: Any] = [
             "schemaVersion": 0,
-            "appVersion": "0.1.0"
+            "appVersion": "0.1.0",
         ]
         let data = try JSONSerialization.data(withJSONObject: header)
         try data.write(to: url)

@@ -76,7 +76,7 @@ final class BackupScheduler {
             return
         }
 
-        let interval = max(config.retention.autoBackupIntervalSeconds, 300) // min 5 min
+        let interval = max(config.retention.autoBackupIntervalSeconds, 300)  // min 5 min
         let t = DispatchSource.makeTimerSource(queue: queue)
         t.schedule(deadline: .now() + interval, repeating: interval, leeway: .seconds(30))
         t.setEventHandler { [weak self] in

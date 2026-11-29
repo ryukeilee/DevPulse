@@ -132,9 +132,10 @@ struct SharedSnapshotStoreTests {
                         case .success(let read):
                             let repositories = read.snapshot.repositories
                             guard repositories.count == 1,
-                                  repositories[0].id == "A" || repositories[0].id == "B",
-                                  repositories[0].changedFilesPreview == ["\(repositories[0].id).swift"],
-                                  read.snapshot.scanSummary.totalRepositories == 1 else {
+                                repositories[0].id == "A" || repositories[0].id == "B",
+                                repositories[0].changedFilesPreview == ["\(repositories[0].id).swift"],
+                                read.snapshot.scanSummary.totalRepositories == 1
+                            else {
                                 await collector.record("reader \(readerIndex): partial or unexpected snapshot")
                                 continue
                             }
@@ -449,14 +450,17 @@ struct SharedSnapshotStoreTests {
         }.count
         let jsonDecodeCount = operations.filter { $0 == .jsonDecode }.count
         let jsonEncodeCount = operations.filter { $0 == .jsonEncode }.count
-        print("SharedSnapshotStore non-identical recovery operations: writes=\(writeCount), F_FULLFSYNC=\(fullSyncCount), json_decodes=\(jsonDecodeCount), json_encodes=\(jsonEncodeCount)")
+        print(
+            "SharedSnapshotStore non-identical recovery operations: writes=\(writeCount), F_FULLFSYNC=\(fullSyncCount), json_decodes=\(jsonDecodeCount), json_encodes=\(jsonEncodeCount)"
+        )
         #expect(writeCount == 3)
         #expect(fullSyncCount == 5)
         // Each divergent copy and the staged candidate are parsed once.
         #expect(jsonDecodeCount == 3)
         #expect(jsonEncodeCount == 1)
-        #expect(try Data(contentsOf: snapshotStore.primaryURL)
-            == Data(contentsOf: snapshotStore.backupURL))
+        #expect(
+            try Data(contentsOf: snapshotStore.primaryURL)
+                == Data(contentsOf: snapshotStore.backupURL))
     }
 
     @Test func identicalRecoveryCopyAvoidsRedundantPreCommitWriteAndSync() throws {
@@ -473,8 +477,9 @@ struct SharedSnapshotStoreTests {
         try requireSuccess(
             snapshotStore.commit(fixture(label: "initial", timestamp: "2026-07-18T09:00:00Z"))
         )
-        #expect(try Data(contentsOf: snapshotStore.primaryURL)
-            == Data(contentsOf: snapshotStore.backupURL))
+        #expect(
+            try Data(contentsOf: snapshotStore.primaryURL)
+                == Data(contentsOf: snapshotStore.backupURL))
 
         recorder.reset()
         try requireSuccess(
@@ -488,14 +493,17 @@ struct SharedSnapshotStoreTests {
         }.count
         let jsonDecodeCount = operations.filter { $0 == .jsonDecode }.count
         let jsonEncodeCount = operations.filter { $0 == .jsonEncode }.count
-        print("SharedSnapshotStore steady-state operations: writes=\(writeCount), F_FULLFSYNC=\(fullSyncCount), json_decodes=\(jsonDecodeCount), json_encodes=\(jsonEncodeCount)")
+        print(
+            "SharedSnapshotStore steady-state operations: writes=\(writeCount), F_FULLFSYNC=\(fullSyncCount), json_decodes=\(jsonDecodeCount), json_encodes=\(jsonEncodeCount)"
+        )
         #expect(writeCount == 2)
         #expect(fullSyncCount == 3)
         // Parse the shared baseline and staged candidate once each.
         #expect(jsonDecodeCount == 2)
         #expect(jsonEncodeCount == 1)
-        #expect(try Data(contentsOf: snapshotStore.primaryURL)
-            == Data(contentsOf: snapshotStore.backupURL))
+        #expect(
+            try Data(contentsOf: snapshotStore.primaryURL)
+                == Data(contentsOf: snapshotStore.backupURL))
     }
 
     @Test func steadyStateCommitEndsWithoutASecondDirectoryBarrier() throws {
@@ -539,8 +547,9 @@ struct SharedSnapshotStoreTests {
             !operations.contains(.fileSyncFallback),
             "this host must take the strong file barrier for the ordering claim to apply"
         )
-        #expect(try Data(contentsOf: snapshotStore.primaryURL)
-            == Data(contentsOf: snapshotStore.backupURL))
+        #expect(
+            try Data(contentsOf: snapshotStore.primaryURL)
+                == Data(contentsOf: snapshotStore.backupURL))
     }
 
     @Test func weakPayloadSyncKeepsTheRecoveryBarrier() throws {
@@ -590,8 +599,9 @@ struct SharedSnapshotStoreTests {
             operations.last == .fullDirectorySync,
             "the recovery barrier must be issued after the weak recovery rename"
         )
-        #expect(try Data(contentsOf: snapshotStore.primaryURL)
-            == Data(contentsOf: snapshotStore.backupURL))
+        #expect(
+            try Data(contentsOf: snapshotStore.primaryURL)
+                == Data(contentsOf: snapshotStore.backupURL))
         let primary = try requireSuccess(snapshotStore.load())
         #expect(primary.source == .primary)
         #expect(primary.snapshot == committed)
@@ -652,8 +662,9 @@ struct SharedSnapshotStoreTests {
             operations.last == .fullDirectorySync,
             "a failed commit-point barrier must be re-established by the recovery barrier"
         )
-        #expect(try Data(contentsOf: snapshotStore.primaryURL)
-            == Data(contentsOf: snapshotStore.backupURL))
+        #expect(
+            try Data(contentsOf: snapshotStore.primaryURL)
+                == Data(contentsOf: snapshotStore.backupURL))
         let primary = try requireSuccess(snapshotStore.load())
         #expect(primary.source == .primary)
         #expect(primary.snapshot == committed)
@@ -685,8 +696,9 @@ struct SharedSnapshotStoreTests {
         try requireSuccess(
             snapshotStore.commit(fixture(label: "load-shared", timestamp: "2026-07-18T09:00:00Z"))
         )
-        #expect(try Data(contentsOf: snapshotStore.primaryURL)
-            == Data(contentsOf: snapshotStore.backupURL))
+        #expect(
+            try Data(contentsOf: snapshotStore.primaryURL)
+                == Data(contentsOf: snapshotStore.backupURL))
 
         recorder.reset()
         let loaded = try requireSuccess(snapshotStore.load())
@@ -695,7 +707,9 @@ struct SharedSnapshotStoreTests {
         let jsonDecodeCount = operations.filter { $0 == .jsonDecode }.count
         let jsonEncodeCount = operations.filter { $0 == .jsonEncode }.count
         let writeCount = operations.filter { $0 == .fileWrite }.count
-        print("SharedSnapshotStore identical-copy load operations: json_decodes=\(jsonDecodeCount), json_encodes=\(jsonEncodeCount), writes=\(writeCount)")
+        print(
+            "SharedSnapshotStore identical-copy load operations: json_decodes=\(jsonDecodeCount), json_encodes=\(jsonEncodeCount), writes=\(writeCount)"
+        )
         #expect(loaded.source == .primary)
         #expect(loaded.snapshot.repositories.first?.id == "load-shared")
         #expect(jsonDecodeCount == 1)
@@ -723,9 +737,10 @@ struct SharedSnapshotStoreTests {
         defer { removeTemporaryDirectory(directory) }
 
         let snapshotStore = store(in: directory, now: date("2026-07-18T10:00:00Z"))
-        let previous = try requireSuccess(snapshotStore.commit(
-            fixture(label: "previous", timestamp: "2026-07-18T09:00:00Z")
-        ))
+        let previous = try requireSuccess(
+            snapshotStore.commit(
+                fixture(label: "previous", timestamp: "2026-07-18T09:00:00Z")
+            ))
         let previousEncoder = JSONEncoder()
         previousEncoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         let previousBytes = try previousEncoder.encode(previous)
@@ -733,10 +748,11 @@ struct SharedSnapshotStoreTests {
         try previousBytes.write(to: snapshotStore.backupURL)
         #expect(try requireSuccess(snapshotStore.load()).snapshot == previous)
 
-        let committed = try requireSuccess(snapshotStore.commit(
-            previous,
-            observedStorageRevision: previous.storageRevision
-        ))
+        let committed = try requireSuccess(
+            snapshotStore.commit(
+                previous,
+                observedStorageRevision: previous.storageRevision
+            ))
         let compactBytes = try Data(contentsOf: snapshotStore.primaryURL)
         #expect(committed.storageRevision == previous.storageRevision + 1)
         #expect(committed.schemaVersion == previous.schemaVersion)
@@ -1076,7 +1092,7 @@ struct SharedSnapshotStoreTests {
             "totalRepositories": 2,
             "changedRepositories": 2,
             "totalChangedFiles": Int.max,
-            "errorRepositories": 0
+            "errorRepositories": 0,
         ]
 
         if schemaVersion == RepositorySnapshotSchema.oldestMigratableVersion {

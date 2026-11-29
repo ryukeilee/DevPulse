@@ -54,7 +54,8 @@ enum GitStatusParser {
         }
 
         let descriptor = String(line.dropFirst(3))
-        let rawBranchSegment = descriptor
+        let rawBranchSegment =
+            descriptor
             .components(separatedBy: "...")
             .first?
             .components(separatedBy: " [")
@@ -71,7 +72,8 @@ enum GitStatusParser {
 
         let isDetached = branchSegment.hasPrefix("HEAD (") || branchSegment == "HEAD"
         let branch = isDetached ? "detached" : (branchSegment.isEmpty ? "unknown" : branchSegment)
-        let hasNoCommits = rawBranchSegment.hasPrefix("No commits yet on ")
+        let hasNoCommits =
+            rawBranchSegment.hasPrefix("No commits yet on ")
             || rawBranchSegment.hasPrefix("Initial commit on ")
 
         return BranchMetadata(
@@ -337,7 +339,8 @@ enum GitStatusParser {
             let fields = line.split(separator: " ", maxSplits: 9, omittingEmptySubsequences: true)
             guard fields.count == 10 else { return nil }
             rawStatus = String(fields[1])
-            rawPath = String(fields[9].split(separator: "\t", maxSplits: 1, omittingEmptySubsequences: false).first ?? "")
+            rawPath = String(
+                fields[9].split(separator: "\t", maxSplits: 1, omittingEmptySubsequences: false).first ?? "")
         } else if line.hasPrefix("u ") {
             let fields = line.split(separator: " ", maxSplits: 10, omittingEmptySubsequences: true)
             guard fields.count == 11 else { return nil }
@@ -361,8 +364,9 @@ enum GitStatusParser {
         let quote: UInt8 = 34
         let backslash: UInt8 = 92
         guard value.utf8.first == quote,
-              value.utf8.last == quote,
-              value.utf8.count >= 2 else {
+            value.utf8.last == quote,
+            value.utf8.count >= 2
+        else {
             return value
         }
 
@@ -394,8 +398,9 @@ enum GitStatusParser {
                 var octalValue = Int(escaped - 48)
                 var octalDigits = 1
                 while octalDigits < 3,
-                      index + 1 < source.count,
-                      (48...55).contains(source[index + 1]) {
+                    index + 1 < source.count,
+                    (48...55).contains(source[index + 1])
+                {
                     index += 1
                     octalValue = octalValue * 8 + Int(source[index] - 48)
                     octalDigits += 1

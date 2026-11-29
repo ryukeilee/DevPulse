@@ -143,7 +143,7 @@ struct SnapshotStoreRecoveryTests {
             "totalRepositories": 2,
             "changedRepositories": 2,
             "totalChangedFiles": Int.max,
-            "errorRepositories": 0
+            "errorRepositories": 0,
         ]
 
         if schemaVersion == RepositorySnapshotSchema.oldestMigratableVersion {

@@ -27,9 +27,11 @@ struct WorkspaceListView: View {
                     Button {
                         showSuggestionSheet = true
                     } label: {
-                        Label("建议 (\(scheduler.workspaceSuggestionCandidates.count))",
-                              systemImage: "lightbulb")
-                            .font(.callout)
+                        Label(
+                            "建议 (\(scheduler.workspaceSuggestionCandidates.count))",
+                            systemImage: "lightbulb"
+                        )
+                        .font(.callout)
                     }
                     .buttonStyle(.borderedProminent)
                     .controlSize(.small)
@@ -254,8 +256,9 @@ struct WorkspaceListView: View {
                 Button {
                     scheduler.toggleWorkspacePin(id: workspace.id)
                 } label: {
-                    Label(workspace.isPinned ? "取消置顶" : "置顶",
-                          systemImage: workspace.isPinned ? "pin.slash" : "pin")
+                    Label(
+                        workspace.isPinned ? "取消置顶" : "置顶",
+                        systemImage: workspace.isPinned ? "pin.slash" : "pin")
                 }
                 Button {
                     renameWorkspace(workspace)
@@ -595,10 +598,13 @@ struct WorkspaceCreateSheet: View {
                     VStack(spacing: 2) {
                         ForEach(repos) { repo in
                             HStack {
-                                Image(systemName: selectedRepoIDs.contains(repo.id)
-                                    ? "checkmark.circle.fill"
-                                    : "circle")
-                                    .foregroundStyle(selectedRepoIDs.contains(repo.id)
+                                Image(
+                                    systemName: selectedRepoIDs.contains(repo.id)
+                                        ? "checkmark.circle.fill"
+                                        : "circle"
+                                )
+                                .foregroundStyle(
+                                    selectedRepoIDs.contains(repo.id)
                                         ? Color.accentColor : Color.secondary)
                                 VStack(alignment: .leading, spacing: 1) {
                                     Text(repo.name)

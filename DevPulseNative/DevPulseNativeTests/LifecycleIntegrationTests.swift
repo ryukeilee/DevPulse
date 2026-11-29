@@ -33,11 +33,15 @@ private final class MockSnapshotStore: @unchecked Sendable {
     }
 
     func load() -> Result<SharedSnapshotRead, AppGroupStoreError> {
-        lock.withLock { _loadCount += 1; return _loadResult ?? .failure(.readFailed("not set")) }
+        lock.withLock {
+            _loadCount += 1; return _loadResult ?? .failure(.readFailed("not set"))
+        }
     }
 
     func commit(_ data: AppGroupData) -> Result<AppGroupData, AppGroupStoreError> {
-        lock.withLock { _commitCount += 1; return _commitResult ?? .failure(.writeFailed("not set")) }
+        lock.withLock {
+            _commitCount += 1; return _commitResult ?? .failure(.writeFailed("not set"))
+        }
     }
 
     func cleanupTemporaryFiles() -> Result<Void, AppGroupStoreError> {
@@ -54,7 +58,8 @@ private func emptySnapshot(
         schemaVersion: schemaVersion,
         generatedAt: DateFormatting.nowISO(),
         writtenAt: DateFormatting.nowISO(),
-        scanSummary: ScanSummary(totalRepositories: 0, changedRepositories: 0, totalChangedFiles: 0, errorRepositories: 0),
+        scanSummary: ScanSummary(
+            totalRepositories: 0, changedRepositories: 0, totalChangedFiles: 0, errorRepositories: 0),
         repositories: [],
         storageRevision: storageRevision,
         persistenceState: .committed
@@ -144,7 +149,7 @@ struct StartupDiagnosticsTests {
             }
         )
         #expect(check.name == "schemaConsistency")
-        #expect(check.passed) // no files to compare => consistent
+        #expect(check.passed)  // no files to compare => consistent
     }
 }
 
@@ -292,5 +297,3 @@ struct WidgetTimelineReloadTests {
         #expect(true)
     }
 }
-
-

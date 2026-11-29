@@ -13,7 +13,8 @@ struct EndToEndRefreshMeasurementTests {
     @Test func scheduledIncrementalRefresh() async throws {
         let environment = ProcessInfo.processInfo.environment
         guard let sampleRootPath = environment["DEVPULSE_E2E_SAMPLE_ROOT"],
-              !sampleRootPath.isEmpty else {
+            !sampleRootPath.isEmpty
+        else {
             return
         }
 
@@ -23,8 +24,9 @@ struct EndToEndRefreshMeasurementTests {
         let expectedSuite = try #require(environment["DEVPULSE_APP_GROUP_DEFAULTS_SUITE"])
         let actualContainer = try #require(AppGroupStore.containerURL)
         guard actualContainer.standardizedFileURL == expectedContainer.standardizedFileURL,
-              URL(fileURLWithPath: expectedContainerPath).standardizedFileURL == expectedContainer.standardizedFileURL,
-              expectedSuite.hasPrefix("local.devpulse.app.tests.") else {
+            URL(fileURLWithPath: expectedContainerPath).standardizedFileURL == expectedContainer.standardizedFileURL,
+            expectedSuite.hasPrefix("local.devpulse.app.tests.")
+        else {
             throw MeasurementError.appGroupIsolationMismatch
         }
 
@@ -41,7 +43,8 @@ struct EndToEndRefreshMeasurementTests {
                 .split(whereSeparator: \.isNewline)
                 .map(String.init)
             guard !paths.isEmpty,
-                  paths.allSatisfy({ FileManager.default.fileExists(atPath: $0) }) else {
+                paths.allSatisfy({ FileManager.default.fileExists(atPath: $0) })
+            else {
                 throw MeasurementError.invalidRealRepositoryList
             }
             repositories = paths.map { URL(fileURLWithPath: $0, isDirectory: true) }
@@ -90,7 +93,8 @@ struct EndToEndRefreshMeasurementTests {
             await executionRecorder.record(
                 engineElapsed: result.diagnostics.overallElapsed,
                 stageDurations: result.stageDurations.mapValues { $0 },
-                stageGitCalls: Dictionary(uniqueKeysWithValues: result.diagnostics.stageDiagnostics.map { ($0.stage, $0.gitCommandCount) }),
+                stageGitCalls: Dictionary(
+                    uniqueKeysWithValues: result.diagnostics.stageDiagnostics.map { ($0.stage, $0.gitCommandCount) }),
                 totalGitCalls: result.diagnostics.totalGitCalls,
                 forcedDiscovery: request.forceRepositoryDiscovery,
                 knownRepositoryCount: request.knownRepositoryPaths.count,
@@ -200,7 +204,7 @@ struct EndToEndRefreshMeasurementTests {
                     String(repository.deletedFileCount),
                     String(repository.untrackedFileCount),
                     String(repository.changedFileCount),
-                    String(repository.isPinned)
+                    String(repository.isPinned),
                 ].joined(separator: ":")
             }
             .joined(separator: ",")
@@ -250,7 +254,7 @@ struct EndToEndRefreshMeasurementTests {
             "forced_discovery=\(execution.forcedDiscovery)",
             "final_storage_revision=\(finalSnapshot.storageRevision)",
             "refresh_result_signature=\(resultSignature)",
-            "activity_and_history_archives=\(isRealRepositoryMode ? "preserved_on_idle" : "updated")"
+            "activity_and_history_archives=\(isRealRepositoryMode ? "preserved_on_idle" : "updated")",
         ].joined(separator: " ")
         print(output)
     }
@@ -265,14 +269,16 @@ struct EndToEndRefreshMeasurementTests {
         let deadline = ProcessInfo.processInfo.systemUptime + 20
         while ProcessInfo.processInfo.systemUptime < deadline {
             if !scheduler.isScanning,
-               scheduler.refreshPhase == .success,
-               case .success(let snapshot) = AppGroupStore.read(),
-               snapshot.storageRevision > afterRevision,
-               snapshot.isRefreshing != true,
-               snapshot.repositories.count == repositoryCount,
-               !requireWorkingTreeChanges || snapshot.repositories.contains(where: {
-                   $0.modifiedFileCount + $0.addedFileCount + $0.deletedFileCount + $0.untrackedFileCount > 0
-               }) {
+                scheduler.refreshPhase == .success,
+                case .success(let snapshot) = AppGroupStore.read(),
+                snapshot.storageRevision > afterRevision,
+                snapshot.isRefreshing != true,
+                snapshot.repositories.count == repositoryCount,
+                !requireWorkingTreeChanges
+                    || snapshot.repositories.contains(where: {
+                        $0.modifiedFileCount + $0.addedFileCount + $0.deletedFileCount + $0.untrackedFileCount > 0
+                    })
+            {
                 return snapshot
             }
             try await Task.sleep(nanoseconds: 5_000_000)
@@ -284,7 +290,8 @@ struct EndToEndRefreshMeasurementTests {
         let deadline = ProcessInfo.processInfo.systemUptime + 10
         while ProcessInfo.processInfo.systemUptime < deadline {
             if FileManager.default.fileExists(atPath: url.path),
-               (try? Data(contentsOf: url)) != nil {
+                (try? Data(contentsOf: url)) != nil
+            {
                 return
             }
             try await Task.sleep(nanoseconds: 5_000_000)
@@ -349,7 +356,8 @@ struct EndToEndRefreshMeasurementTests {
         var selfUsage = rusage()
         var childUsage = rusage()
         guard getrusage(RUSAGE_SELF, &selfUsage) == 0,
-              getrusage(RUSAGE_CHILDREN, &childUsage) == 0 else {
+            getrusage(RUSAGE_CHILDREN, &childUsage) == 0
+        else {
             throw MeasurementError.cpuMeasurementFailed
         }
         let selfUser = Double(selfUsage.ru_utime.tv_sec) + Double(selfUsage.ru_utime.tv_usec) / 1_000_000
@@ -388,7 +396,11 @@ private actor RefreshExecutionRecorder {
 
     private var observation: Observation?
 
-    func record(engineElapsed: TimeInterval, stageDurations: [RefreshPipelineStage: TimeInterval], stageGitCalls: [RefreshPipelineStage: Int], totalGitCalls: Int, forcedDiscovery: Bool, knownRepositoryCount: Int, repositoryCount: Int) {
+    func record(
+        engineElapsed: TimeInterval, stageDurations: [RefreshPipelineStage: TimeInterval],
+        stageGitCalls: [RefreshPipelineStage: Int], totalGitCalls: Int, forcedDiscovery: Bool,
+        knownRepositoryCount: Int, repositoryCount: Int
+    ) {
         observation = Observation(
             engineElapsed: engineElapsed,
             stageDurations: stageDurations,

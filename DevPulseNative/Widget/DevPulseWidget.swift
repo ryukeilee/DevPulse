@@ -3,7 +3,7 @@ import SwiftUI
 import WidgetKit
 
 #if WIDGET_TEST
-@testable import DevPulse
+    @testable import DevPulse
 #endif
 
 private enum WidgetSnapshotStore {
@@ -23,10 +23,11 @@ private enum WidgetSnapshotStore {
             // The shared loader owns schema migration, validation, backup
             // recovery, and conservative provenance downgrade for both targets.
             let normalized = RepositoryIdentity.normalize(read.snapshot)
-            return .success(RepositoryScope.filtering(
-                normalized,
-                excluding: ignoredRepositoryPaths()
-            ))
+            return .success(
+                RepositoryScope.filtering(
+                    normalized,
+                    excluding: ignoredRepositoryPaths()
+                ))
         case .failure(.snapshotMissing):
             return .failure(.snapshotMissing(path: snapshotStore.primaryURL.path))
         case .failure(.schemaVersionMismatch(let expected, let actual)):
@@ -34,17 +35,19 @@ private enum WidgetSnapshotStore {
         case .failure(.readFailed(let reason)):
             return .failure(.readFailed(path: snapshotStore.primaryURL.path, reason: reason))
         case .failure(let error):
-            return .failure(.decodeFailed(
-                path: snapshotStore.primaryURL.path,
-                reason: error.localizedDescription
-            ))
+            return .failure(
+                .decodeFailed(
+                    path: snapshotStore.primaryURL.path,
+                    reason: error.localizedDescription
+                ))
         }
     }
 
     private static func ignoredRepositoryPaths() -> Set<String> {
         let defaults = SharedSnapshotLocation.defaults
         if let data = defaults?.data(forKey: "ignored_repositories_v1_json"),
-           let archive = try? JSONDecoder().decode(IgnoredRepositoryArchive.self, from: data) {
+            let archive = try? JSONDecoder().decode(IgnoredRepositoryArchive.self, from: data)
+        {
             return RepositoryScope.canonicalPathSet(archive.paths)
         }
         return RepositoryScope.canonicalPathSet(
@@ -95,8 +98,10 @@ struct Provider: TimelineProvider {
         .placeholder
     }
 
-    func getSnapshot(in context: Context,
-                     completion: @escaping (WidgetEntry) -> Void) {
+    func getSnapshot(
+        in context: Context,
+        completion: @escaping (WidgetEntry) -> Void
+    ) {
         if context.isPreview {
             completion(.placeholder)
         } else {
@@ -104,8 +109,10 @@ struct Provider: TimelineProvider {
         }
     }
 
-    func getTimeline(in context: Context,
-                     completion: @escaping (Timeline<WidgetEntry>) -> Void) {
+    func getTimeline(
+        in context: Context,
+        completion: @escaping (Timeline<WidgetEntry>) -> Void
+    ) {
         let entry = loadEntry()
         let nextRefreshInterval = Self.nextRefreshInterval(
             loadState: entry.loadState,
@@ -156,7 +163,8 @@ struct Provider: TimelineProvider {
             }
             let age: TimeInterval
             if let lastSuccessfulRefreshAt,
-               let date = DateFormatting.date(from: lastSuccessfulRefreshAt) {
+                let date = DateFormatting.date(from: lastSuccessfulRefreshAt)
+            {
                 age = max(0, now.timeIntervalSince(date))
             } else {
                 age = 0
@@ -204,9 +212,11 @@ struct WidgetEntry: TimelineEntry {
         )
     }
 
-    static func content(snapshot: AppGroupData,
-                        feed: ActivityTimelineFeed,
-                        now: Date = Date()) -> WidgetEntry {
+    static func content(
+        snapshot: AppGroupData,
+        feed: ActivityTimelineFeed,
+        now: Date = Date()
+    ) -> WidgetEntry {
         let trustAssessment = RefreshStatusFormatter.snapshotAssessment(
             snapshot: snapshot,
             now: now
@@ -218,7 +228,8 @@ struct WidgetEntry: TimelineEntry {
         // pretending no data was loaded.
         let adjustedLoadState: WidgetLoadState = .ready
 
-        let isDegraded = snapshot.persistenceState == .recovered
+        let isDegraded =
+            snapshot.persistenceState == .recovered
             || snapshot.persistenceState == .migrated
 
         return WidgetEntry(
@@ -293,8 +304,9 @@ extension WidgetEntry {
         // flag while its write timestamp is inside the normal refresh window;
         // otherwise let the snapshot's persisted data freshness decide.
         if snapshot?.isRefreshing == true,
-           let writtenAt = snapshot?.writtenAt.flatMap(DateFormatting.date),
-           now.timeIntervalSince(writtenAt) <= RefreshStatusFormatter.staleThreshold {
+            let writtenAt = snapshot?.writtenAt.flatMap(DateFormatting.date),
+            now.timeIntervalSince(writtenAt) <= RefreshStatusFormatter.staleThreshold
+        {
             return .refreshing(reason: "正在更新仓库状态")
         }
 
@@ -376,7 +388,7 @@ private struct WidgetPanelBackground: View {
                     colors: [
                         Color(red: 0.26, green: 0.09, blue: 0.08),
                         Color(red: 0.15, green: 0.08, blue: 0.09),
-                        WidgetPalette.base
+                        WidgetPalette.base,
                     ],
                     startPoint: .topLeading,
                     endPoint: .bottomTrailing
@@ -398,7 +410,7 @@ private struct WidgetCardBackground: View {
                 LinearGradient(
                     colors: [
                         WidgetPalette.cardStrong.opacity(0.96 + emphasis * 0.02),
-                        WidgetPalette.card.opacity(0.98)
+                        WidgetPalette.card.opacity(0.98),
                     ],
                     startPoint: .topLeading,
                     endPoint: .bottomTrailing
@@ -411,7 +423,7 @@ private struct WidgetCardBackground: View {
                             colors: [
                                 WidgetPalette.accent.opacity(0.18 + emphasis * 0.08),
                                 Color.white.opacity(0.055),
-                                Color.black.opacity(0.22)
+                                Color.black.opacity(0.22),
                             ],
                             startPoint: .topLeading,
                             endPoint: .bottomTrailing
@@ -425,7 +437,7 @@ private struct WidgetCardBackground: View {
                         LinearGradient(
                             colors: [
                                 Color.white.opacity(0.04 + emphasis * 0.015),
-                                Color.clear
+                                Color.clear,
                             ],
                             startPoint: .top,
                             endPoint: .bottom

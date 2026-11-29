@@ -135,11 +135,12 @@ struct RepositoryActivityConsistencyTests {
     @Test func missingTimestampsAreNoActivityInEveryModule() {
         let repo = snapshot(lastChangedAt: nil, lastActivityAt: nil)
 
-        #expect(RepositorySnapshot.mostRecentActivityTimestamp(
-            lastActivityAt: repo.lastActivityAt,
-            lastChangedAt: repo.lastChangedAt,
-            now: now
-        ) == nil)
+        #expect(
+            RepositorySnapshot.mostRecentActivityTimestamp(
+                lastActivityAt: repo.lastActivityAt,
+                lastChangedAt: repo.lastChangedAt,
+                now: now
+            ) == nil)
         #expect(
             RepositoryHealthOverviewBuilder.activityTimestamp(snapshot: repo, now: now) == nil
         )
@@ -154,11 +155,12 @@ struct RepositoryActivityConsistencyTests {
     @Test func futureTimestampsAreNotTreatedAsActivity() {
         // 未来时间戳（时钟偏差）不应显示为"刚刚活跃"，也不应遮住有效的旧时间戳。
         let futureOnly = snapshot(lastChangedAt: nil, lastActivityAt: iso(3_600))
-        #expect(RepositorySnapshot.mostRecentActivityTimestamp(
-            lastActivityAt: futureOnly.lastActivityAt,
-            lastChangedAt: futureOnly.lastChangedAt,
-            now: now
-        ) == nil)
+        #expect(
+            RepositorySnapshot.mostRecentActivityTimestamp(
+                lastActivityAt: futureOnly.lastActivityAt,
+                lastChangedAt: futureOnly.lastChangedAt,
+                now: now
+            ) == nil)
         let healthItem = RepositoryHealthOverviewBuilder.build(snapshots: [futureOnly], now: now).first!
         #expect(healthItem.activityDate == nil)
 

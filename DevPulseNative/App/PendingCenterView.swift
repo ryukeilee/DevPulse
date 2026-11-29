@@ -78,8 +78,8 @@ struct PendingCenterView: View {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
                 TextField("搜索项目或事项…", text: $filter.searchText).textFieldStyle(.plain)
             }.padding(6).background(DevPulseVisualStyle.surface)
-            .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
-            .frame(maxWidth: 260)
+                .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                .frame(maxWidth: 260)
 
             Picker("范围", selection: $scope) {
                 ForEach(PendingCenterScope.allCases, id: \.self) { scope in

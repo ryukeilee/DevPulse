@@ -12,7 +12,10 @@ set -euo pipefail
 #   ./scripts/verify.sh build                    # Compile once
 #   ./scripts/verify.sh test [TestClass ...]      # Run tests (pre-built bundle)
 #   ./scripts/verify.sh final                    # Build + full test suite
+#                                                #   (includes the format check)
 #   ./scripts/verify.sh widgetkit                # WidgetKit wiring check
+#   ./scripts/verify.sh format [--check|--version]
+#                                                # Swift formatting (delegates to format.sh)
 #
 # Examples:
 #   ./scripts/verify.sh test DevPulseTests/ActivityEventTests
@@ -322,12 +325,25 @@ case "${1:-help}" in
         run_tests "tests" "$@"
         ;;
     final)
+        # Cheap check first: a formatting drift should not wait for a ~90s build
+        # and a ~90s test run to surface.
+        info "Checking Swift formatting…"
+        "$ROOT_DIR/scripts/format.sh" --check
         build_for_testing
         run_tests "full test suite"
         ok "Final acceptance passed — all checks green"
         ;;
     widgetkit)
         exec "$ROOT_DIR/scripts/verify-widgetkit.sh"
+        ;;
+    format)
+        shift
+        # `verify.sh` is a check entry point: default to the non-destructive
+        # check. Rewriting sources requires an explicit `verify.sh format format`.
+        if [ "$#" -eq 0 ]; then
+            exec "$ROOT_DIR/scripts/format.sh" --check
+        fi
+        exec "$ROOT_DIR/scripts/format.sh" "$@"
         ;;
     help|-h|--help)
         cat >&2 <<'HELP'
@@ -343,8 +359,12 @@ Commands:
                            test DevPulseTests/RepositoryHealthOverviewTests \\
                              DevPulseTests/RepositoryActivityConsistencyTests
                            test DevPulseTests/CommitReadinessEngineTests
-  final                  Full acceptance gate: build + full test suite.
+  final                  Full acceptance gate: build + full test suite and the
+                         Swift formatting check (format.sh --check).
   widgetkit              WidgetKit wiring check (delegates to verify-widgetkit.sh).
+  format [options]       Swift formatting (delegates to format.sh). With no
+                         options it validates only (--check). Rewriting sources
+                         in place requires an explicit 'format format'.
 
 Environment:
   DERIVED_DATA_PATH      Shared DerivedData path  (default: /tmp/devpulse-build)
@@ -381,7 +401,7 @@ HELP
         ;;
     *)
         echo "Unknown command: $1" >&2
-        echo "Usage: $0 {build|test|final|widgetkit|help}" >&2
+        echo "Usage: $0 {build|test|final|widgetkit|format|help}" >&2
         exit 2
         ;;
 esac

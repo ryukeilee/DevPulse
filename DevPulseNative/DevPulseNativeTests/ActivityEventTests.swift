@@ -8,19 +8,21 @@ struct ActivityEventTests {
         let previous = data([baseline], generatedAt: "2026-07-15T10:00:00Z")
         let current = data([baseline], generatedAt: "2026-07-15T10:05:00Z")
 
-        #expect(ActivityEventDiffer.events(
-            previous: previous,
-            current: current,
-            observedAt: current.generatedAt
-        ).isEmpty)
+        #expect(
+            ActivityEventDiffer.events(
+                previous: previous,
+                current: current,
+                observedAt: current.generatedAt
+            ).isEmpty)
 
         let legacyCounts = snapshot(modified: 1, staged: nil, unstaged: nil)
         let explicitCounts = snapshot(modified: 1, staged: 0, unstaged: 1)
-        #expect(ActivityEventDiffer.events(
-            previous: legacyCounts,
-            current: explicitCounts,
-            observedAt: "2026-07-15T10:10:00Z"
-        ).isEmpty)
+        #expect(
+            ActivityEventDiffer.events(
+                previous: legacyCounts,
+                current: explicitCounts,
+                observedAt: "2026-07-15T10:10:00Z"
+            ).isEmpty)
     }
 
     @Test func differDetectsCommitWorkingTreeStagingBranchSyncAndConflictTransitions() {
@@ -55,22 +57,25 @@ struct ActivityEventTests {
         )
         let kinds = Set(detected.map(\.kind))
 
-        #expect(kinds == Set([
-            .newCommit,
-            .workingTreeChanged,
-            .stagingChanged,
-            .branchChanged,
-            .synchronizationChanged,
-            .conflictStarted
-        ]))
-        #expect(detected.map(\.kind) == [
-            .conflictStarted,
-            .newCommit,
-            .branchChanged,
-            .synchronizationChanged,
-            .stagingChanged,
-            .workingTreeChanged
-        ])
+        #expect(
+            kinds
+                == Set([
+                    .newCommit,
+                    .workingTreeChanged,
+                    .stagingChanged,
+                    .branchChanged,
+                    .synchronizationChanged,
+                    .conflictStarted,
+                ]))
+        #expect(
+            detected.map(\.kind) == [
+                .conflictStarted,
+                .newCommit,
+                .branchChanged,
+                .synchronizationChanged,
+                .stagingChanged,
+                .workingTreeChanged,
+            ])
 
         let resolved = snapshot(
             branch: "feature",
@@ -90,11 +95,12 @@ struct ActivityEventTests {
             observedAt: "2026-07-16T10:05:00Z"
         ).map(\.kind)
         #expect(resolutionKinds == [.conflictResolved])
-        #expect(ActivityEventDiffer.events(
-            previous: snapshot(modified: 2),
-            current: snapshot(modified: 1),
-            observedAt: "2026-07-16T10:10:00Z"
-        ).map(\.kind) == [.workingTreeChanged])
+        #expect(
+            ActivityEventDiffer.events(
+                previous: snapshot(modified: 2),
+                current: snapshot(modified: 1),
+                observedAt: "2026-07-16T10:10:00Z"
+            ).map(\.kind) == [.workingTreeChanged])
     }
 
     @Test func readFailureIsDeduplicatedAndRecoveryIsRecorded() {
@@ -108,21 +114,24 @@ struct ActivityEventTests {
             errorMessage: "读取失败"
         )
 
-        #expect(ActivityEventDiffer.events(
-            previous: readable,
-            current: failed,
-            observedAt: "2026-07-16T11:00:00Z"
-        ).map(\.kind) == [.readFailed])
-        #expect(ActivityEventDiffer.events(
-            previous: failed,
-            current: repeatedFailure,
-            observedAt: "2026-07-16T11:05:00Z"
-        ).isEmpty)
-        #expect(ActivityEventDiffer.events(
-            previous: repeatedFailure,
-            current: readable,
-            observedAt: "2026-07-16T11:10:00Z"
-        ).map(\.kind) == [.readRecovered])
+        #expect(
+            ActivityEventDiffer.events(
+                previous: readable,
+                current: failed,
+                observedAt: "2026-07-16T11:00:00Z"
+            ).map(\.kind) == [.readFailed])
+        #expect(
+            ActivityEventDiffer.events(
+                previous: failed,
+                current: repeatedFailure,
+                observedAt: "2026-07-16T11:05:00Z"
+            ).isEmpty)
+        #expect(
+            ActivityEventDiffer.events(
+                previous: repeatedFailure,
+                current: readable,
+                observedAt: "2026-07-16T11:10:00Z"
+            ).map(\.kind) == [.readRecovered])
     }
 
     @Test func attentionCountCoversConflictsAndReadFailuresOnly() {
@@ -135,122 +144,141 @@ struct ActivityEventTests {
             errorMessage: "读取失败"
         )
 
-        let conflictStarted = try? #require(event(
-            previous: snapshot(modified: 2, conflicted: 0),
-            current: snapshot(modified: 2, conflicted: 1),
-            at: "2026-07-16T10:00:00Z",
-            kind: .conflictStarted
-        ))
-        let conflictResolved = try? #require(event(
-            previous: snapshot(modified: 2, conflicted: 1),
-            current: snapshot(modified: 2, conflicted: 0),
-            at: "2026-07-16T10:30:00Z",
-            kind: .conflictResolved
-        ))
-        let readFailed = try? #require(event(
-            previous: readable,
-            current: failed,
-            at: "2026-07-16T11:00:00Z",
-            kind: .readFailed
-        ))
-        let readRecovered = try? #require(event(
-            previous: failed,
-            current: readable,
-            at: "2026-07-16T11:30:00Z",
-            kind: .readRecovered
-        ))
+        let conflictStarted = try? #require(
+            event(
+                previous: snapshot(modified: 2, conflicted: 0),
+                current: snapshot(modified: 2, conflicted: 1),
+                at: "2026-07-16T10:00:00Z",
+                kind: .conflictStarted
+            ))
+        let conflictResolved = try? #require(
+            event(
+                previous: snapshot(modified: 2, conflicted: 1),
+                current: snapshot(modified: 2, conflicted: 0),
+                at: "2026-07-16T10:30:00Z",
+                kind: .conflictResolved
+            ))
+        let readFailed = try? #require(
+            event(
+                previous: readable,
+                current: failed,
+                at: "2026-07-16T11:00:00Z",
+                kind: .readFailed
+            ))
+        let readRecovered = try? #require(
+            event(
+                previous: failed,
+                current: readable,
+                at: "2026-07-16T11:30:00Z",
+                kind: .readRecovered
+            ))
         let changed = try? #require(makeWorkingTreeEvent(from: 1, to: 2, at: "2026-07-16T12:00:00Z"))
 
         let all = [conflictStarted, conflictResolved, readFailed, readRecovered, changed].compactMap { $0 }
         #expect(all.count == 5)
         #expect(ActivityTimelineAttention.count(in: all) == 0)
 
-        #expect(ActivityTimelineAttention.count(
-            in: [conflictStarted, readFailed].compactMap { $0 }
-        ) == 2)
-        #expect(ActivityTimelineAttention.count(
-            in: [conflictResolved, readRecovered, changed].compactMap { $0 }
-        ) == 0)
+        #expect(
+            ActivityTimelineAttention.count(
+                in: [conflictStarted, readFailed].compactMap { $0 }
+            ) == 2)
+        #expect(
+            ActivityTimelineAttention.count(
+                in: [conflictResolved, readRecovered, changed].compactMap { $0 }
+            ) == 0)
         #expect(ActivityTimelineAttention.count(in: []) == 0)
     }
 
     @Test func attentionCountReflectsUnresolvedStateOnly() throws {
         // 注意力计数只统计「未解除」的冲突开始 / 读取失败：
         // 后续出现解除/恢复事件后不再计入；再次冲突/再次失败则恢复计入。
-        let conflictStarted = try #require(event(
-            previous: snapshot(conflicted: 0, id: "repo-a"),
-            current: snapshot(conflicted: 1, id: "repo-a"),
-            at: "2026-07-16T10:00:00Z",
-            kind: .conflictStarted
-        ))
-        let conflictResolved = try #require(event(
-            previous: snapshot(conflicted: 1, id: "repo-a"),
-            current: snapshot(conflicted: 0, id: "repo-a"),
-            at: "2026-07-16T10:30:00Z",
-            kind: .conflictResolved
-        ))
-        let conflictRestarted = try #require(event(
-            previous: snapshot(conflicted: 0, id: "repo-a"),
-            current: snapshot(conflicted: 1, id: "repo-a"),
-            at: "2026-07-16T11:00:00Z",
-            kind: .conflictStarted
-        ))
+        let conflictStarted = try #require(
+            event(
+                previous: snapshot(conflicted: 0, id: "repo-a"),
+                current: snapshot(conflicted: 1, id: "repo-a"),
+                at: "2026-07-16T10:00:00Z",
+                kind: .conflictStarted
+            ))
+        let conflictResolved = try #require(
+            event(
+                previous: snapshot(conflicted: 1, id: "repo-a"),
+                current: snapshot(conflicted: 0, id: "repo-a"),
+                at: "2026-07-16T10:30:00Z",
+                kind: .conflictResolved
+            ))
+        let conflictRestarted = try #require(
+            event(
+                previous: snapshot(conflicted: 0, id: "repo-a"),
+                current: snapshot(conflicted: 1, id: "repo-a"),
+                at: "2026-07-16T11:00:00Z",
+                kind: .conflictStarted
+            ))
         let readable = snapshot(id: "repo-b")
         let failed = readable.retainingLastSuccessfulData(
             attemptedAt: "2026-07-16T11:00:00Z",
             errorMessage: "读取失败"
         )
-        let readFailed = try #require(event(
-            previous: readable,
-            current: failed,
-            at: "2026-07-16T11:00:00Z",
-            kind: .readFailed
-        ))
-        let readRecovered = try #require(event(
-            previous: failed,
-            current: readable,
-            at: "2026-07-16T11:30:00Z",
-            kind: .readRecovered
-        ))
+        let readFailed = try #require(
+            event(
+                previous: readable,
+                current: failed,
+                at: "2026-07-16T11:00:00Z",
+                kind: .readFailed
+            ))
+        let readRecovered = try #require(
+            event(
+                previous: failed,
+                current: readable,
+                at: "2026-07-16T11:30:00Z",
+                kind: .readRecovered
+            ))
 
         #expect(ActivityTimelineAttention.count(in: [conflictStarted]) == 1)
-        #expect(ActivityTimelineAttention.count(
-            in: [conflictStarted, conflictResolved]
-        ) == 0)
-        #expect(ActivityTimelineAttention.count(
-            in: [conflictStarted, conflictResolved, conflictRestarted]
-        ) == 1)
+        #expect(
+            ActivityTimelineAttention.count(
+                in: [conflictStarted, conflictResolved]
+            ) == 0)
+        #expect(
+            ActivityTimelineAttention.count(
+                in: [conflictStarted, conflictResolved, conflictRestarted]
+            ) == 1)
         #expect(ActivityTimelineAttention.count(in: [readFailed]) == 1)
-        #expect(ActivityTimelineAttention.count(
-            in: [readFailed, readRecovered]
-        ) == 0)
+        #expect(
+            ActivityTimelineAttention.count(
+                in: [readFailed, readRecovered]
+            ) == 0)
         // 跨仓库独立：repo-a 未解除 + repo-b 已恢复 → 只计 repo-a
-        #expect(ActivityTimelineAttention.count(
-            in: [conflictStarted, readFailed, readRecovered]
-        ) == 1)
+        #expect(
+            ActivityTimelineAttention.count(
+                in: [conflictStarted, readFailed, readRecovered]
+            ) == 1)
     }
 
     @Test func ordinaryEventsDoNotChangeAttentionRecoveryOrDisplayOrder() throws {
-        let started = try #require(event(
-            previous: snapshot(conflicted: 0, id: "repo-a"),
-            current: snapshot(conflicted: 1, id: "repo-a"),
-            at: "2026-07-16T10:00:00Z", kind: .conflictStarted
-        ))
-        let resolved = try #require(event(
-            previous: snapshot(conflicted: 1, id: "repo-a"),
-            current: snapshot(conflicted: 0, id: "repo-a"),
-            at: "2026-07-16T10:30:00.000Z", kind: .conflictResolved
-        ))
-        let open = try #require(event(
-            previous: snapshot(conflicted: 0, id: "repo-b"),
-            current: snapshot(conflicted: 1, id: "repo-b"),
-            at: "2026-07-16T11:00:00Z", kind: .conflictStarted
-        ))
-        let ordinary = try #require(event(
-            previous: snapshot(modified: 0, id: "repo-a"),
-            current: snapshot(modified: 1, id: "repo-a"),
-            at: "invalid-timestamp", kind: .workingTreeChanged
-        ))
+        let started = try #require(
+            event(
+                previous: snapshot(conflicted: 0, id: "repo-a"),
+                current: snapshot(conflicted: 1, id: "repo-a"),
+                at: "2026-07-16T10:00:00Z", kind: .conflictStarted
+            ))
+        let resolved = try #require(
+            event(
+                previous: snapshot(conflicted: 1, id: "repo-a"),
+                current: snapshot(conflicted: 0, id: "repo-a"),
+                at: "2026-07-16T10:30:00.000Z", kind: .conflictResolved
+            ))
+        let open = try #require(
+            event(
+                previous: snapshot(conflicted: 0, id: "repo-b"),
+                current: snapshot(conflicted: 1, id: "repo-b"),
+                at: "2026-07-16T11:00:00Z", kind: .conflictStarted
+            ))
+        let ordinary = try #require(
+            event(
+                previous: snapshot(modified: 0, id: "repo-a"),
+                current: snapshot(modified: 1, id: "repo-a"),
+                at: "invalid-timestamp", kind: .workingTreeChanged
+            ))
         // Unsorted input, mixed timestamp formats and an ordinary event from
         // the same repository must not alter the latest attention family.
         let mixed = [ordinary, started, open, resolved]
@@ -264,23 +292,25 @@ struct ActivityEventTests {
         // 12 条事件按时间倒序（最新在前）排列，模拟视图折叠态输入：
         // 索引 0-1 repo-a 改动；2 冲突开始（未解除，在折叠区内）；
         // 3-7 repo-b 改动；8-9 repo-c 改动；10 repo-b 读取失败（未解除，在更早记录）；11 repo-d 改动。
-        let conflictStarted = try #require(event(
-            previous: snapshot(conflicted: 0, id: "repo-a"),
-            current: snapshot(conflicted: 1, id: "repo-a"),
-            at: "2026-07-16T11:50:00Z",
-            kind: .conflictStarted
-        ))
+        let conflictStarted = try #require(
+            event(
+                previous: snapshot(conflicted: 0, id: "repo-a"),
+                current: snapshot(conflicted: 1, id: "repo-a"),
+                at: "2026-07-16T11:50:00Z",
+                kind: .conflictStarted
+            ))
         let readableB = snapshot(id: "repo-b")
         let failedB = readableB.retainingLastSuccessfulData(
             attemptedAt: "2026-07-16T11:10:00Z",
             errorMessage: "读取失败"
         )
-        let readFailed = try #require(event(
-            previous: readableB,
-            current: failedB,
-            at: "2026-07-16T11:10:00Z",
-            kind: .readFailed
-        ))
+        let readFailed = try #require(
+            event(
+                previous: readableB,
+                current: failedB,
+                at: "2026-07-16T11:10:00Z",
+                kind: .readFailed
+            ))
         var ordered: [ActivityEvent] = []
         ordered.append(try #require(makeWorkingTreeEvent(from: 0, to: 1, at: "2026-07-16T12:00:00Z")))
         ordered.append(try #require(makeWorkingTreeEvent(from: 1, to: 2, at: "2026-07-16T11:55:00Z")))
@@ -309,153 +339,177 @@ struct ActivityEventTests {
     }
 
     @Test func persistedTransitionPreventsReplayAfterSnapshotWriteFailureButAllowsCycles() throws {
-        let first = try #require(makeWorkingTreeEvent(
-            from: 0,
-            to: 1,
-            at: "2026-07-16T11:00:00Z"
-        ))
-        let replay = try #require(makeWorkingTreeEvent(
-            from: 0,
-            to: 1,
-            at: "2026-07-16T11:05:00Z"
-        ))
-        let inverse = try #require(makeWorkingTreeEvent(
-            from: 1,
-            to: 0,
-            at: "2026-07-16T11:10:00Z"
-        ))
-        let repeatedAfterCycle = try #require(makeWorkingTreeEvent(
-            from: 0,
-            to: 1,
-            at: "2026-07-16T11:15:00Z"
-        ))
+        let first = try #require(
+            makeWorkingTreeEvent(
+                from: 0,
+                to: 1,
+                at: "2026-07-16T11:00:00Z"
+            ))
+        let replay = try #require(
+            makeWorkingTreeEvent(
+                from: 0,
+                to: 1,
+                at: "2026-07-16T11:05:00Z"
+            ))
+        let inverse = try #require(
+            makeWorkingTreeEvent(
+                from: 1,
+                to: 0,
+                at: "2026-07-16T11:10:00Z"
+            ))
+        let repeatedAfterCycle = try #require(
+            makeWorkingTreeEvent(
+                from: 0,
+                to: 1,
+                at: "2026-07-16T11:15:00Z"
+            ))
 
-        #expect(ActivityEventDeduplicator.newEvents(
-            from: [replay],
-            comparedTo: [first]
-        ).isEmpty)
-        #expect(ActivityEventDeduplicator.newEvents(
-            from: [repeatedAfterCycle],
-            comparedTo: [inverse, first]
-        ) == [repeatedAfterCycle])
+        #expect(
+            ActivityEventDeduplicator.newEvents(
+                from: [replay],
+                comparedTo: [first]
+            ).isEmpty)
+        #expect(
+            ActivityEventDeduplicator.newEvents(
+                from: [repeatedAfterCycle],
+                comparedTo: [inverse, first]
+            ) == [repeatedAfterCycle])
     }
 
     @Test func batchDeduplicationUsesTheAcceptedCandidateAsTheFamilyBaseline() throws {
         // Stored history: one working-tree event and one commit event.
-        let seeded = try #require(makeWorkingTreeEvent(
-            from: 0, to: 1, at: "2026-07-16T11:00:00Z"
-        ))
-        let priorCommit = try #require(event(
-            previous: snapshot(lastCommitID: "base", lastCommitSummary: "Base"),
-            current: snapshot(lastCommitID: "prev", lastCommitSummary: "Prev"),
-            at: "2026-07-16T11:05:00Z",
-            kind: .newCommit
-        ))
+        let seeded = try #require(
+            makeWorkingTreeEvent(
+                from: 0, to: 1, at: "2026-07-16T11:00:00Z"
+            ))
+        let priorCommit = try #require(
+            event(
+                previous: snapshot(lastCommitID: "base", lastCommitSummary: "Base"),
+                current: snapshot(lastCommitID: "prev", lastCommitSummary: "Prev"),
+                at: "2026-07-16T11:05:00Z",
+                kind: .newCommit
+            ))
 
         // One batch, deliberately out of order. `latest` is newer than the
         // stored working-tree event, so accepting it moves the family baseline
         // for the rest of the same batch; the commit family is unaffected by
         // either working-tree candidate.
-        let latest = try #require(makeWorkingTreeEvent(
-            from: 2, to: 3, at: "2026-07-16T12:30:00Z"
-        ))
-        let latestReplay = try #require(makeWorkingTreeEvent(
-            from: 2, to: 3, at: "2026-07-16T12:20:00Z"
-        ))
-        let commitReplay = try #require(event(
-            previous: snapshot(lastCommitID: "base", lastCommitSummary: "Base"),
-            current: snapshot(lastCommitID: "prev", lastCommitSummary: "Prev"),
-            at: "2026-07-16T12:10:00Z",
-            kind: .newCommit
-        ))
-        let nextCommit = try #require(event(
-            previous: snapshot(lastCommitID: "prev", lastCommitSummary: "Prev"),
-            current: snapshot(lastCommitID: "next", lastCommitSummary: "Next"),
-            at: "2026-07-16T12:00:00Z",
-            kind: .newCommit
-        ))
+        let latest = try #require(
+            makeWorkingTreeEvent(
+                from: 2, to: 3, at: "2026-07-16T12:30:00Z"
+            ))
+        let latestReplay = try #require(
+            makeWorkingTreeEvent(
+                from: 2, to: 3, at: "2026-07-16T12:20:00Z"
+            ))
+        let commitReplay = try #require(
+            event(
+                previous: snapshot(lastCommitID: "base", lastCommitSummary: "Base"),
+                current: snapshot(lastCommitID: "prev", lastCommitSummary: "Prev"),
+                at: "2026-07-16T12:10:00Z",
+                kind: .newCommit
+            ))
+        let nextCommit = try #require(
+            event(
+                previous: snapshot(lastCommitID: "prev", lastCommitSummary: "Prev"),
+                current: snapshot(lastCommitID: "next", lastCommitSummary: "Next"),
+                at: "2026-07-16T12:00:00Z",
+                kind: .newCommit
+            ))
 
-        #expect(ActivityEventDeduplicator.newEvents(
-            from: [latestReplay, nextCommit, commitReplay, latest],
-            comparedTo: [seeded, priorCommit]
-        ) == [latest, nextCommit])
+        #expect(
+            ActivityEventDeduplicator.newEvents(
+                from: [latestReplay, nextCommit, commitReplay, latest],
+                comparedTo: [seeded, priorCommit]
+            ) == [latest, nextCommit])
 
         // The same replay is *not* a duplicate of the older stored event, which
         // is what makes the drop above attributable to the batch baseline.
-        #expect(ActivityEventDeduplicator.newEvents(
-            from: [latestReplay],
-            comparedTo: [seeded]
-        ) == [latestReplay])
+        #expect(
+            ActivityEventDeduplicator.newEvents(
+                from: [latestReplay],
+                comparedTo: [seeded]
+            ) == [latestReplay])
     }
 
     @Test func equalTimestampTieBreakSelectsTheDedupBaselineWithinAFamily() throws {
         let at = "2026-07-20T13:00:00Z"
-        let started = try #require(event(
-            previous: snapshot(conflicted: 0),
-            current: snapshot(conflicted: 1),
-            at: at,
-            kind: .conflictStarted
-        ))
-        let resolved = try #require(event(
-            previous: snapshot(conflicted: 1),
-            current: snapshot(conflicted: 0),
-            at: at,
-            kind: .conflictResolved
-        ))
+        let started = try #require(
+            event(
+                previous: snapshot(conflicted: 0),
+                current: snapshot(conflicted: 1),
+                at: at,
+                kind: .conflictStarted
+            ))
+        let resolved = try #require(
+            event(
+                previous: snapshot(conflicted: 1),
+                current: snapshot(conflicted: 0),
+                at: at,
+                kind: .conflictResolved
+            ))
 
         // Both share the conflict family and the timestamp; conflictStarted
         // sorts first (lower priority), so it is the baseline of the family.
-        #expect(ActivityEventDeduplicator.newEvents(
-            from: [resolved, started],
-            comparedTo: []
-        ) == [started, resolved])
+        #expect(
+            ActivityEventDeduplicator.newEvents(
+                from: [resolved, started],
+                comparedTo: []
+            ) == [started, resolved])
 
         // The baseline is decided by ordering, not by kind: a replay of the
         // family's newest event drops even though the incoming array holds the
         // other family member first.
-        let startedReplay = try #require(event(
-            previous: snapshot(conflicted: 0),
-            current: snapshot(conflicted: 1),
-            at: "2026-07-20T13:10:00Z",
-            kind: .conflictStarted
-        ))
-        #expect(ActivityEventDeduplicator.newEvents(
-            from: [startedReplay],
-            comparedTo: [resolved, started]
-        ).isEmpty)
+        let startedReplay = try #require(
+            event(
+                previous: snapshot(conflicted: 0),
+                current: snapshot(conflicted: 1),
+                at: "2026-07-20T13:10:00Z",
+                kind: .conflictStarted
+            ))
+        #expect(
+            ActivityEventDeduplicator.newEvents(
+                from: [startedReplay],
+                comparedTo: [resolved, started]
+            ).isEmpty)
 
         // The opposite transition is not a duplicate of that baseline, so it
         // is still accepted.
-        let resolvedReplay = try #require(event(
-            previous: snapshot(conflicted: 1),
-            current: snapshot(conflicted: 0),
-            at: "2026-07-20T13:05:00Z",
-            kind: .conflictResolved
-        ))
-        #expect(ActivityEventDeduplicator.newEvents(
-            from: [resolvedReplay],
-            comparedTo: [resolved, started]
-        ) == [resolvedReplay])
+        let resolvedReplay = try #require(
+            event(
+                previous: snapshot(conflicted: 1),
+                current: snapshot(conflicted: 0),
+                at: "2026-07-20T13:05:00Z",
+                kind: .conflictResolved
+            ))
+        #expect(
+            ActivityEventDeduplicator.newEvents(
+                from: [resolvedReplay],
+                comparedTo: [resolved, started]
+            ) == [resolvedReplay])
     }
 
     @Test func eventStoreDeduplicatesSortsAndTrimsWhileKeepingCrossDayEvents() throws {
         let url = temporaryURL()
         let store = ActivityEventStore(fileURL: url, capacity: 2)
-        let older = try #require(makeWorkingTreeEvent(
-            from: 0,
-            to: 1,
-            at: "2026-07-14T09:00:00Z"
-        ))
-        let middle = try #require(makeWorkingTreeEvent(
-            from: 1,
-            to: 2,
-            at: "2026-07-15T09:00:00Z"
-        ))
-        let newest = try #require(makeWorkingTreeEvent(
-            from: 2,
-            to: 3,
-            at: "2026-07-16T09:00:00Z"
-        ))
+        let older = try #require(
+            makeWorkingTreeEvent(
+                from: 0,
+                to: 1,
+                at: "2026-07-14T09:00:00Z"
+            ))
+        let middle = try #require(
+            makeWorkingTreeEvent(
+                from: 1,
+                to: 2,
+                at: "2026-07-15T09:00:00Z"
+            ))
+        let newest = try #require(
+            makeWorkingTreeEvent(
+                from: 2,
+                to: 3,
+                at: "2026-07-16T09:00:00Z"
+            ))
 
         let merged = store.merging(
             existing: [older, middle],
@@ -466,20 +520,22 @@ struct ActivityEventTests {
         let saved = try store.save(merged).get()
         let loaded = try store.load().get()
         #expect(saved == loaded.events)
-        #expect(loaded.events.map(\.occurredAt) == [
-            "2026-07-16T09:00:00Z",
-            "2026-07-15T09:00:00Z"
-        ])
+        #expect(
+            loaded.events.map(\.occurredAt) == [
+                "2026-07-16T09:00:00Z",
+                "2026-07-15T09:00:00Z",
+            ])
     }
 
     @Test func eventStoreMigratesLegacyArrayAndRecoversCorruption() throws {
         let url = temporaryURL()
         let store = ActivityEventStore(fileURL: url)
-        let event = try #require(makeWorkingTreeEvent(
-            from: 0,
-            to: 1,
-            at: "2026-07-16T09:00:00Z"
-        ))
+        let event = try #require(
+            makeWorkingTreeEvent(
+                from: 0,
+                to: 1,
+                at: "2026-07-16T09:00:00Z"
+            ))
         try JSONEncoder().encode([event]).write(to: url, options: .atomic)
 
         let migrated = try store.load().get()
@@ -500,22 +556,25 @@ struct ActivityEventTests {
     }
 
     @Test func widgetProjectionIsBoundedRecentPriorityOrderedAndRoundTrips() throws {
-        let conflict = try #require(event(
-            previous: snapshot(conflicted: 0),
-            current: snapshot(conflicted: 1),
-            at: "2026-07-15T08:00:00Z",
-            kind: .conflictStarted
-        ))
-        let latest = try #require(makeWorkingTreeEvent(
-            from: 0,
-            to: 1,
-            at: "2026-07-16T08:00:00Z"
-        ))
-        let old = try #require(makeWorkingTreeEvent(
-            from: 1,
-            to: 2,
-            at: "2026-07-01T08:00:00Z"
-        ))
+        let conflict = try #require(
+            event(
+                previous: snapshot(conflicted: 0),
+                current: snapshot(conflicted: 1),
+                at: "2026-07-15T08:00:00Z",
+                kind: .conflictStarted
+            ))
+        let latest = try #require(
+            makeWorkingTreeEvent(
+                from: 0,
+                to: 1,
+                at: "2026-07-16T08:00:00Z"
+            ))
+        let old = try #require(
+            makeWorkingTreeEvent(
+                from: 1,
+                to: 2,
+                at: "2026-07-01T08:00:00Z"
+            ))
         let summaries = ActivityEventWidgetSummaryBuilder.build(
             from: [latest, old, conflict],
             now: try #require(DateFormatting.date(from: "2026-07-16T09:00:00Z"))
@@ -532,9 +591,10 @@ struct ActivityEventTests {
             from: JSONEncoder().encode(payload)
         )
         #expect(decoded.recentActivityEvents == summaries)
-        #expect(ActivityEventWidgetSummaryBuilder.topSummary(
-            from: decoded.recentActivityEvents ?? []
-        )?.id == conflict.id)
+        #expect(
+            ActivityEventWidgetSummaryBuilder.topSummary(
+                from: decoded.recentActivityEvents ?? []
+            )?.id == conflict.id)
     }
 
     @Test func normalizedSnapshotRemapsLegacyActivityIDsAndDropsRemovedSummaries() throws {
@@ -603,20 +663,20 @@ struct ActivityEventTests {
         let fractional = [
             orderedEvent(id: "later", at: "2026-07-16T10:00:01Z"),
             orderedEvent(id: "fraction", at: "2026-07-16T10:00:00.500Z"),
-            orderedEvent(id: "earlier", at: "2026-07-16T10:00:00Z")
+            orderedEvent(id: "earlier", at: "2026-07-16T10:00:00Z"),
         ]
         #expect(ActivityEventOrdering.sorted(fractional).map(\.id) == ["later", "fraction", "earlier"])
 
         // 同一时刻的两种写法：字符串序与时间序不同，通用路径以字符串序为准。
         let equalInstants = [
             orderedEvent(id: "utc", at: "2026-07-16T10:00:00Z"),
-            orderedEvent(id: "offset", at: "2026-07-16T15:30:00+05:30")
+            orderedEvent(id: "offset", at: "2026-07-16T15:30:00+05:30"),
         ]
         #expect(ActivityEventOrdering.sorted(equalInstants).map(\.id) == ["offset", "utc"])
 
         let unparseable = [
             orderedEvent(id: "unparseable", at: "not-a-timestamp"),
-            orderedEvent(id: "canonical", at: "2026-07-16T10:00:00Z")
+            orderedEvent(id: "canonical", at: "2026-07-16T10:00:00Z"),
         ]
         #expect(ActivityEventOrdering.sorted(unparseable).map(\.id) == ["unparseable", "canonical"])
     }
@@ -634,10 +694,11 @@ struct ActivityEventTests {
         #expect(!ActivityEventOrdering.isStrictlyOrdered([middle, newest, oldest]))
         #expect(!ActivityEventOrdering.isStrictlyOrdered([oldest, middle, newest]))
         #expect(!ActivityEventOrdering.isStrictlyOrdered([newest, newest]))
-        #expect(!ActivityEventOrdering.isStrictlyOrdered([
-            orderedEvent(id: "fractional", at: "2026-07-16T10:00:00.500Z"),
-            orderedEvent(id: "canonical", at: "2026-07-16T10:00:00Z")
-        ]))
+        #expect(
+            !ActivityEventOrdering.isStrictlyOrdered([
+                orderedEvent(id: "fractional", at: "2026-07-16T10:00:00.500Z"),
+                orderedEvent(id: "canonical", at: "2026-07-16T10:00:00Z"),
+            ]))
     }
 
     /// 已归一化的归档在“本轮没有新事件”时原样返回：即恒等，而不是另一份等值副本。
@@ -652,17 +713,19 @@ struct ActivityEventTests {
 
         // 容量截断与去重不因该恒等被跳过。
         let beyondCapacity = archive + [orderedEvent(id: "older", at: "2026-07-16T07:00:00Z")]
-        #expect(store.merging(existing: beyondCapacity, newEvents: []).map(\.id)
-            == ["newest", "middle", "oldest"])
+        #expect(
+            store.merging(existing: beyondCapacity, newEvents: []).map(\.id)
+                == ["newest", "middle", "oldest"])
 
         let unsorted = [oldest, newest, middle]
-        #expect(store.merging(existing: unsorted, newEvents: []).map(\.id)
-            == ["newest", "middle", "oldest"])
+        #expect(
+            store.merging(existing: unsorted, newEvents: []).map(\.id)
+                == ["newest", "middle", "oldest"])
 
         let duplicate = [
             orderedEvent(id: "dup", at: "2026-07-16T09:00:00Z"),
             newest,
-            orderedEvent(id: "dup", at: "2026-07-16T11:00:00Z")
+            orderedEvent(id: "dup", at: "2026-07-16T11:00:00Z"),
         ]
         let merged = store.merging(existing: duplicate, newEvents: [])
         #expect(merged.map(\.id) == ["dup", "newest"])
@@ -747,29 +810,34 @@ struct ActivityEventTests {
         let url = temporaryURL()
         let store = ActivityEventStore(fileURL: url)
 
-        let e1 = try #require(makeWorkingTreeEvent(
-            from: 0, to: 1, at: "2026-07-20T09:00:00Z"
-        ))
+        let e1 = try #require(
+            makeWorkingTreeEvent(
+                from: 0, to: 1, at: "2026-07-20T09:00:00Z"
+            ))
         #expect(try store.save([e1]).get() == [e1])
 
         let loaded = try store.load().get()
         #expect(loaded.events == [e1])
 
-        let replay = try #require(makeWorkingTreeEvent(
-            from: 0, to: 1, at: "2026-07-20T10:00:00Z"
-        ))
-        #expect(ActivityEventDeduplicator.newEvents(
-            from: [replay],
-            comparedTo: loaded.events
-        ).isEmpty)
+        let replay = try #require(
+            makeWorkingTreeEvent(
+                from: 0, to: 1, at: "2026-07-20T10:00:00Z"
+            ))
+        #expect(
+            ActivityEventDeduplicator.newEvents(
+                from: [replay],
+                comparedTo: loaded.events
+            ).isEmpty)
 
-        let diff = try #require(makeWorkingTreeEvent(
-            from: 1, to: 2, at: "2026-07-20T11:00:00Z"
-        ))
-        #expect(ActivityEventDeduplicator.newEvents(
-            from: [diff],
-            comparedTo: loaded.events
-        ) == [diff])
+        let diff = try #require(
+            makeWorkingTreeEvent(
+                from: 1, to: 2, at: "2026-07-20T11:00:00Z"
+            ))
+        #expect(
+            ActivityEventDeduplicator.newEvents(
+                from: [diff],
+                comparedTo: loaded.events
+            ) == [diff])
     }
 
     @Test func unchangedStateAfterWakeOrRestartProducesNoEvents() {
@@ -777,11 +845,12 @@ struct ActivityEventTests {
         let previous = data([snap], generatedAt: "2026-07-20T08:00:00Z")
         let current = data([snap], generatedAt: "2026-07-20T10:00:00Z")
 
-        #expect(ActivityEventDiffer.events(
-            previous: previous,
-            current: current,
-            observedAt: current.generatedAt
-        ).isEmpty)
+        #expect(
+            ActivityEventDiffer.events(
+                previous: previous,
+                current: current,
+                observedAt: current.generatedAt
+            ).isEmpty)
     }
 
     @Test func oldSharedSnapshotWithoutEventOrCommitFieldsStillDecodes() throws {
@@ -872,7 +941,7 @@ struct ActivityEventTests {
             widgetEvent(id: "b", at: "2026-07-16T09:30:00Z"),
             widgetEvent(id: "c", at: "2026-07-16T10:00:00Z"),
             widgetEvent(id: "d", at: "2026-07-16T10:30:00Z"),
-            widgetEvent(id: "e", at: "2026-07-16T11:00:00Z")
+            widgetEvent(id: "e", at: "2026-07-16T11:00:00Z"),
         ]
 
         let summary = ActivityEventWidgetSummaryBuilder.build(from: events, now: now)
@@ -885,7 +954,7 @@ struct ActivityEventTests {
         let now = date("2026-07-16T12:00:00Z")
         let events = [
             widgetEvent(id: "within", at: "2026-07-16T12:00:30Z"),
-            widgetEvent(id: "beyond", at: "2026-07-16T12:01:01Z")
+            widgetEvent(id: "beyond", at: "2026-07-16T12:01:01Z"),
         ]
 
         let summary = ActivityEventWidgetSummaryBuilder.build(from: events, now: now)
@@ -897,7 +966,7 @@ struct ActivityEventTests {
         let now = date("2026-07-16T12:00:00Z")
         let events = [
             widgetEvent(id: "boundary", at: "2026-07-09T12:00:00Z"),
-            widgetEvent(id: "old", at: "2026-07-09T11:59:59Z")
+            widgetEvent(id: "old", at: "2026-07-09T11:59:59Z"),
         ]
 
         let summary = ActivityEventWidgetSummaryBuilder.build(from: events, now: now)
@@ -910,7 +979,7 @@ struct ActivityEventTests {
         let events = [
             widgetEvent(id: "valid", at: "2026-07-16T10:00:00Z"),
             widgetEvent(id: "garbage", at: "not-a-date"),
-            widgetEvent(id: "empty", at: "")
+            widgetEvent(id: "empty", at: ""),
         ]
 
         let summary = ActivityEventWidgetSummaryBuilder.build(from: events, now: now)

@@ -144,9 +144,11 @@ final class ScanMetricsCollector: @unchecked Sendable {
         }
     }
 
-    func recordDiscovery(mode: RepositoryDiscoveryMode,
-                         elapsed: TimeInterval,
-                         discoveredRepositoryCount: Int) {
+    func recordDiscovery(
+        mode: RepositoryDiscoveryMode,
+        elapsed: TimeInterval,
+        discoveredRepositoryCount: Int
+    ) {
         lock.lock()
         state.discoveryMode = mode
         state.discoveryElapsed = Self.nonNegative(elapsed)
@@ -262,7 +264,7 @@ enum ProcessRunner {
     private static let gitCandidates = [
         "/usr/bin/git",
         "/opt/homebrew/bin/git",
-        "/usr/local/bin/git"
+        "/usr/local/bin/git",
     ]
     private static let pollInterval: TimeInterval = 0.001
     private static let terminationGrace: TimeInterval = 0.20
@@ -279,30 +281,36 @@ enum ProcessRunner {
     }
 
     /// Execute a process and return its stdout trimmed, or nil on failure.
-    static func run(executable: String? = nil,
-                    arguments: [String],
-                    workingDirectory: String,
-                    timeout: TimeInterval = gitTimeout,
-                    isCancelled: @Sendable @escaping () -> Bool = { false }) -> String? {
-        guard case let .success(output) = runDetailed(
-            executable: executable,
-            arguments: arguments,
-            workingDirectory: workingDirectory,
-            timeout: timeout,
-            isCancelled: isCancelled
-        ) else {
+    static func run(
+        executable: String? = nil,
+        arguments: [String],
+        workingDirectory: String,
+        timeout: TimeInterval = gitTimeout,
+        isCancelled: @Sendable @escaping () -> Bool = { false }
+    ) -> String? {
+        guard
+            case let .success(output) = runDetailed(
+                executable: executable,
+                arguments: arguments,
+                workingDirectory: workingDirectory,
+                timeout: timeout,
+                isCancelled: isCancelled
+            )
+        else {
             return nil
         }
         return output
     }
 
     /// Execute a process with bounded output and a typed, stderr-free outcome.
-    static func runDetailed(executable: String? = nil,
-                            arguments: [String],
-                            workingDirectory: String,
-                            timeout: TimeInterval = gitTimeout,
-                            outputLimit: Int = defaultOutputLimit,
-                            isCancelled: @Sendable @escaping () -> Bool = { false }) -> ProcessRunResult {
+    static func runDetailed(
+        executable: String? = nil,
+        arguments: [String],
+        workingDirectory: String,
+        timeout: TimeInterval = gitTimeout,
+        outputLimit: Int = defaultOutputLimit,
+        isCancelled: @Sendable @escaping () -> Bool = { false }
+    ) -> ProcessRunResult {
         guard !isCancelled() else { return .cancelled }
         guard timeout.isFinite, timeout > 0 else { return .timeout }
         guard outputLimit > 0 else { return .outputLimit }
@@ -312,7 +320,8 @@ enum ProcessRunner {
 
         let executablePath = executable ?? gitExecutablePath()
         guard let executablePath,
-              FileManager.default.isExecutableFile(atPath: executablePath) else {
+            FileManager.default.isExecutableFile(atPath: executablePath)
+        else {
             return .unavailable
         }
 
@@ -350,7 +359,8 @@ enum ProcessRunner {
         } catch {
             stdoutDrain.stop()
             stderrDrain.stop()
-            Logger(subsystem: "local.devpulse.app", category: "ProcessRunner").error("Git process launch failed: \(error.localizedDescription) (path: \(gitExecutablePath() ?? "nil"))")
+            Logger(subsystem: "local.devpulse.app", category: "ProcessRunner").error(
+                "Git process launch failed: \(error.localizedDescription) (path: \(gitExecutablePath() ?? "nil"))")
             return .launch
         }
 
@@ -388,8 +398,9 @@ enum ProcessRunner {
 
         let drainDeadline = ProcessInfo.processInfo.systemUptime + outputDrainGrace
         while !outputCollector.didReachEOF,
-              !outputCollector.didExceedLimit,
-              ProcessInfo.processInfo.systemUptime < drainDeadline {
+            !outputCollector.didExceedLimit,
+            ProcessInfo.processInfo.systemUptime < drainDeadline
+        {
             Thread.sleep(forTimeInterval: pollInterval)
         }
 
@@ -422,8 +433,10 @@ enum ProcessRunner {
         return processID
     }
 
-    private static func terminate(_ process: Process,
-                                  isolatedProcessGroupID: pid_t?) {
+    private static func terminate(
+        _ process: Process,
+        isolatedProcessGroupID: pid_t?
+    ) {
         guard process.isRunning else { return }
         // Foundation documents terminate() as including subprocesses. The
         // recorded isolated process group provides the hard-kill fallback for
@@ -432,7 +445,8 @@ enum ProcessRunner {
 
         var deadline = ProcessInfo.processInfo.systemUptime + terminationGrace
         while (process.isRunning || processGroupExists(isolatedProcessGroupID)),
-              ProcessInfo.processInfo.systemUptime < deadline {
+            ProcessInfo.processInfo.systemUptime < deadline
+        {
             Thread.sleep(forTimeInterval: pollInterval)
         }
 
@@ -444,7 +458,8 @@ enum ProcessRunner {
             }
             deadline = ProcessInfo.processInfo.systemUptime + killObservationGrace
             while (process.isRunning || processGroupExists(isolatedProcessGroupID)),
-                  ProcessInfo.processInfo.systemUptime < deadline {
+                ProcessInfo.processInfo.systemUptime < deadline
+            {
                 Thread.sleep(forTimeInterval: pollInterval)
             }
         }
@@ -452,18 +467,21 @@ enum ProcessRunner {
 
     private static func terminateDescendants(in isolatedProcessGroupID: pid_t?) {
         guard let isolatedProcessGroupID,
-              processGroupExists(isolatedProcessGroupID) else { return }
+            processGroupExists(isolatedProcessGroupID)
+        else { return }
         _ = Darwin.kill(-isolatedProcessGroupID, SIGTERM)
         var deadline = ProcessInfo.processInfo.systemUptime + terminationGrace
         while processGroupExists(isolatedProcessGroupID),
-              ProcessInfo.processInfo.systemUptime < deadline {
+            ProcessInfo.processInfo.systemUptime < deadline
+        {
             Thread.sleep(forTimeInterval: pollInterval)
         }
         guard processGroupExists(isolatedProcessGroupID) else { return }
         _ = Darwin.kill(-isolatedProcessGroupID, SIGKILL)
         deadline = ProcessInfo.processInfo.systemUptime + killObservationGrace
         while processGroupExists(isolatedProcessGroupID),
-              ProcessInfo.processInfo.systemUptime < deadline {
+            ProcessInfo.processInfo.systemUptime < deadline
+        {
             Thread.sleep(forTimeInterval: pollInterval)
         }
     }
@@ -504,9 +522,11 @@ private final class ProcessPipeDrain: @unchecked Sendable {
     private let lock = NSLock()
     private var didStop = false
 
-    init(pipe: Pipe,
-         stream: ProcessOutputCollector.Stream,
-         collector: ProcessOutputCollector) {
+    init(
+        pipe: Pipe,
+        stream: ProcessOutputCollector.Stream,
+        collector: ProcessOutputCollector
+    ) {
         let readHandle = pipe.fileHandleForReading
         self.readHandle = readHandle
         self.writeHandle = pipe.fileHandleForWriting

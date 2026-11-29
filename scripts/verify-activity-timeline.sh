@@ -168,7 +168,7 @@ xcrun swiftc \
     -o "$BIN" \
     "$ROOT_DIR/DevPulseNative/Utilities/DateFormatting.swift" \
     "$ROOT_DIR/DevPulseNative/Core/CommitReadinessEngine.swift" \
-    "$ROOT_DIR/DevPulseNative/Core/Models.swift" \
+    "$ROOT_DIR/DevPulseNative/Core/Models"/*.swift \
     "$ROOT_DIR/DevPulseNative/Core/PendingItem.swift" \
     "$ROOT_DIR/DevPulseNative/Core/ActivityEvent.swift" \
     "$HARNESS"

@@ -135,7 +135,9 @@ struct RepositoryAggregationSummary: Codable, Equatable, Identifiable, Sendable 
         self.deletedFileCount = snapshot.deletedFileCount
         self.untrackedFileCount = snapshot.untrackedFileCount
         self.stagedFileCount = snapshot.stagedFileCount ?? 0
-        self.unstagedFileCount = snapshot.unstagedFileCount ?? (snapshot.modifiedFileCount + snapshot.addedFileCount + snapshot.deletedFileCount)
+        self.unstagedFileCount =
+            snapshot.unstagedFileCount
+            ?? (snapshot.modifiedFileCount + snapshot.addedFileCount + snapshot.deletedFileCount)
         self.conflictedFileCount = snapshot.conflictedFileCount ?? 0
         self.aheadCount = snapshot.aheadCount ?? 0
         self.behindCount = snapshot.behindCount ?? 0
@@ -249,7 +251,8 @@ enum WorkspaceAggregationEngine {
             if repo.status == .changed { activeRepos += 1 }
             totalChanged += repo.changedFileCount
             totalCommitted += repo.stagedFileCount ?? 0
-            let unstaged = repo.unstagedFileCount ?? (repo.modifiedFileCount + repo.addedFileCount + repo.deletedFileCount)
+            let unstaged =
+                repo.unstagedFileCount ?? (repo.modifiedFileCount + repo.addedFileCount + repo.deletedFileCount)
             totalUncommitted += unstaged
             totalUntracked += repo.untrackedFileCount
             totalConflicted += repo.conflictedFileCount ?? 0
@@ -285,7 +288,8 @@ enum WorkspaceAggregationEngine {
             // treats a stale last scan of a current repository as stale; both
             // classifications share this single parse.
             if let lastActivity = repo.lastActivityAt ?? repo.lastChangedAt,
-               let activityDate = DateFormatting.date(from: lastActivity) {
+                let activityDate = DateFormatting.date(from: lastActivity)
+            {
                 if now.timeIntervalSince(activityDate) > staleThresholdDays {
                     staleCount += 1
                     staleRepos.append(summary)
@@ -293,7 +297,8 @@ enum WorkspaceAggregationEngine {
             } else if repo.resolvedDataSource == .current {
                 // For current repos with no activity timestamp, check lastScanAt
                 if let scannedAt = DateFormatting.date(from: repo.lastScannedAt),
-                   now.timeIntervalSince(scannedAt) > staleThresholdDays {
+                    now.timeIntervalSince(scannedAt) > staleThresholdDays
+                {
                     staleCount += 1
                 }
             }
@@ -306,17 +311,20 @@ enum WorkspaceAggregationEngine {
         let summaryByID = Dictionary(uniqueKeysWithValues: summaries.map { ($0.id, $0) })
 
         // Sort for top-N drill-down
-        let sortedByChanged = summaries
+        let sortedByChanged =
+            summaries
             .filter { $0.changedFileCount > 0 }
             .sorted { $0.changedFileCount > $1.changedFileCount }
 
-        let sortedByRisk = summaries
+        let sortedByRisk =
+            summaries
             .filter { $0.risk == .high }
             .sorted { $0.changedFileCount > $1.changedFileCount }
 
         let sortedStaleRepos = staleRepos.sorted { $0.name < $1.name }
 
-        let errorRepos = summaries
+        let errorRepos =
+            summaries
             .filter { $0.dataSource != .current || $0.commitReadiness == .unknown }
             .sorted { $0.name < $1.name }
 
@@ -483,8 +491,9 @@ actor WorkspaceAggregationCache {
 
     func get(workspaceID: String, now: Date = Date()) -> WorkspaceAggregation? {
         guard let aggregation = cache[workspaceID],
-              let timestamp = cacheTimestamps[workspaceID],
-              now.timeIntervalSince(timestamp) < cacheTTL else {
+            let timestamp = cacheTimestamps[workspaceID],
+            now.timeIntervalSince(timestamp) < cacheTTL
+        else {
             return nil
         }
         return aggregation
@@ -509,7 +518,8 @@ actor WorkspaceAggregationCache {
         var result: [String: WorkspaceAggregation] = [:]
         for (id, aggregation) in cache {
             if let timestamp = cacheTimestamps[id],
-               now.timeIntervalSince(timestamp) < cacheTTL {
+                now.timeIntervalSince(timestamp) < cacheTTL
+            {
                 result[id] = aggregation
             }
         }

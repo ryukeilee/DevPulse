@@ -37,7 +37,8 @@ enum RepositoryListFilter: String, CaseIterable, Codable, Identifiable {
             return repository.actionState.kind != .noActionNeeded
         case .localChanges:
             guard repository.resolvedDataSource == .current,
-                  repository.status != .error else {
+                repository.status != .error
+            else {
                 return false
             }
             let counts = repository.changeCounts
@@ -48,7 +49,8 @@ enum RepositoryListFilter: String, CaseIterable, Codable, Identifiable {
             return repository.status != .clean && changedCount > 0
         case .unsynchronized:
             guard repository.resolvedDataSource == .current,
-                  repository.status != .error else {
+                repository.status != .error
+            else {
                 return false
             }
             return repository.hasUpstream == false
@@ -105,10 +107,11 @@ struct RepositoryListPreferences: Codable, Equatable {
         version = try container.decode(Int.self, forKey: .version)
         searchText = try container.decode(String.self, forKey: .searchText)
         filter = try container.decode(RepositoryListFilter.self, forKey: .filter)
-        sortOrder = try container.decodeIfPresent(
-            RepositoryListSortOrder.self,
-            forKey: .sortOrder
-        ) ?? .smart
+        sortOrder =
+            try container.decodeIfPresent(
+                RepositoryListSortOrder.self,
+                forKey: .sortOrder
+            ) ?? .smart
     }
 }
 
@@ -127,11 +130,12 @@ struct RepositoryListPreferencesStore {
 
     func load() -> RepositoryListPreferences {
         guard let data = defaults.data(forKey: Self.storageKey),
-              let preferences = try? JSONDecoder().decode(
+            let preferences = try? JSONDecoder().decode(
                 RepositoryListPreferences.self,
                 from: data
-              ),
-              preferences.version == RepositoryListPreferences.currentVersion else {
+            ),
+            preferences.version == RepositoryListPreferences.currentVersion
+        else {
             return .defaultValue
         }
         return preferences
@@ -200,8 +204,9 @@ enum RepositoryListQuery {
             return stableSort(repositories, keys: keys) { lhs, rhs in
                 if lhs.isPinned != rhs.isPinned { return lhs.isPinned }
                 if let lhsDate = lhs.activityDate,
-                   let rhsDate = rhs.activityDate,
-                   lhsDate != rhsDate {
+                    let rhsDate = rhs.activityDate,
+                    lhsDate != rhsDate
+                {
                     return lhsDate > rhsDate
                 }
                 if lhs.activityDate != nil && rhs.activityDate == nil { return true }

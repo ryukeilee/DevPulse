@@ -27,7 +27,7 @@ enum ExcludedDirectoryRules {
         "DerivedData",
         "Library",
         "Applications",
-        "Downloads"
+        "Downloads",
     ]
 
     /// Check whether a directory name should be excluded.

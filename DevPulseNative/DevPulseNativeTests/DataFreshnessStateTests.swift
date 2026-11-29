@@ -284,7 +284,7 @@ struct DataFreshnessStateTests {
     func builderDegradedPhase() {
         let repos = [
             makeRepo(dataSource: .current),
-            makeRepo(dataSource: .unknown, status: .error)
+            makeRepo(dataSource: .unknown, status: .error),
         ]
         let state = DataFreshnessBuilder.build(
             refreshPhase: .degraded,
@@ -529,7 +529,8 @@ struct DataFreshnessStateTests {
         #expect(withFlag.withLastSuccessfulRefreshAt("iso").isRefreshing == true)
         #expect(withFlag.withRecentActivityEvents([]).isRefreshing == true)
         #expect(withFlag.withPendingItemWidgetSummary(nil).isRefreshing == true)
-        #expect(withFlag.withHistoryMetadata(historySchemaVersion: nil, historyRecordingEnabled: nil).isRefreshing == true)
+        #expect(
+            withFlag.withHistoryMetadata(historySchemaVersion: nil, historyRecordingEnabled: nil).isRefreshing == true)
     }
 
     // ────────────────────────────────────────────────
@@ -686,8 +687,10 @@ struct DataFreshnessStateTests {
         )
     }
 
-    private func readyEntry(_ snapshot: AppGroupData,
-                            now: Date = Date()) -> WidgetEntry {
+    private func readyEntry(
+        _ snapshot: AppGroupData,
+        now: Date = Date()
+    ) -> WidgetEntry {
         WidgetEntry.content(
             snapshot: snapshot,
             feed: ActivityTimelineFeed(state: .neverScanned, items: []),
@@ -764,7 +767,9 @@ struct DataFreshnessStateTests {
         #expect(committed.writtenAt == formatter.string(from: completedAt))
         #expect(committed.lastSuccessfulRefreshAt == formatter.string(from: completedAt))
         guard case .normal = readyEntry(committed, now: completedAt).freshnessState(at: completedAt) else {
-            Issue.record("A complete committed refresh should map to normal: \(readyEntry(committed, now: completedAt).freshnessState(at: completedAt))")
+            Issue.record(
+                "A complete committed refresh should map to normal: \(readyEntry(committed, now: completedAt).freshnessState(at: completedAt))"
+            )
             return
         }
 

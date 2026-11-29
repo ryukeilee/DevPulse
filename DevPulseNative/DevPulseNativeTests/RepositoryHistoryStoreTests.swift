@@ -64,7 +64,8 @@ struct RepositoryHistoryEntryTests {
 
     @Test func testClassifyRecovery() {
         let state = HistoryStatePoint(snapshot: makeSnapshot(name: "test", branch: "main", changedCount: 0))
-        let previous = HistoryStatePoint(snapshot: makeSnapshot(name: "test", branch: "main", changedCount: 0, dataSource: .unknown))
+        let previous = HistoryStatePoint(
+            snapshot: makeSnapshot(name: "test", branch: "main", changedCount: 0, dataSource: .unknown))
         let kind = HistoryEntryKindClassifier.classify(
             previous: previous,
             current: state,
@@ -173,11 +174,14 @@ struct RepositoryHistoryStoreTests {
         let otherState = HistoryStatePoint(snapshot: makeSnapshot(name: "tie", branch: "feature", changedCount: 3))
         for (index, kind) in [HistoryEntryKind.scanRecord, .stateChange].enumerated() {
             let url = tempDir.appendingPathComponent("archive-ties-\(index).json")
-            let tiedFirst = RepositoryHistoryEntry(repositoryID: repository.id,
+            let tiedFirst = RepositoryHistoryEntry(
+                repositoryID: repository.id,
                 recordedAt: "2026-07-22T11:00:00Z", kind: kind, state: state)
-            let tiedSecond = RepositoryHistoryEntry(repositoryID: repository.id,
+            let tiedSecond = RepositoryHistoryEntry(
+                repositoryID: repository.id,
                 recordedAt: tiedFirst.recordedAt, kind: .scanRecord, state: otherState)
-            let older = RepositoryHistoryEntry(repositoryID: repository.id,
+            let older = RepositoryHistoryEntry(
+                repositoryID: repository.id,
                 recordedAt: "2026-07-22T10:00:00Z", kind: .scanRecord, state: otherState)
             // Deliberately unsorted, with different states/kinds at the latest timestamp.
             let entries = [older, tiedFirst, tiedSecond]
@@ -189,7 +193,8 @@ struct RepositoryHistoryStoreTests {
             let added = kind == .scanRecord ? 0 : 1
             #expect(recording.outcome == HistoryRecordOutcome(addedCount: added, totalEntryCount: 3 + added))
             #expect(historyStore.loadMetrics().archiveDecodeCount == 1)
-            let newEntry = RepositoryHistoryEntry(repositoryID: repository.id,
+            let newEntry = RepositoryHistoryEntry(
+                repositoryID: repository.id,
                 recordedAt: "2026-07-22T12:00:00Z", kind: .scanRecord, state: state)
             let expected = (entries + (added == 1 ? [newEntry] : []))
                 .sorted { $0.recordedAt > $1.recordedAt }
@@ -205,11 +210,14 @@ struct RepositoryHistoryStoreTests {
     @Test func recordingKeepsFirstNewestIncomingEntryOnTies() throws {
         let state = HistoryStatePoint(snapshot: makeSnapshot(name: "tie", branch: "main", changedCount: 0))
         let otherState = HistoryStatePoint(snapshot: makeSnapshot(name: "tie", branch: "feature", changedCount: 3))
-        let older = RepositoryHistoryEntry(repositoryID: "repo", recordedAt: "2026-07-22T10:00:00Z",
+        let older = RepositoryHistoryEntry(
+            repositoryID: "repo", recordedAt: "2026-07-22T10:00:00Z",
             kind: .scanRecord, state: otherState)
-        let first = RepositoryHistoryEntry(repositoryID: "repo", recordedAt: "2026-07-22T11:00:00Z",
+        let first = RepositoryHistoryEntry(
+            repositoryID: "repo", recordedAt: "2026-07-22T11:00:00Z",
             kind: .stateChange, state: state)
-        let second = RepositoryHistoryEntry(repositoryID: "repo", recordedAt: first.recordedAt,
+        let second = RepositoryHistoryEntry(
+            repositoryID: "repo", recordedAt: first.recordedAt,
             kind: .scanRecord, state: otherState)
         #expect(try store.record(entries: [older, first, second]).get() == 1)
         #expect(try store.load().get() == [first])
@@ -248,8 +256,10 @@ struct RepositoryHistoryStoreTests {
         let state1 = HistoryStatePoint(snapshot: makeSnapshot(name: "repoA", branch: "main", changedCount: 0))
         let state2 = HistoryStatePoint(snapshot: makeSnapshot(name: "repoB", branch: "dev", changedCount: 3))
 
-        let e1 = RepositoryHistoryEntry(repositoryID: "repoA", recordedAt: "2026-07-22T10:00:00Z", kind: .firstSeen, state: state1)
-        let e2 = RepositoryHistoryEntry(repositoryID: "repoB", recordedAt: "2026-07-22T10:00:00Z", kind: .firstSeen, state: state2)
+        let e1 = RepositoryHistoryEntry(
+            repositoryID: "repoA", recordedAt: "2026-07-22T10:00:00Z", kind: .firstSeen, state: state1)
+        let e2 = RepositoryHistoryEntry(
+            repositoryID: "repoB", recordedAt: "2026-07-22T10:00:00Z", kind: .firstSeen, state: state2)
 
         let result = store.record(entries: [e1, e2])
         #expect((try? result.get()) == 2)
@@ -260,8 +270,10 @@ struct RepositoryHistoryStoreTests {
         let state1 = HistoryStatePoint(snapshot: makeSnapshot(name: "a", branch: "main", changedCount: 0))
         let state2 = HistoryStatePoint(snapshot: makeSnapshot(name: "b", branch: "dev", changedCount: 3))
 
-        let e1 = RepositoryHistoryEntry(repositoryID: "repoA", recordedAt: "2026-07-22T10:00:00Z", kind: .firstSeen, state: state1)
-        let e2 = RepositoryHistoryEntry(repositoryID: "repoB", recordedAt: "2026-07-22T10:30:00Z", kind: .firstSeen, state: state2)
+        let e1 = RepositoryHistoryEntry(
+            repositoryID: "repoA", recordedAt: "2026-07-22T10:00:00Z", kind: .firstSeen, state: state1)
+        let e2 = RepositoryHistoryEntry(
+            repositoryID: "repoB", recordedAt: "2026-07-22T10:30:00Z", kind: .firstSeen, state: state2)
 
         store.record(entries: [e1, e2])
 
@@ -325,7 +337,8 @@ struct RepositoryHistoryStoreTests {
                 repositories: repositories,
                 recordedAt: "2026-08-01T00:00:00Z"
             ).get()
-            let entriesByRepository = usingReturnedArchiveView
+            let entriesByRepository =
+                usingReturnedArchiveView
                 ? recording.groupedEntries
                 : try historyStore.loadGrouped().get()
             return evaluatePendingItems(
@@ -373,7 +386,8 @@ struct RepositoryHistoryStoreTests {
         historyStore.resetDiagnostics()
 
         let targetID = historyRepositoryID(0)
-        let oldestForTarget = seeded
+        let oldestForTarget =
+            seeded
             .filter { $0.repositoryID == targetID }
             .min { $0.recordedAt < $1.recordedAt }
         let target = makeSnapshot(name: "history-0", branch: "main", changedCount: 99)
@@ -473,7 +487,8 @@ struct RepositoryHistoryStoreTests {
             let decodesAfterRecording = historyStore.loadMetrics().archiveDecodeCount
             #expect(decodesAfterRecording == 1)
 
-            let entriesByRepository = usingReturnedArchiveView
+            let entriesByRepository =
+                usingReturnedArchiveView
                 ? recording.groupedEntries
                 : try historyStore.loadGrouped().get()
             #expect(entriesByRepository[repository.id]?.count == 3)
@@ -538,7 +553,9 @@ struct RepositoryHistoryStoreTests {
         }
         let groupedLoadMetrics = benchmarkStore.loadMetrics()
 
-        print("history-load-benchmark entries=300 repositories=5 iterations=30 old_median_ms=\(median(repeatedLoadSamples)) old_p95_ms=\(p95(repeatedLoadSamples)) old_mad_ms=\(mad(repeatedLoadSamples)) new_median_ms=\(median(groupedLoadSamples)) new_p95_ms=\(p95(groupedLoadSamples)) new_mad_ms=\(mad(groupedLoadSamples)) old_decodes=\(repeatedLoadMetrics.archiveDecodeCount) new_decodes=\(groupedLoadMetrics.archiveDecodeCount) old_bytes=\(repeatedLoadMetrics.archiveBytesRead) new_bytes=\(groupedLoadMetrics.archiveBytesRead)")
+        print(
+            "history-load-benchmark entries=300 repositories=5 iterations=30 old_median_ms=\(median(repeatedLoadSamples)) old_p95_ms=\(p95(repeatedLoadSamples)) old_mad_ms=\(mad(repeatedLoadSamples)) new_median_ms=\(median(groupedLoadSamples)) new_p95_ms=\(p95(groupedLoadSamples)) new_mad_ms=\(mad(groupedLoadSamples)) old_decodes=\(repeatedLoadMetrics.archiveDecodeCount) new_decodes=\(groupedLoadMetrics.archiveDecodeCount) old_bytes=\(repeatedLoadMetrics.archiveBytesRead) new_bytes=\(groupedLoadMetrics.archiveBytesRead)"
+        )
 
         #expect(repeatedLoadMetrics.archiveDecodeCount == iterations * repositoryIDs.count)
         #expect(groupedLoadMetrics.archiveDecodeCount == iterations)
@@ -548,8 +565,10 @@ struct RepositoryHistoryStoreTests {
     @Test func testPrune() async throws {
         let state = HistoryStatePoint(snapshot: makeSnapshot(name: "test", branch: "main", changedCount: 0))
 
-        let e1 = RepositoryHistoryEntry(repositoryID: "repoA", recordedAt: "2026-07-22T10:00:00Z", kind: .firstSeen, state: state)
-        let e2 = RepositoryHistoryEntry(repositoryID: "repoB", recordedAt: "2026-07-22T10:30:00Z", kind: .firstSeen, state: state)
+        let e1 = RepositoryHistoryEntry(
+            repositoryID: "repoA", recordedAt: "2026-07-22T10:00:00Z", kind: .firstSeen, state: state)
+        let e2 = RepositoryHistoryEntry(
+            repositoryID: "repoB", recordedAt: "2026-07-22T10:30:00Z", kind: .firstSeen, state: state)
 
         store.record(entries: [e1, e2])
         #expect(store.count() == 2)
@@ -561,7 +580,8 @@ struct RepositoryHistoryStoreTests {
 
     @Test func testClear() async throws {
         let state = HistoryStatePoint(snapshot: makeSnapshot(name: "test", branch: "main", changedCount: 0))
-        let e = RepositoryHistoryEntry(repositoryID: "repo1", recordedAt: "2026-07-22T10:00:00Z", kind: .firstSeen, state: state)
+        let e = RepositoryHistoryEntry(
+            repositoryID: "repo1", recordedAt: "2026-07-22T10:00:00Z", kind: .firstSeen, state: state)
         store.record(entries: [e])
         #expect(store.count() == 1)
 
@@ -601,7 +621,8 @@ struct RepositoryHistoryStoreTests {
 
     @Test func testDiagnostics() async throws {
         let state = HistoryStatePoint(snapshot: makeSnapshot(name: "test", branch: "main", changedCount: 0))
-        let e = RepositoryHistoryEntry(repositoryID: "repo1", recordedAt: "2026-07-22T10:00:00Z", kind: .firstSeen, state: state)
+        let e = RepositoryHistoryEntry(
+            repositoryID: "repo1", recordedAt: "2026-07-22T10:00:00Z", kind: .firstSeen, state: state)
         store.record(entries: [e])
 
         let diag = store.diagnosticsSnapshot()
@@ -643,12 +664,13 @@ struct RepositoryHealthEngineTests {
         var entries: [RepositoryHistoryEntry] = []
         for i in 0..<5 {
             let date = calendar.date(byAdding: .hour, value: -i * 2, to: now) ?? now
-            entries.append(RepositoryHistoryEntry(
-                repositoryID: "repo1",
-                recordedAt: formatter.string(from: date),
-                kind: .scanRecord,
-                state: HistoryStatePoint(snapshot: makeSnapshot(name: "test", branch: "main", changedCount: 0))
-            ))
+            entries.append(
+                RepositoryHistoryEntry(
+                    repositoryID: "repo1",
+                    recordedAt: formatter.string(from: date),
+                    kind: .scanRecord,
+                    state: HistoryStatePoint(snapshot: makeSnapshot(name: "test", branch: "main", changedCount: 0))
+                ))
         }
 
         let assessment = RepositoryHealthEngine.assess(
@@ -666,21 +688,23 @@ struct RepositoryHealthEngineTests {
         var entries: [RepositoryHistoryEntry] = []
 
         // First clean record (old)
-        entries.append(RepositoryHistoryEntry(
-            repositoryID: "repo1",
-            recordedAt: "2026-07-20T08:00:00Z",
-            kind: .stateChange,
-            state: HistoryStatePoint(snapshot: makeSnapshot(name: "test", branch: "main", changedCount: 0))
-        ))
+        entries.append(
+            RepositoryHistoryEntry(
+                repositoryID: "repo1",
+                recordedAt: "2026-07-20T08:00:00Z",
+                kind: .stateChange,
+                state: HistoryStatePoint(snapshot: makeSnapshot(name: "test", branch: "main", changedCount: 0))
+            ))
 
         // Then dirty for several records
         for i in 0..<5 {
-            entries.append(RepositoryHistoryEntry(
-                repositoryID: "repo1",
-                recordedAt: "2026-07-\(String(format: "%02d", 21 + i))T10:00:00Z",
-                kind: .scanRecord,
-                state: HistoryStatePoint(snapshot: makeSnapshot(name: "test", branch: "main", changedCount: 12))
-            ))
+            entries.append(
+                RepositoryHistoryEntry(
+                    repositoryID: "repo1",
+                    recordedAt: "2026-07-\(String(format: "%02d", 21 + i))T10:00:00Z",
+                    kind: .scanRecord,
+                    state: HistoryStatePoint(snapshot: makeSnapshot(name: "test", branch: "main", changedCount: 12))
+                ))
         }
 
         let assessment = RepositoryHealthEngine.assess(
@@ -693,7 +717,7 @@ struct RepositoryHealthEngineTests {
 
         let dirtySignal = assessment.signals.first { $0.kind == .dirtyWorkspaceDuration }
         #expect(dirtySignal != nil)
-        #expect(dirtySignal?.level == .high) // > 24h
+        #expect(dirtySignal?.level == .high)  // > 24h
         #expect(dirtySignal?.evidence.contains("开始") ?? false)
     }
 
@@ -725,12 +749,13 @@ struct RepositoryHealthEngineTests {
         let branches = ["main", "feature-a", "main", "feature-b", "hotfix", "main", "feature-c", "main"]
 
         for (i, branch) in branches.enumerated() {
-            entries.append(RepositoryHistoryEntry(
-                repositoryID: "repo1",
-                recordedAt: "2026-07-\(String(format: "%02d", 22 - (branches.count - 1 - i)))T10:00:00Z",
-                kind: .stateChange,
-                state: HistoryStatePoint(snapshot: makeSnapshot(name: "test", branch: branch, changedCount: 0))
-            ))
+            entries.append(
+                RepositoryHistoryEntry(
+                    repositoryID: "repo1",
+                    recordedAt: "2026-07-\(String(format: "%02d", 22 - (branches.count - 1 - i)))T10:00:00Z",
+                    kind: .stateChange,
+                    state: HistoryStatePoint(snapshot: makeSnapshot(name: "test", branch: branch, changedCount: 0))
+                ))
         }
 
         let assessment = RepositoryHealthEngine.assess(
@@ -750,12 +775,13 @@ struct RepositoryHealthEngineTests {
         let counts = [1, 3, 5, 8, 12, 15]
 
         for (i, count) in counts.enumerated() {
-            entries.append(RepositoryHistoryEntry(
-                repositoryID: "repo1",
-                recordedAt: "2026-07-\(String(format: "%02d", 20 + i))T10:00:00Z",
-                kind: .scanRecord,
-                state: HistoryStatePoint(snapshot: makeSnapshot(name: "test", branch: "main", changedCount: count))
-            ))
+            entries.append(
+                RepositoryHistoryEntry(
+                    repositoryID: "repo1",
+                    recordedAt: "2026-07-\(String(format: "%02d", 20 + i))T10:00:00Z",
+                    kind: .scanRecord,
+                    state: HistoryStatePoint(snapshot: makeSnapshot(name: "test", branch: "main", changedCount: count))
+                ))
         }
 
         let assessment = RepositoryHealthEngine.assess(
@@ -804,7 +830,7 @@ struct RepositoryHealthEngineTests {
             title: "test",
             explanation: "test",
             evidence: "test",
-            duration: 7*86400,
+            duration: 7 * 86400,
             currentValue: "warn",
             threshold: nil
         )
@@ -840,15 +866,17 @@ private func makeHistoryEntries(repositoryCount: Int, entriesPerRepository: Int)
     let formatter = ISO8601DateFormatter()
     let start = Date(timeIntervalSince1970: 1_720_000_000)
     return (0..<repositoryCount).flatMap { repositoryIndex in
-        let state = HistoryStatePoint(snapshot: makeSnapshot(
-            name: "history-\(repositoryIndex)",
-            branch: "main",
-            changedCount: repositoryIndex
-        ))
+        let state = HistoryStatePoint(
+            snapshot: makeSnapshot(
+                name: "history-\(repositoryIndex)",
+                branch: "main",
+                changedCount: repositoryIndex
+            ))
         return (0..<entriesPerRepository).map { entryIndex in
             RepositoryHistoryEntry(
                 repositoryID: historyRepositoryID(repositoryIndex),
-                recordedAt: formatter.string(from: start.addingTimeInterval(TimeInterval(entryIndex * repositoryCount + repositoryIndex))),
+                recordedAt: formatter.string(
+                    from: start.addingTimeInterval(TimeInterval(entryIndex * repositoryCount + repositoryIndex))),
                 kind: .stateChange,
                 state: state
             )

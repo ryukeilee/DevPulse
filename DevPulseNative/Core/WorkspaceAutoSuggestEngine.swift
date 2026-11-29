@@ -60,11 +60,13 @@ enum WorkspaceAutoSuggestEngine {
 
         // Filter out already-grouped and dismissed suggestions
         let existingRepoIDs = Set(context.existingWorkspaces.flatMap(\.repositoryIDs))
-        let alreadyGroupedRepos = Set(context.existingWorkspaces
-            .filter { $0.autoSuggestConfirmed }
-            .flatMap(\.repositoryIDs))
+        let alreadyGroupedRepos = Set(
+            context.existingWorkspaces
+                .filter { $0.autoSuggestConfirmed }
+                .flatMap(\.repositoryIDs))
 
-        return candidates
+        return
+            candidates
             .filter { candidate in
                 // Skip if all repos are already in a confirmed workspace
                 let ungrouped = candidate.repositoryIDs.filter { !alreadyGroupedRepos.contains($0) }
@@ -96,12 +98,13 @@ enum WorkspaceAutoSuggestEngine {
         for (dir, repos) in grouped where repos.count >= context.minGroupSize {
             let name = URL(fileURLWithPath: dir).lastPathComponent
             let evidence = "所有仓库位于同一父目录「\(dir)」下"
-            candidates.append(WorkspaceAutoSuggestCandidate(
-                name: name,
-                repositoryIDs: repos.map(\.id),
-                groupingBasis: .parentDirectory,
-                evidence: evidence
-            ))
+            candidates.append(
+                WorkspaceAutoSuggestCandidate(
+                    name: name,
+                    repositoryIDs: repos.map(\.id),
+                    groupingBasis: .parentDirectory,
+                    evidence: evidence
+                ))
         }
         return candidates
     }
@@ -145,12 +148,13 @@ enum WorkspaceAutoSuggestEngine {
             if !siblings.isEmpty {
                 let all = [main] + siblings
                 let evidence = "主工作区「\(main.name)」与 \(siblings.count) 个 linked worktree 共享 Git 对象存储"
-                candidates.append(WorkspaceAutoSuggestCandidate(
-                    name: main.name,
-                    repositoryIDs: all.map(\.id),
-                    groupingBasis: .gitCommonDir,
-                    evidence: evidence
-                ))
+                candidates.append(
+                    WorkspaceAutoSuggestCandidate(
+                        name: main.name,
+                        repositoryIDs: all.map(\.id),
+                        groupingBasis: .gitCommonDir,
+                        evidence: evidence
+                    ))
             }
         }
 
@@ -165,12 +169,13 @@ enum WorkspaceAutoSuggestEngine {
             let groupedByDir = Dictionary(grouping: orphanLinked) { parentDirectory(path: $0.path) }
             for (dir, repos) in groupedByDir where repos.count >= context.minGroupSize {
                 let name = URL(fileURLWithPath: dir).lastPathComponent
-                candidates.append(WorkspaceAutoSuggestCandidate(
-                    name: name,
-                    repositoryIDs: repos.map(\.id),
-                    groupingBasis: .gitCommonDir,
-                    evidence: "\(repos.count) 个 linked worktree 位于同一目录「\(dir)」"
-                ))
+                candidates.append(
+                    WorkspaceAutoSuggestCandidate(
+                        name: name,
+                        repositoryIDs: repos.map(\.id),
+                        groupingBasis: .gitCommonDir,
+                        evidence: "\(repos.count) 个 linked worktree 位于同一目录「\(dir)」"
+                    ))
             }
         }
 
@@ -202,12 +207,13 @@ enum WorkspaceAutoSuggestEngine {
         }
 
         for (prefix, repos) in prefixGroups where !prefix.isEmpty && repos.count >= context.minGroupSize {
-            candidates.append(WorkspaceAutoSuggestCandidate(
-                name: prefix,
-                repositoryIDs: repos.map(\.id),
-                groupingBasis: .historicalAssociation,
-                evidence: "仓库名称共享前缀「\(prefix)」，可能属于同一项目"
-            ))
+            candidates.append(
+                WorkspaceAutoSuggestCandidate(
+                    name: prefix,
+                    repositoryIDs: repos.map(\.id),
+                    groupingBasis: .historicalAssociation,
+                    evidence: "仓库名称共享前缀「\(prefix)」，可能属于同一项目"
+                ))
         }
 
         return candidates

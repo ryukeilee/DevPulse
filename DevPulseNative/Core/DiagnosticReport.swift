@@ -14,7 +14,7 @@ public struct DiagnosticReport: Equatable, Sendable, Codable {
 }
 
 public struct DiagnosticRunSummary: Equatable, Sendable, Codable {
-    public let runID: String          // hashed
+    public let runID: String  // hashed
     public let startedAt: String
     public let overallElapsed: Double
     public let totalGitCalls: Int

@@ -82,7 +82,8 @@ import Testing
     }
 
     @Test func storeHandlesCorruptionGracefully() throws {
-        try "corrupted data".write(to: tempDir.appendingPathComponent("test-obs.json"), atomically: true, encoding: .utf8)
+        try "corrupted data".write(
+            to: tempDir.appendingPathComponent("test-obs.json"), atomically: true, encoding: .utf8)
         let loaded = store.loadAll()
         #expect(loaded.isEmpty)
     }
@@ -175,9 +176,10 @@ import Testing
         let env = ScenarioBuilder.manyUntracked(count: 10, label: "test-untracked")
         defer { env.cleanUp() }
         let repo = env.repoURLs[0]
-        let count = (try? FileManager.default.contentsOfDirectory(at: repo, includingPropertiesForKeys: nil).filter {
-            $0.lastPathComponent.hasPrefix("untracked")
-        }.count) ?? 0
+        let count =
+            (try? FileManager.default.contentsOfDirectory(at: repo, includingPropertiesForKeys: nil).filter {
+                $0.lastPathComponent.hasPrefix("untracked")
+            }.count) ?? 0
         #expect(count == 10)
     }
 
@@ -486,7 +488,8 @@ import Testing
         defer { try? FileManager.default.removeItem(at: url) }
 
         let mgr = PerformanceBaselineManager(storeURL: url, autoSave: true)
-        let baseline = ScenarioBaseline(scenario: "incrementalRefresh", meanElapsed: 1.0, stddevElapsed: 0.1, sampleCount: 3)
+        let baseline = ScenarioBaseline(
+            scenario: "incrementalRefresh", meanElapsed: 1.0, stddevElapsed: 0.1, sampleCount: 3)
         mgr.record(baseline)
 
         // Verify the file was saved automatically
@@ -581,8 +584,8 @@ import Testing
             source: ""
         )
         let summary = DiagnosticReportBuilder.sanitizeObservation(obs)
-        #expect(summary.runID != "test-run-123") // should be hashed
-        #expect(summary.repoLabels.keys.first == "repo") // should be basename
+        #expect(summary.runID != "test-run-123")  // should be hashed
+        #expect(summary.repoLabels.keys.first == "repo")  // should be basename
     }
 
     @Test func sanitizeEmptyString() {
@@ -631,24 +634,26 @@ import Testing
             .appendingPathComponent("devpulse-test-legacy-arr-\(UUID().uuidString).json")
         defer { try? FileManager.default.removeItem(at: url) }
 
-        let obs = [RefreshObservation(
-            schemaVersion: 1,
-            runID: "legacy-array-run",
-            startedAt: "",
-            overallElapsed: 0,
-            totalGitCalls: 0,
-            stageSpans: [:],
-            repositoryTiming: [:],
-            repositoryCount: 0,
-            currentRepositoryCount: 0,
-            reusedSnapshotCount: 0,
-            totalCPU: 0,
-            peakMemoryMB: 0,
-            totalDiskWritesKB: 0,
-            wasCancelled: false,
-            wasTimedOut: false,
-            source: ""
-        )]
+        let obs = [
+            RefreshObservation(
+                schemaVersion: 1,
+                runID: "legacy-array-run",
+                startedAt: "",
+                overallElapsed: 0,
+                totalGitCalls: 0,
+                stageSpans: [:],
+                repositoryTiming: [:],
+                repositoryCount: 0,
+                currentRepositoryCount: 0,
+                reusedSnapshotCount: 0,
+                totalCPU: 0,
+                peakMemoryMB: 0,
+                totalDiskWritesKB: 0,
+                wasCancelled: false,
+                wasTimedOut: false,
+                source: ""
+            )
+        ]
         let data = try JSONEncoder().encode(obs)
         try data.write(to: url, options: .atomic)
 
@@ -1086,7 +1091,11 @@ private final class ActivityArchiveBenchmarkFixture: @unchecked Sendable {
                 )
             )
         }
-        defer { pairs.forEach { $0.0.cleanUp(); $0.1.cleanUp() } }
+        defer {
+            pairs.forEach {
+                $0.0.cleanUp(); $0.1.cleanUp()
+            }
+        }
         let (baselineResults, optimizedResults) = await Self.runActivityBenchmarks(pairs: pairs)
 
         let baselineTimes = baselineResults.map(\.totalElapsed)
@@ -1102,20 +1111,22 @@ private final class ActivityArchiveBenchmarkFixture: @unchecked Sendable {
             sampleCount: baselineTimes.count
         )
         let current = optimizedResults[optimizedResults.count / 2]
-        let gate = RegressionGate.checkNoResourceGrowth(baseline: baseline, current: BenchmarkResult(
-            scenario: current.scenario,
-            runID: current.runID,
-            startedAt: current.startedAt,
-            totalElapsed: optimizedMedian,
-            firstResultElapsed: optimizedMedian,
-            completeElapsed: optimizedMedian,
-            peakCPU: current.peakCPU,
-            averageCPU: current.averageCPU,
-            peakMemoryMB: current.peakMemoryMB,
-            totalDiskWritesKB: current.totalDiskWritesKB,
-            gitSubprocessCount: current.gitSubprocessCount,
-            metadata: current.metadata
-        ))
+        let gate = RegressionGate.checkNoResourceGrowth(
+            baseline: baseline,
+            current: BenchmarkResult(
+                scenario: current.scenario,
+                runID: current.runID,
+                startedAt: current.startedAt,
+                totalElapsed: optimizedMedian,
+                firstResultElapsed: optimizedMedian,
+                completeElapsed: optimizedMedian,
+                peakCPU: current.peakCPU,
+                averageCPU: current.averageCPU,
+                peakMemoryMB: current.peakMemoryMB,
+                totalDiskWritesKB: current.totalDiskWritesKB,
+                gitSubprocessCount: current.gitSubprocessCount,
+                metadata: current.metadata
+            ))
         let baselineManager = PerformanceBaselineManager(
             storeURL: sourceDir.appendingPathComponent("performance-baseline.json")
         )
@@ -1141,26 +1152,28 @@ private final class ActivityArchiveBenchmarkFixture: @unchecked Sendable {
         var baselineResults: [BenchmarkResult] = []
         var optimizedResults: [BenchmarkResult] = []
         for (baselineFixture, optimizedFixture) in pairs {
-            baselineResults.append(await runner.run(
-                scenario: .incrementalRefresh,
-                setup: {},
-                action: { _ = baselineFixture.store.save(baselineFixture.events) }
-            ))
-            optimizedResults.append(await runner.run(
-                scenario: .incrementalRefresh,
-                setup: {},
-                action: {
-                    let scoped = optimizedFixture.store.pruning(
-                        optimizedFixture.events,
-                        keepingRepositoryIDs: optimizedFixture.repositoryIDs
-                    )
-                    let duplicate = ActivityEventDeduplicator.newEvents(
-                        from: [],
-                        comparedTo: scoped
-                    )
-                    _ = optimizedFixture.store.merging(existing: scoped, newEvents: duplicate) == scoped
-                }
-            ))
+            baselineResults.append(
+                await runner.run(
+                    scenario: .incrementalRefresh,
+                    setup: {},
+                    action: { _ = baselineFixture.store.save(baselineFixture.events) }
+                ))
+            optimizedResults.append(
+                await runner.run(
+                    scenario: .incrementalRefresh,
+                    setup: {},
+                    action: {
+                        let scoped = optimizedFixture.store.pruning(
+                            optimizedFixture.events,
+                            keepingRepositoryIDs: optimizedFixture.repositoryIDs
+                        )
+                        let duplicate = ActivityEventDeduplicator.newEvents(
+                            from: [],
+                            comparedTo: scoped
+                        )
+                        _ = optimizedFixture.store.merging(existing: scoped, newEvents: duplicate) == scoped
+                    }
+                ))
         }
         return (baselineResults, optimizedResults)
     }

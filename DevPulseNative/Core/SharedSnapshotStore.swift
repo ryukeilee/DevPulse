@@ -155,7 +155,8 @@ final class SharedSnapshotStore: @unchecked Sendable {
         }
 
         guard case .failure(let primaryFailure) = primaryResult,
-              case .failure(let backupFailure) = backupResult else {
+            case .failure(let backupFailure) = backupResult
+        else {
             throw AppGroupStoreError.readFailed("snapshot selection reached an invalid state")
         }
         if primaryFailure == .missing, backupFailure == .missing {
@@ -166,7 +167,8 @@ final class SharedSnapshotStore: @unchecked Sendable {
         // 这确保首次安装后无快照可读取、覆盖升级后旧快照无法解码、
         // 或者文件损坏时，主应用与 Widget 都能获得有效数据，
         // 无需用户手动点击 Refresh Data。
-        logger.warning("""
+        logger.warning(
+            """
             Shared snapshot files are both unreadable. \
             Auto-rebuilding a minimal recovery snapshot. \
             primary=\(primaryFailure.description) backup=\(backupFailure.description)
@@ -248,8 +250,9 @@ final class SharedSnapshotStore: @unchecked Sendable {
         let primaryBytes = readFileBytes(at: primaryURL)
         let backupBytes = readFileBytes(at: backupURL)
         if case .success(let primaryData) = primaryBytes,
-           case .success(let backupData) = backupBytes,
-           primaryData == backupData {
+            case .success(let backupData) = backupBytes,
+            primaryData == backupData
+        {
             // A successful commit leaves these recovery artifacts byte-identical.
             // Reuse one fully validated decode only when the bytes read from both
             // paths compare equal; divergent or unreadable files remain independent.
@@ -332,9 +335,10 @@ final class SharedSnapshotStore: @unchecked Sendable {
             throw SnapshotValidationError("legacy generatedAt is missing or invalid")
         }
         guard legacy.scanSummary.totalRepositories >= 0,
-              legacy.scanSummary.changedRepositories >= 0,
-              legacy.scanSummary.totalChangedFiles >= 0,
-              legacy.scanSummary.errorRepositories >= 0 else {
+            legacy.scanSummary.changedRepositories >= 0,
+            legacy.scanSummary.totalChangedFiles >= 0,
+            legacy.scanSummary.errorRepositories >= 0
+        else {
             throw SnapshotValidationError("legacy scanSummary contains negative values")
         }
         // `RepositoryIdentity.normalize` rebuilds the summary, so reject
@@ -382,8 +386,9 @@ final class SharedSnapshotStore: @unchecked Sendable {
         // so `observedStorageRevision` cannot be checked and a verified
         // candidate is allowed to establish a new snapshot.
         if let observedRevision = observedStorageRevision,
-           let baselineRevision = baseline.snapshot?.storageRevision,
-           baselineRevision != observedRevision {
+            let baselineRevision = baseline.snapshot?.storageRevision,
+            baselineRevision != observedRevision
+        {
             throw AppGroupStoreError.crossProcessWriteDetected(
                 observed: observedRevision,
                 actual: baselineRevision
@@ -529,7 +534,8 @@ final class SharedSnapshotStore: @unchecked Sendable {
                 // durable recovery copy at the primary commit point; writing
                 // the same bytes again would add no crash-recovery value.
                 if validBackup.snapshot.storageRevision == validPrimary.snapshot.storageRevision,
-                   validBackup.bytes == validPrimary.bytes {
+                    validBackup.bytes == validPrimary.bytes
+                {
                     return CommitBaseline(
                         snapshot: validPrimary.snapshot,
                         recoveryCopyPlan: .preserveIdenticalBackup
@@ -624,7 +630,7 @@ final class SharedSnapshotStore: @unchecked Sendable {
                 (nowTimestamp, nowValue),
                 previousWritten,
                 generated,
-                successful
+                successful,
             ].compactMap { $0 }
         )!
 
@@ -658,7 +664,8 @@ final class SharedSnapshotStore: @unchecked Sendable {
             throw SnapshotValidationError("generatedAt is missing or invalid")
         }
         guard let writtenTimestamp = snapshot.writtenAt,
-              let writtenDate = DateFormatting.date(from: writtenTimestamp) else {
+            let writtenDate = DateFormatting.date(from: writtenTimestamp)
+        else {
             throw SnapshotValidationError("writtenAt is missing or invalid")
         }
         if writtenDate < generatedDate {
@@ -681,18 +688,21 @@ final class SharedSnapshotStore: @unchecked Sendable {
             throw SnapshotValidationError("migration did not produce the current schema")
         }
         guard snapshot.storageRevision == 0,
-              snapshot.persistenceState == .migrated else {
+            snapshot.persistenceState == .migrated
+        else {
             throw SnapshotValidationError("migration metadata is inconsistent")
         }
         guard DateFormatting.date(from: snapshot.generatedAt) != nil else {
             throw SnapshotValidationError("migrated generatedAt is missing or invalid")
         }
         if let writtenAt = snapshot.writtenAt,
-           DateFormatting.date(from: writtenAt) == nil {
+            DateFormatting.date(from: writtenAt) == nil
+        {
             throw SnapshotValidationError("migrated writtenAt is invalid")
         }
         if let successfulAt = snapshot.lastSuccessfulRefreshAt,
-           DateFormatting.date(from: successfulAt) == nil {
+            DateFormatting.date(from: successfulAt) == nil
+        {
             throw SnapshotValidationError("migrated lastSuccessfulRefreshAt is invalid")
         }
 
@@ -722,14 +732,16 @@ final class SharedSnapshotStore: @unchecked Sendable {
             }
             if source == .current || source == .lastSuccessful {
                 guard let successfulAt = repository.lastSuccessfulScanAt,
-                      timestampParser.date(from: successfulAt) != nil else {
+                    timestampParser.date(from: successfulAt) != nil
+                else {
                     throw SnapshotValidationError(
                         "repository \(repository.id) lacks a valid successful scan time"
                     )
                 }
             }
             if source == .current,
-               repository.status == .error || repository.errorMessage != nil {
+                repository.status == .error || repository.errorMessage != nil
+            {
                 throw SnapshotValidationError(
                     "repository \(repository.id) marks failed data as current"
                 )
@@ -737,7 +749,8 @@ final class SharedSnapshotStore: @unchecked Sendable {
         }
 
         if snapshot.persistenceState != .committed,
-           snapshot.repositories.contains(where: { $0.resolvedDataSource == .current }) {
+            snapshot.repositories.contains(where: { $0.resolvedDataSource == .current })
+        {
             throw SnapshotValidationError(
                 "recovered or migrated snapshots cannot contain current repository data"
             )
@@ -745,9 +758,10 @@ final class SharedSnapshotStore: @unchecked Sendable {
 
         let summary = snapshot.scanSummary
         guard summary.totalRepositories >= snapshot.repositories.count,
-              summary.changedRepositories >= 0,
-              summary.totalChangedFiles >= 0,
-              summary.errorRepositories >= 0 else {
+            summary.changedRepositories >= 0,
+            summary.totalChangedFiles >= 0,
+            summary.errorRepositories >= 0
+        else {
             throw SnapshotValidationError("scanSummary contains impossible counts")
         }
         let expectedSummary = ScanSummary.build(
@@ -769,7 +783,7 @@ final class SharedSnapshotStore: @unchecked Sendable {
                 repository.addedFileCount,
                 repository.deletedFileCount,
                 repository.untrackedFileCount,
-                repository.changedFileCount
+                repository.changedFileCount,
             ]
             guard requiredCounts.allSatisfy({ $0 >= 0 }) else {
                 throw SnapshotValidationError(
@@ -781,7 +795,7 @@ final class SharedSnapshotStore: @unchecked Sendable {
                 repository.unstagedFileCount,
                 repository.conflictedFileCount,
                 repository.aheadCount,
-                repository.behindCount
+                repository.behindCount,
             ].compactMap { $0 }
             guard optionalCounts.allSatisfy({ $0 >= 0 }) else {
                 throw SnapshotValidationError(
@@ -793,7 +807,7 @@ final class SharedSnapshotStore: @unchecked Sendable {
                 repository.modifiedFileCount,
                 repository.addedFileCount,
                 repository.deletedFileCount,
-                repository.untrackedFileCount
+                repository.untrackedFileCount,
             ] {
                 let addition = categorizedChangeCount.addingReportingOverflow(count)
                 guard !addition.overflow else {
@@ -809,9 +823,10 @@ final class SharedSnapshotStore: @unchecked Sendable {
                 )
             }
             guard repository.changedFilesPreview.count <= repository.changedFileCount,
-                  (repository.stagedFileCount ?? 0) <= repository.changedFileCount,
-                  (repository.unstagedFileCount ?? 0) <= repository.changedFileCount,
-                  (repository.conflictedFileCount ?? 0) <= repository.changedFileCount else {
+                (repository.stagedFileCount ?? 0) <= repository.changedFileCount,
+                (repository.unstagedFileCount ?? 0) <= repository.changedFileCount,
+                (repository.conflictedFileCount ?? 0) <= repository.changedFileCount
+            else {
                 throw SnapshotValidationError(
                     "repository \(repository.id) derived counts exceed total changes"
                 )
@@ -1163,7 +1178,8 @@ private struct SnapshotFilePayload: Decodable {
             throw SnapshotFileFailure.unsupportedSchema(header.schemaVersion)
         }
         if let version = header.storageFormatVersion,
-           version > RepositorySnapshotSchema.storageFormatVersion {
+            version > RepositorySnapshotSchema.storageFormatVersion
+        {
             throw SnapshotFileFailure.futureSchema(header.schemaVersion, appVersion: header.appVersion)
         }
         if header.schemaVersion == RepositorySnapshotSchema.version {

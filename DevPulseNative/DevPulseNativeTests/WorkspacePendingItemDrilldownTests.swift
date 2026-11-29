@@ -115,7 +115,7 @@ struct WorkspacePendingItemDrilldownTests {
         let pendingItems = [
             sharedDirty, sharedBehind, staleRepository, repoBDirty,
             snoozed, muted, acknowledged, resolved, ignored,
-            outsideMember, missingRepository, workspaceLevel
+            outsideMember, missingRepository, workspaceLevel,
         ]
         let relatedA = WorkspacePendingItemDrilldown.relatedItems(
             for: summaryA,
@@ -159,21 +159,24 @@ struct WorkspacePendingItemDrilldownTests {
             title: "Not a workspace summary"
         )
 
-        #expect(WorkspacePendingItemDrilldown.relatedItems(
-            for: missingWorkspaceSummary,
-            workspaces: [workspace],
-            pendingItems: [repoItem]
-        ).isEmpty)
-        #expect(WorkspacePendingItemDrilldown.relatedItems(
-            for: unconfirmedSummary,
-            workspaces: [workspace],
-            pendingItems: [repoItem]
-        ).isEmpty)
-        #expect(WorkspacePendingItemDrilldown.relatedItems(
-            for: repositorySummary,
-            workspaces: [workspace],
-            pendingItems: [repoItem]
-        ).isEmpty)
+        #expect(
+            WorkspacePendingItemDrilldown.relatedItems(
+                for: missingWorkspaceSummary,
+                workspaces: [workspace],
+                pendingItems: [repoItem]
+            ).isEmpty)
+        #expect(
+            WorkspacePendingItemDrilldown.relatedItems(
+                for: unconfirmedSummary,
+                workspaces: [workspace],
+                pendingItems: [repoItem]
+            ).isEmpty)
+        #expect(
+            WorkspacePendingItemDrilldown.relatedItems(
+                for: repositorySummary,
+                workspaces: [workspace],
+                pendingItems: [repoItem]
+            ).isEmpty)
     }
 
     @Test func relatedItemAccessibilityExplainsTargetAndAction() {
@@ -187,12 +190,15 @@ struct WorkspacePendingItemDrilldownTests {
             status: .restored
         )
 
-        #expect(WorkspacePendingItemDrilldown.accessibilityLabel(for: related)
-            == "Synthetic Repo，Local commits not pushed，严重程度 高，状态 恢复提醒")
-        #expect(WorkspacePendingItemDrilldown.accessibilityHint(for: related)
-            == "打开Synthetic Repo的事项详情和处理选项")
-        #expect(WorkspacePendingItemDrilldown.accessibilityIdentifier(for: related)
-            == "pending-center.related-item.accessible-item")
+        #expect(
+            WorkspacePendingItemDrilldown.accessibilityLabel(for: related)
+                == "Synthetic Repo，Local commits not pushed，严重程度 高，状态 恢复提醒")
+        #expect(
+            WorkspacePendingItemDrilldown.accessibilityHint(for: related)
+                == "打开Synthetic Repo的事项详情和处理选项")
+        #expect(
+            WorkspacePendingItemDrilldown.accessibilityIdentifier(for: related)
+                == "pending-center.related-item.accessible-item")
     }
 
     private func workspaceSummary(id: String, workspaceID: String) -> PendingItem {

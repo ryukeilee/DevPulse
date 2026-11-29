@@ -55,10 +55,11 @@ final class RepositoryHistoryStore: @unchecked Sendable {
     private let lockURL: URL
     private let config: Configuration
     private let logger = Logger(subsystem: "local.devpulse.app", category: "HistoryStore")
-    private let queue = DispatchQueue(label: "local.devpulse.app.history-store",
-                                      qos: .utility,
-                                      attributes: [],
-                                      autoreleaseFrequency: .workItem)
+    private let queue = DispatchQueue(
+        label: "local.devpulse.app.history-store",
+        qos: .utility,
+        attributes: [],
+        autoreleaseFrequency: .workItem)
     private let processLock = NSLock()
 
     // In-memory diagnostics counters (not persisted)
@@ -72,10 +73,13 @@ final class RepositoryHistoryStore: @unchecked Sendable {
 
     // MARK: - Initialization
 
-    init(fileURL: URL? = nil,
-         config: Configuration = .default) {
-        let url = fileURL ?? (SharedSnapshotLocation.containerURL?.appendingPathComponent(Self.fileName))
-        ?? FileManager.default.temporaryDirectory.appendingPathComponent(Self.fileName)
+    init(
+        fileURL: URL? = nil,
+        config: Configuration = .default
+    ) {
+        let url =
+            fileURL ?? (SharedSnapshotLocation.containerURL?.appendingPathComponent(Self.fileName))
+            ?? FileManager.default.temporaryDirectory.appendingPathComponent(Self.fileName)
 
         self.fileURL = url
         self.lockURL = url.deletingLastPathComponent()
@@ -138,10 +142,11 @@ final class RepositoryHistoryStore: @unchecked Sendable {
                     previousStates: latestStates
                 )
                 guard !entries.isEmpty else {
-                    return .success(RepositoryHistoryRecordResult(
-                        outcome: HistoryRecordOutcome(addedCount: 0, totalEntryCount: archive.entries.count),
-                        groupedEntries: Self.groupedByRepository(archive.entries)
-                    ))
+                    return .success(
+                        RepositoryHistoryRecordResult(
+                            outcome: HistoryRecordOutcome(addedCount: 0, totalEntryCount: archive.entries.count),
+                            groupedEntries: Self.groupedByRepository(archive.entries)
+                        ))
                 }
                 return recordSnapshotStatesUnlocked(
                     entries: entries,
@@ -157,10 +162,11 @@ final class RepositoryHistoryStore: @unchecked Sendable {
                     previousStates: [:]
                 )
                 guard !entries.isEmpty else {
-                    return .success(RepositoryHistoryRecordResult(
-                        outcome: HistoryRecordOutcome(addedCount: 0, totalEntryCount: 0),
-                        groupedEntries: [:]
-                    ))
+                    return .success(
+                        RepositoryHistoryRecordResult(
+                            outcome: HistoryRecordOutcome(addedCount: 0, totalEntryCount: 0),
+                            groupedEntries: [:]
+                        ))
                 }
                 return recordSnapshotStatesUnlocked(
                     entries: entries,
@@ -378,15 +384,17 @@ final class RepositoryHistoryStore: @unchecked Sendable {
     /// Migrate from an older archive format. Currently supports v1 → v1 (no-op).
     static func migrate(_ archive: RepositoryHistoryArchive) -> Result<RepositoryHistoryArchive, HistoryStoreError> {
         guard archive.schemaVersion <= RepositoryHistorySchema.version else {
-            return .failure(.schemaMismatch(
-                expected: RepositoryHistorySchema.version,
-                actual: archive.schemaVersion
-            ))
+            return .failure(
+                .schemaMismatch(
+                    expected: RepositoryHistorySchema.version,
+                    actual: archive.schemaVersion
+                ))
         }
         guard archive.schemaVersion >= RepositoryHistorySchema.oldestMigratableVersion else {
-            return .failure(.migrationFailed(
-                "schema v\(archive.schemaVersion) is too old to migrate; supported from v\(RepositoryHistorySchema.oldestMigratableVersion)"
-            ))
+            return .failure(
+                .migrationFailed(
+                    "schema v\(archive.schemaVersion) is too old to migrate; supported from v\(RepositoryHistorySchema.oldestMigratableVersion)"
+                ))
         }
 
         // Future migrations would go here. Currently all versions are identical.
@@ -408,14 +416,16 @@ final class RepositoryHistoryStore: @unchecked Sendable {
             let archive = try decoder.decode(RepositoryHistoryArchive.self, from: data)
 
             guard archive.schemaVersion <= RepositoryHistorySchema.version else {
-                return .failure(.schemaMismatch(
-                    expected: RepositoryHistorySchema.version,
-                    actual: archive.schemaVersion
-                ))
+                return .failure(
+                    .schemaMismatch(
+                        expected: RepositoryHistorySchema.version,
+                        actual: archive.schemaVersion
+                    ))
             }
 
             if archive.schemaVersion < RepositoryHistorySchema.version,
-               archive.schemaVersion >= RepositoryHistorySchema.oldestMigratableVersion {
+                archive.schemaVersion >= RepositoryHistorySchema.oldestMigratableVersion
+            {
                 let migrated = try Self.migrate(archive).get()
                 _diagnostics.lastMigrationVersion = archive.schemaVersion
                 _diagnostics.lastMigrationSuccess = true
@@ -433,9 +443,10 @@ final class RepositoryHistoryStore: @unchecked Sendable {
             _diagnostics.lastRecoveryCount = (_diagnostics.lastRecoveryCount ?? 0) + 1
             let fresh = RepositoryHistoryArchive(entries: [])
             if case .failure(let saveError) = saveUnlocked(archive: fresh) {
-                return .failure(.readFailed(
-                    "decode failed: \(error.localizedDescription), recovery save failed: \(saveError.localizedDescription)"
-                ))
+                return .failure(
+                    .readFailed(
+                        "decode failed: \(error.localizedDescription), recovery save failed: \(saveError.localizedDescription)"
+                    ))
             }
             return .success(fresh)
         } catch {
@@ -444,9 +455,10 @@ final class RepositoryHistoryStore: @unchecked Sendable {
             _diagnostics.lastRecoveryCount = (_diagnostics.lastRecoveryCount ?? 0) + 1
             let fresh = RepositoryHistoryArchive(entries: [])
             if case .failure(let saveError) = saveUnlocked(archive: fresh) {
-                return .failure(.readFailed(
-                    "read failed: \(error.localizedDescription), recovery save failed: \(saveError.localizedDescription)"
-                ))
+                return .failure(
+                    .readFailed(
+                        "read failed: \(error.localizedDescription), recovery save failed: \(saveError.localizedDescription)"
+                    ))
             }
             return .success(fresh)
         }
@@ -520,7 +532,8 @@ final class RepositoryHistoryStore: @unchecked Sendable {
         var latestByRepository: [String: RepositoryHistoryEntry] = [:]
         for entry in archive.entries {
             if let latest = latestByRepository[entry.repositoryID],
-               entry.recordedAt <= latest.recordedAt {
+                entry.recordedAt <= latest.recordedAt
+            {
                 continue
             }
             latestByRepository[entry.repositoryID] = entry
@@ -537,9 +550,10 @@ final class RepositoryHistoryStore: @unchecked Sendable {
             let lastForRepo = latestByRepository[repoID]
 
             if let last = lastForRepo,
-               last.kind == .scanRecord,
-               newest.kind == .scanRecord,
-               last.state == newest.state {
+                last.kind == .scanRecord,
+                newest.kind == .scanRecord,
+                last.state == newest.state
+            {
                 continue
             }
 
@@ -555,7 +569,8 @@ final class RepositoryHistoryStore: @unchecked Sendable {
         _diagnostics.totalEntriesWritten += entries.count
         _diagnostics.totalDedupSkipped += skipped
 
-        let compactionNeeded = updated.count > Int(Double(config.maxTotalEntries) * config.softThresholdFraction)
+        let compactionNeeded =
+            updated.count > Int(Double(config.maxTotalEntries) * config.softThresholdFraction)
             || writeCountSinceLastCompaction >= config.compactionInterval
 
         if compactionNeeded {
@@ -598,10 +613,11 @@ final class RepositoryHistoryStore: @unchecked Sendable {
             updateFileSizeDiagnostics()
             _diagnostics.currentEntryCount = updated.count
             _diagnostics.totalRepositoryCount = Set(updated.map(\.repositoryID)).count
-            return .success((
-                outcome: HistoryRecordOutcome(addedCount: added, totalEntryCount: updated.count),
-                entries: updated
-            ))
+            return .success(
+                (
+                    outcome: HistoryRecordOutcome(addedCount: added, totalEntryCount: updated.count),
+                    entries: updated
+                ))
         case .failure(let error):
             return .failure(error)
         }
@@ -613,8 +629,9 @@ final class RepositoryHistoryStore: @unchecked Sendable {
 
         do {
             let directory = fileURL.deletingLastPathComponent()
-            try FileManager.default.createDirectory(at: directory,
-                                                     withIntermediateDirectories: true)
+            try FileManager.default.createDirectory(
+                at: directory,
+                withIntermediateDirectories: true)
 
             // Atomic write via temporary file + rename
             let tempURL = directory.appendingPathComponent(
@@ -647,16 +664,20 @@ final class RepositoryHistoryStore: @unchecked Sendable {
     }
 
     /// Compact entries: apply retention, per-repo cap, dedup consecutive scan records.
-    private func compactUnlocked(entries: [RepositoryHistoryEntry]) -> Result<[RepositoryHistoryEntry], HistoryStoreError> {
+    private func compactUnlocked(entries: [RepositoryHistoryEntry]) -> Result<
+        [RepositoryHistoryEntry], HistoryStoreError
+    > {
         let startTime = Date()
 
         // 1. Group by repository
         let grouped = Dictionary(grouping: entries, by: { $0.repositoryID })
 
         var compacted: [RepositoryHistoryEntry] = []
-        let cutoffDate = Calendar.current.date(byAdding: .day,
-                                                value: -config.retentionDays,
-                                                to: Date()) ?? Date()
+        let cutoffDate =
+            Calendar.current.date(
+                byAdding: .day,
+                value: -config.retentionDays,
+                to: Date()) ?? Date()
 
         for (_, repoEntries) in grouped {
             // Sort newest first
@@ -670,15 +691,17 @@ final class RepositoryHistoryStore: @unchecked Sendable {
 
                 // Skip if older than retention
                 if let date = DateFormatting.date(from: entry.recordedAt),
-                   date < cutoffDate {
+                    date < cutoffDate
+                {
                     continue
                 }
 
                 // Dedup consecutive scan records with identical state
                 if entry.kind == .scanRecord,
-                   let last = filtered.first,
-                   last.kind == .scanRecord,
-                   last.state == entry.state {
+                    let last = filtered.first,
+                    last.kind == .scanRecord,
+                    last.state == entry.state
+                {
                     continue
                 }
 

@@ -233,7 +233,9 @@ final class AnalysisCache: @unchecked Sendable {
             entries.removeValue(forKey: key)
             totalEvictionCount += 1
         }
-        logger.debug("Evicted \(toEvict.count) entries (plus \(expired.count) expired), cache now at \(self.entries.count)/\(self.config.maxEntries)")
+        logger.debug(
+            "Evicted \(toEvict.count) entries (plus \(expired.count) expired), cache now at \(self.entries.count)/\(self.config.maxEntries)"
+        )
     }
 }
 

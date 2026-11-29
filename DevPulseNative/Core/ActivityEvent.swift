@@ -81,7 +81,8 @@ struct ActivityEventState: Codable, Equatable {
         deleted = snapshot.deletedFileCount
         untracked = snapshot.untrackedFileCount
         staged = snapshot.stagedFileCount ?? 0
-        unstaged = snapshot.unstagedFileCount
+        unstaged =
+            snapshot.unstagedFileCount
             ?? (snapshot.modifiedFileCount + snapshot.addedFileCount + snapshot.deletedFileCount)
         conflicted = snapshot.conflictedFileCount ?? 0
         ahead = snapshot.aheadCount
@@ -99,7 +100,8 @@ struct ActivityEventState: Codable, Equatable {
             if let subject, !subject.isEmpty { return subject }
             return shortID ?? "无提交"
         case .workingTreeChanged:
-            return "改动 \(modified + added + deleted + untracked) · 修 \(modified) / 增 \(added) / 删 \(deleted) / 未跟踪 \(untracked)"
+            return
+                "改动 \(modified + added + deleted + untracked) · 修 \(modified) / 增 \(added) / 删 \(deleted) / 未跟踪 \(untracked)"
         case .stagingChanged:
             return "已暂存 \(staged) · 未暂存 \(unstaged)"
         case .branchChanged:
@@ -413,9 +415,11 @@ enum ActivityEventDiffer {
         }
         let previousStaged = previous.stagedFileCount ?? 0
         let currentStaged = current.stagedFileCount ?? 0
-        let previousUnstaged = previous.unstagedFileCount
+        let previousUnstaged =
+            previous.unstagedFileCount
             ?? (previous.modifiedFileCount + previous.addedFileCount + previous.deletedFileCount)
-        let currentUnstaged = current.unstagedFileCount
+        let currentUnstaged =
+            current.unstagedFileCount
             ?? (current.modifiedFileCount + current.addedFileCount + current.deletedFileCount)
         if previousStaged != currentStaged || previousUnstaged != currentUnstaged {
             kinds.append(.stagingChanged)
@@ -425,7 +429,8 @@ enum ActivityEventDiffer {
         }
         if previous.aheadCount != current.aheadCount
             || previous.behindCount != current.behindCount
-            || previous.hasUpstream != current.hasUpstream {
+            || previous.hasUpstream != current.hasUpstream
+        {
             kinds.append(.synchronizationChanged)
         }
 
@@ -437,9 +442,10 @@ enum ActivityEventDiffer {
             kinds.append(.conflictResolved)
         }
 
-        return ActivityEventOrdering.sorted(kinds.map {
-            makeEvent(kind: $0, previous: previous, current: current, observedAt: observedAt)
-        })
+        return ActivityEventOrdering.sorted(
+            kinds.map {
+                makeEvent(kind: $0, previous: previous, current: current, observedAt: observedAt)
+            })
     }
 
     private static func isReadable(_ snapshot: RepositorySnapshot) -> Bool {
@@ -481,7 +487,7 @@ enum ActivityEventDiffer {
             kind.rawValue,
             observedAt,
             before.summary(for: kind),
-            after.summary(for: kind)
+            after.summary(for: kind),
         ].joined(separator: "\u{1F}")
         let digest = DigestHex.encode(SHA256.hash(data: Data(identity.utf8)))
         return ActivityEvent(
@@ -517,7 +523,8 @@ enum ActivityEventDeduplicator {
         // that can cycle, and then the `first` of a sorted array is not a
         // maximum, so only the original re-sorting algorithm reproduces it.
         guard hasTotallyOrderedTimestamps(existing),
-              hasTotallyOrderedTimestamps(candidates) else {
+            hasTotallyOrderedTimestamps(candidates)
+        else {
             return legacyNewEvents(from: candidates, comparedTo: existing)
         }
 
@@ -541,9 +548,10 @@ enum ActivityEventDeduplicator {
                 family: family(for: candidate.kind)
             )
             if let newest = newestByFamily[key],
-               newest.kind == candidate.kind,
-               newest.before == candidate.before,
-               newest.after == candidate.after {
+                newest.kind == candidate.kind,
+                newest.before == candidate.before,
+                newest.after == candidate.after
+            {
                 continue
             }
             accepted.append(candidate)
@@ -576,9 +584,10 @@ enum ActivityEventDeduplicator {
                     && family(for: $0.kind) == family(for: candidate.kind)
             }
             if let latestMatchingDimension,
-               latestMatchingDimension.kind == candidate.kind,
-               latestMatchingDimension.before == candidate.before,
-               latestMatchingDimension.after == candidate.after {
+                latestMatchingDimension.kind == candidate.kind,
+                latestMatchingDimension.before == candidate.before,
+                latestMatchingDimension.after == candidate.after
+            {
                 continue
             }
             accepted.append(candidate)

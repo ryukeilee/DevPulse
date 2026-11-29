@@ -85,11 +85,12 @@ enum DailyDevelopmentSummaryBuilder {
     ) -> DailyDevelopmentSummary {
         let comparisonDayCount = recentComparisonDays
         let todayStart = calendar.startOfDay(for: now)
-        let historyStart = calendar.date(
-            byAdding: .day,
-            value: -comparisonDayCount,
-            to: todayStart
-        ) ?? todayStart
+        let historyStart =
+            calendar.date(
+                byAdding: .day,
+                value: -comparisonDayCount,
+                to: todayStart
+            ) ?? todayStart
 
         var buckets: [Date: DayBucket] = [:]
         // 仓库读取状态按完整事件归档跟踪（不受 7 天比较窗口限制）：
@@ -99,7 +100,8 @@ enum DailyDevelopmentSummaryBuilder {
         var latestReadStateByRepository: [String: (kind: ActivityEventKind, date: Date)] = [:]
         for event in events {
             guard let date = DateFormatting.date(from: event.occurredAt),
-                  date <= now else {
+                date <= now
+            else {
                 continue
             }
 
@@ -124,11 +126,13 @@ enum DailyDevelopmentSummaryBuilder {
 
         let today = buckets[todayStart] ?? DayBucket()
         let previousBuckets: [DayBucket] = (1...comparisonDayCount).compactMap { offset -> DayBucket? in
-            guard let day = calendar.date(
-                byAdding: .day,
-                value: -offset,
-                to: todayStart
-            ) else {
+            guard
+                let day = calendar.date(
+                    byAdding: .day,
+                    value: -offset,
+                    to: todayStart
+                )
+            else {
                 return nil
             }
             return buckets[day] ?? DayBucket()
@@ -196,7 +200,8 @@ enum DailyDevelopmentSummaryBuilder {
             activityCountsByProject[event.repositoryID, default: 0] += 1
 
             if let previousDate = latestActivityByProject[event.repositoryID],
-               previousDate >= date {
+                previousDate >= date
+            {
                 return
             }
             latestActivityByProject[event.repositoryID] = date
@@ -209,7 +214,7 @@ enum DailyDevelopmentSummaryBuilder {
         case .readFailed, .readRecovered:
             return false
         case .newCommit, .workingTreeChanged, .stagingChanged, .branchChanged,
-             .synchronizationChanged, .conflictStarted, .conflictResolved:
+            .synchronizationChanged, .conflictStarted, .conflictResolved:
             return true
         }
     }

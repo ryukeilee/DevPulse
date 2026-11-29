@@ -298,7 +298,8 @@ struct CrossProcessConcurrencyTests {
             observedStorageRevision: initialRevision
         )
         guard case .failure(let error) = staleResult,
-              case .crossProcessWriteDetected(_, _) = error else {
+            case .crossProcessWriteDetected(_, _) = error
+        else {
             Issue.record("Expected cross-process write detection")
             return
         }

@@ -34,13 +34,14 @@ final class BaselineManager: @unchecked Sendable {
 
     private let gitRunner: GitCommandRunnerType
 
-    typealias GitCommandRunnerType = @Sendable (
-        _ arguments: [String],
-        _ workingDirectory: String,
-        _ timeout: TimeInterval,
-        _ outputLimit: Int,
-        _ isCancelled: @escaping @Sendable () -> Bool
-    ) -> ProcessRunResult
+    typealias GitCommandRunnerType =
+        @Sendable (
+            _ arguments: [String],
+            _ workingDirectory: String,
+            _ timeout: TimeInterval,
+            _ outputLimit: Int,
+            _ isCancelled: @escaping @Sendable () -> Bool
+        ) -> ProcessRunResult
 
     // MARK: - Initialization
 
@@ -110,11 +111,13 @@ final class BaselineManager: @unchecked Sendable {
                 recoveredAt: nil,
                 degradationReason: "基线分支 '\(baselineBranch)' 不存在或已被删除"
             )
-            lock.withLock { $0[id] = BaselineEntry(
-                branch: entry.branch,
-                commitID: entry.commitID,
-                state: degradedState
-            )}
+            lock.withLock {
+                $0[id] = BaselineEntry(
+                    branch: entry.branch,
+                    commitID: entry.commitID,
+                    state: degradedState
+                )
+            }
             logger.warning("Baseline branch '\(baselineBranch)' not found for \(repositoryPath)")
             return degradedState
         }
@@ -122,7 +125,8 @@ final class BaselineManager: @unchecked Sendable {
         // Check if the baseline commit has been rewritten
         let currentCommitID = resolveCommitID(repositoryPath: repositoryPath, ref: baselineBranch)
         if let oldCommitID = entry.commitID, let currentCommitID,
-           oldCommitID != currentCommitID, !currentCommitID.isEmpty {
+            oldCommitID != currentCommitID, !currentCommitID.isEmpty
+        {
             // Branch was rewritten (force push, rebase)
             let now = DateFormatting.isoString(from: Date())
             let degradedState = BaselineState(
@@ -134,13 +138,16 @@ final class BaselineManager: @unchecked Sendable {
                 lastValidAnalysisID: lastValidAnalysisID,
                 degradedAt: now,
                 recoveredAt: nil,
-                degradationReason: "基线分支 '\(baselineBranch)' 已被改写（提交从 \(oldCommitID.prefix(8)) 变为 \(currentCommitID.prefix(8))）"
+                degradationReason:
+                    "基线分支 '\(baselineBranch)' 已被改写（提交从 \(oldCommitID.prefix(8)) 变为 \(currentCommitID.prefix(8))）"
             )
-            lock.withLock { $0[id] = BaselineEntry(
-                branch: entry.branch,
-                commitID: currentCommitID,
-                state: degradedState
-            )}
+            lock.withLock {
+                $0[id] = BaselineEntry(
+                    branch: entry.branch,
+                    commitID: currentCommitID,
+                    state: degradedState
+                )
+            }
             logger.warning("Baseline '\(baselineBranch)' was rewritten for \(repositoryPath)")
             return degradedState
         }
@@ -160,11 +167,13 @@ final class BaselineManager: @unchecked Sendable {
                 recoveredAt: now,
                 degradationReason: oldState.degradationReason
             )
-            lock.withLock { $0[id] = BaselineEntry(
-                branch: entry.branch,
-                commitID: currentCommitID ?? entry.commitID,
-                state: healthyState
-            )}
+            lock.withLock {
+                $0[id] = BaselineEntry(
+                    branch: entry.branch,
+                    commitID: currentCommitID ?? entry.commitID,
+                    state: healthyState
+                )
+            }
             logger.info("Baseline '\(baselineBranch)' recovered for \(repositoryPath)")
             return healthyState
         }

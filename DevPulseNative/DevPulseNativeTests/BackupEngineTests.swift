@@ -25,7 +25,7 @@ struct BackupModelTests {
                 compressedSizeBytes: 50,
                 uncompressedSizeBytes: 200,
                 entryCreatedAt: "2026-07-24T12:00:00Z"
-            )
+            ),
         ]
 
         let inventory = BackupContentInventory(entries: entries)

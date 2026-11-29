@@ -158,10 +158,11 @@ struct BoundedRecoveryContextTests {
     func runSlowOperation() async {
         let ctx = BoundedRecoveryContext(totalBudget: 5, operationTimeout: 0.1)
         var deadline: TimeInterval?
-        let result = await ctx.run(operation: {
-            try await Task.sleep(nanoseconds: 1_000_000_000)
-            return "too late"
-        }, deadline: &deadline)
+        let result = await ctx.run(
+            operation: {
+                try await Task.sleep(nanoseconds: 1_000_000_000)
+                return "too late"
+            }, deadline: &deadline)
         guard case .timeout = result else {
             Issue.record("Expected .timeout, got \(result)")
             return
@@ -174,10 +175,11 @@ struct BoundedRecoveryContextTests {
         var deadline: TimeInterval?
         let startedAt = ProcessInfo.processInfo.systemUptime
 
-        let result = await ctx.run(operation: {
-            Self.blockCurrentThread(for: 0.5)
-            return "too late"
-        }, deadline: &deadline)
+        let result = await ctx.run(
+            operation: {
+                Self.blockCurrentThread(for: 0.5)
+                return "too late"
+            }, deadline: &deadline)
 
         let elapsed = ProcessInfo.processInfo.systemUptime - startedAt
         guard case .timeout = result else {

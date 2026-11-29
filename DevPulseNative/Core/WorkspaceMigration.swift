@@ -74,23 +74,25 @@ enum WorkspaceMigrationEngine {
         // 1. Create workspaces for pinned repos not yet assigned
         let alreadyAssignedPinned = existingRepoIDs.intersection(pinnedRepositoryIDs)
         if !alreadyAssignedPinned.isEmpty {
-            conflicts.append(WorkspaceMigrationConflict(
-                id: "pinned-already-assigned-\(alreadyAssignedPinned.count)",
-                type: .duplicateIdentity,
-                description: "\(alreadyAssignedPinned.count) 个已固定的仓库已存在于现有工作空间中，跳过重复分组",
-                resolution: .autoResolved
-            ))
+            conflicts.append(
+                WorkspaceMigrationConflict(
+                    id: "pinned-already-assigned-\(alreadyAssignedPinned.count)",
+                    type: .duplicateIdentity,
+                    description: "\(alreadyAssignedPinned.count) 个已固定的仓库已存在于现有工作空间中，跳过重复分组",
+                    resolution: .autoResolved
+                ))
         }
 
         let unassignedPinned = pinnedRepositoryIDs.subtracting(existingRepoIDs)
         for repoID in unassignedPinned {
             guard let repo = allRepositories.first(where: { $0.id == repoID }) else {
-                conflicts.append(WorkspaceMigrationConflict(
-                    id: "pinned-repo-not-found-\(repoID)",
-                    type: .corruptedData,
-                    description: "已固定的仓库 ID「\(repoID)」在当前扫描结果中不存在，跳过",
-                    resolution: .skipped
-                ))
+                conflicts.append(
+                    WorkspaceMigrationConflict(
+                        id: "pinned-repo-not-found-\(repoID)",
+                        type: .corruptedData,
+                        description: "已固定的仓库 ID「\(repoID)」在当前扫描结果中不存在，跳过",
+                        resolution: .skipped
+                    ))
                 continue
             }
             // Pin → separate workspace
@@ -112,13 +114,14 @@ enum WorkspaceMigrationEngine {
         // 2. Non-pinned repos → suggest but don't auto-confirm
         // (handled by AutoSuggestEngine, not migration)
 
-        records.append(WorkspaceMigrationRecord(
-            fromVersion: 0,
-            toVersion: WorkspaceSchema.version,
-            migratedAt: isoNow,
-            success: true,
-            detail: "迁移了 \(created) 个已固定仓库到工作空间系统"
-        ))
+        records.append(
+            WorkspaceMigrationRecord(
+                fromVersion: 0,
+                toVersion: WorkspaceSchema.version,
+                migratedAt: isoNow,
+                success: true,
+                detail: "迁移了 \(created) 个已固定仓库到工作空间系统"
+            ))
 
         return WorkspaceMigrationResult(
             workspacesCreated: created,
@@ -151,22 +154,24 @@ enum WorkspaceMigrationEngine {
             // Filter out references to non-existent repositories
             let validIDs = ws.repositoryIDs.filter { validRepoIDs.contains($0) }
             if validIDs.isEmpty {
-                conflicts.append(WorkspaceMigrationConflict(
-                    id: "workspace-empty-\(ws.id)",
-                    type: .corruptedData,
-                    description: "工作空间「\(ws.name)」中所有仓库均已不存在，已跳过",
-                    resolution: .skipped
-                ))
+                conflicts.append(
+                    WorkspaceMigrationConflict(
+                        id: "workspace-empty-\(ws.id)",
+                        type: .corruptedData,
+                        description: "工作空间「\(ws.name)」中所有仓库均已不存在，已跳过",
+                        resolution: .skipped
+                    ))
                 continue
             }
             var recovered = ws
             if validIDs.count < ws.repositoryIDs.count {
-                conflicts.append(WorkspaceMigrationConflict(
-                    id: "workspace-partial-\(ws.id)",
-                    type: .duplicateIdentity,
-                    description: "工作空间「\(ws.name)」中有 \(ws.repositoryIDs.count - validIDs.count) 个仓库不存在",
-                    resolution: .autoResolved
-                ))
+                conflicts.append(
+                    WorkspaceMigrationConflict(
+                        id: "workspace-partial-\(ws.id)",
+                        type: .duplicateIdentity,
+                        description: "工作空间「\(ws.name)」中有 \(ws.repositoryIDs.count - validIDs.count) 个仓库不存在",
+                        resolution: .autoResolved
+                    ))
             }
             recovered.repositoryIDs = validIDs
             validWorkspaces.append(recovered)

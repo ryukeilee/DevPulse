@@ -68,12 +68,14 @@ struct ImpactOverviewView: View {
         let attention = readinessMap.values.filter { $0 == .attention }.count
         let ready = readinessMap.values.filter { $0 == .ready }.count
 
-        return LazyVGrid(columns: [
-            GridItem(.flexible()),
-            GridItem(.flexible()),
-            GridItem(.flexible()),
-            GridItem(.flexible())
-        ], spacing: 8) {
+        return LazyVGrid(
+            columns: [
+                GridItem(.flexible()),
+                GridItem(.flexible()),
+                GridItem(.flexible()),
+                GridItem(.flexible()),
+            ], spacing: 8
+        ) {
             summaryCard(
                 title: "全部仓库",
                 value: "\(totalRepos)",
@@ -148,7 +150,10 @@ struct ImpactOverviewView: View {
 
     // MARK: - Repository row
 
-    private func impactRepoRow(repo: RepositorySnapshot, analyses: [String: ChangeImpactSnapshot], readinessMap: [String: ReleaseReadinessLevel]) -> some View {
+    private func impactRepoRow(
+        repo: RepositorySnapshot, analyses: [String: ChangeImpactSnapshot],
+        readinessMap: [String: ReleaseReadinessLevel]
+    ) -> some View {
         let level = readinessMap[repo.id] ?? .unknown
         let analysis = analyses[repo.id]
         let categoryBreakdown = analysis?.categoryBreakdown ?? [:]
@@ -219,24 +224,34 @@ struct ImpactOverviewView: View {
         [:]
     }
 
-    private func buildReadinessMap(repos: [RepositorySnapshot], analyses: [String: ChangeImpactSnapshot]) -> [String: ReleaseReadinessLevel] {
+    private func buildReadinessMap(repos: [RepositorySnapshot], analyses: [String: ChangeImpactSnapshot]) -> [String:
+        ReleaseReadinessLevel]
+    {
         var map: [String: ReleaseReadinessLevel] = [:]
         for repo in repos {
             if let analysis = analyses[repo.id], let readiness = analysis.releaseReadiness {
                 map[repo.id] = readiness.level
             } else {
                 // Infer basic readiness from snapshot
-                if repo.status == .error { map[repo.id] = .blocked }
-                else if repo.conflictedFileCount ?? 0 > 0 { map[repo.id] = .blocked }
-                else if repo.changedFileCount > 0 { map[repo.id] = .attention }
-                else if repo.resolvedDataSource == .unknown { map[repo.id] = .unknown }
-                else { map[repo.id] = .ready }
+                if repo.status == .error {
+                    map[repo.id] = .blocked
+                } else if repo.conflictedFileCount ?? 0 > 0 {
+                    map[repo.id] = .blocked
+                } else if repo.changedFileCount > 0 {
+                    map[repo.id] = .attention
+                } else if repo.resolvedDataSource == .unknown {
+                    map[repo.id] = .unknown
+                } else {
+                    map[repo.id] = .ready
+                }
             }
         }
         return map
     }
 
-    private func filterResults(_ repos: [RepositorySnapshot], readinessMap: [String: ReleaseReadinessLevel]) -> [RepositorySnapshot] {
+    private func filterResults(_ repos: [RepositorySnapshot], readinessMap: [String: ReleaseReadinessLevel])
+        -> [RepositorySnapshot]
+    {
         repos.filter { repo in
             // Text search
             if !searchText.isEmpty {
@@ -444,7 +459,7 @@ struct RepositoryImpactView: View {
                         items: [
                             "基线: \(analysis.baselineState.baselineBranch ?? "未设置")",
                             "状态: \(analysis.baselineState.stateLabel)",
-                            "降级: \(analysis.baselineState.isDegraded ? "是" : "否")"
+                            "降级: \(analysis.baselineState.isDegraded ? "是" : "否")",
                         ]
                     )
 
@@ -465,7 +480,8 @@ struct RepositoryImpactView: View {
                         evidenceCard(
                             title: "模块证据",
                             items: evidenceModules.flatMap { module in
-                                ["\(module.name) (\(module.confidence.displayName)):"] + module.evidence.map { "  \($0)" }
+                                ["\(module.name) (\(module.confidence.displayName)):"]
+                                    + module.evidence.map { "  \($0)" }
                             }
                         )
                     }

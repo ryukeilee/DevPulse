@@ -170,8 +170,9 @@ struct WorkspaceDetailView: View {
                 Button {
                     scheduler.toggleWorkspacePin(id: workspace.id)
                 } label: {
-                    Label(workspace.isPinned ? "取消置顶" : "置顶",
-                          systemImage: workspace.isPinned ? "pin.slash" : "pin")
+                    Label(
+                        workspace.isPinned ? "取消置顶" : "置顶",
+                        systemImage: workspace.isPinned ? "pin.slash" : "pin")
                 }
                 Button("重命名") {
                     renameWorkspace()
@@ -435,9 +436,12 @@ struct WorkspaceDetailView: View {
                 LazyVStack(spacing: 2) {
                     ForEach(repos) { repo in
                         HStack {
-                            Image(systemName: selectedIDs.contains(repo.id)
-                                ? "checkmark.circle.fill" : "circle")
-                                .foregroundStyle(selectedIDs.contains(repo.id)
+                            Image(
+                                systemName: selectedIDs.contains(repo.id)
+                                    ? "checkmark.circle.fill" : "circle"
+                            )
+                            .foregroundStyle(
+                                selectedIDs.contains(repo.id)
                                     ? Color.accentColor : Color.secondary)
                             Text(repo.name)
                             Spacer()

@@ -7,13 +7,12 @@ struct DevPulseApp: App {
     @NSApplicationDelegateAdaptor(StartupCommandDelegate.self) private var startupCommandDelegate
     @StateObject private var scheduler: ScanScheduler
     @StateObject private var launchAtLoginController: LaunchAtLoginController
-    @State private var mainWindow: NSWindow?
     private let lifecycleCoordinator: LifecycleCoordinator
-    @State private var lifecycleReady = false
 
     init() {
         let startupCommand = AppCommand(arguments: ProcessInfo.processInfo.arguments)
-        let eventStore = startupCommand == nil && !Self.isRunningTests
+        let eventStore =
+            startupCommand == nil && !Self.isRunningTests
             ? ActivityEventStore.live()
             : nil
         let scheduler = ScanScheduler(
@@ -35,91 +34,57 @@ struct DevPulseApp: App {
             }
         }
 
+        // Re-opening the running app (Dock icon, Finder double-click) has no
+        // window to restore when the user closed it, so the delegate forwards
+        // that event here. This keeps the launch-at-login status and the
+        // lifecycle refresh path that the removed menu-bar item used to drive.
+        StartupCommandDelegate.reopenHandler = {
+            launchAtLoginController.refreshStatus()
+            scheduler.handleLifecycleRefresh(.windowReopened)
+        }
+
         _scheduler = StateObject(wrappedValue: scheduler)
         _launchAtLoginController = StateObject(wrappedValue: launchAtLoginController)
         lifecycleCoordinator = coordinator
     }
 
     var body: some Scene {
-        // Window scene so the user sees the app on launch,
-        // even when the MenuBarExtra icon doesn't render.
+        // A regular window app: the window scene is the only UI, the Dock icon
+        // is the entry point, and the app quits through the system app menu.
         WindowGroup {
             ContentView()
                 .environmentObject(scheduler)
                 .environmentObject(launchAtLoginController)
+                // Replaces the old NSWindow.contentMinSize floor: the window can
+                // still be resized down to roughly 600x480, never smaller.
+                .frame(minWidth: 600, minHeight: 480)
         }
+        .defaultSize(width: 720, height: 560)
         .windowResizability(.contentMinSize)
         .windowStyle(.hiddenTitleBar)
-
-        MenuBarExtra("DevPulse", systemImage: "list.bullet") {
-            Button {
-                openMainWindow()
-            } label: {
-                Label("Open DevPulse", systemImage: "macwindow")
-            }
-
-            Button {
-                scheduler.rescan()
-            } label: {
-                Label(
-                    scheduler.isScanning ? "Scanning..." : "Rescan Now",
-                    systemImage: "arrow.triangle.2.circlepath"
-                )
-            }
-            .disabled(scheduler.isScanning)
-
-            Divider()
-
-            Button {
-                NSApp.terminate(nil)
-            } label: {
-                Label("Quit DevPulse", systemImage: "power")
-            }
-        }
     }
 
-    private func openMainWindow() {
-        launchAtLoginController.refreshStatus()
-        scheduler.handleLifecycleRefresh(.windowReopened)
-
-        if let mainWindow {
-            show(window: mainWindow)
-            return
-        }
-
-        let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 720, height: 560),
-            styleMask: [.titled, .closable, .miniaturizable, .resizable],
-            backing: .buffered,
-            defer: false
-        )
-        window.title = "DevPulse"
-        window.contentMinSize = NSSize(width: 600, height: 480)
-        window.isReleasedWhenClosed = false
-        window.contentView = NSHostingView(
-            rootView: ContentView()
-                .environmentObject(scheduler)
-                .environmentObject(launchAtLoginController)
-                .frame(minWidth: 600, idealWidth: 720, minHeight: 480, idealHeight: 560)
-        )
-        window.center()
-
-        mainWindow = window
-        show(window: window)
-    }
-
-    private func show(window: NSWindow) {
-        window.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
-    }
-
-    private static var isRunningTests: Bool {
+    fileprivate static var isRunningTests: Bool {
         ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
     }
 }
 
 final class StartupCommandDelegate: NSObject, NSApplicationDelegate {
+    /// Installed by `DevPulseApp.init()`: the delegate adaptor cannot receive
+    /// initializer dependencies, and the reopen path needs the app's scheduler
+    /// and launch-at-login controller.
+    ///
+    /// Main-actor isolated, matching `applicationShouldHandleReopen(_:hasVisibleWindows:)`
+    /// (`NS_SWIFT_UI_ACTOR`), so the call site needs no `assumeIsolated`.
+    @MainActor static var reopenHandler: (@MainActor () -> Void)?
+
     func applicationDidFinishLaunching(_ notification: Notification) {
+        if DevPulseApp.isRunningTests {
+            // A test host must not steal focus or add a second window to the
+            // user's session while the suite runs.
+            NSApp?.setActivationPolicy(.accessory)
+        }
+
         // Recover any pending restore transaction from a previous crash
         let backupManager = BackupManager()
         let restoreManager = RestoreManager(backupManager: backupManager)
@@ -168,6 +133,16 @@ final class StartupCommandDelegate: NSObject, NSApplicationDelegate {
 
             fflush(stdout)
         }
+    }
+
+    /// macOS asks the running app to re-open when the user clicks the Dock
+    /// icon or double-clicks the bundle while no window is visible. Treat it as
+    /// the old "Open DevPulse" menu-bar command: refresh the window state and
+    /// request the `.windowReopened` lifecycle refresh.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        guard !flag else { return true }
+        StartupCommandDelegate.reopenHandler?()
+        return true
     }
 
     private func installStateDescription(_ state: InstallState) -> String {

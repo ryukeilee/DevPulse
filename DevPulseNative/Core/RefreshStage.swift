@@ -98,9 +98,11 @@ struct PrioritizedRepository: Sendable {
     let priority: RepositoryRefreshPriority
     let previousSnapshot: RepositorySnapshot?
 
-    init(path: String,
-         priority: RepositoryRefreshPriority = .unknown,
-         previousSnapshot: RepositorySnapshot? = nil) {
+    init(
+        path: String,
+        priority: RepositoryRefreshPriority = .unknown,
+        previousSnapshot: RepositorySnapshot? = nil
+    ) {
         self.path = path
         self.priority = priority
         self.previousSnapshot = previousSnapshot

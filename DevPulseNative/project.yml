@@ -49,15 +49,6 @@ targets:
     dependencies:
       - target: DevPulseWidgetExtension
       - sdk: IOKit.framework
-    preBuildScripts:
-      - name: "SwiftLint (optional)"
-        script: |
-          if which swiftlint >/dev/null; then
-            swiftlint --quiet || true
-          fi
-        basedOnDependencyAnalysis: false
-        inputFiles: []
-        outputFiles: []
 
   DevPulseWidgetExtension:
     type: app-extension
@@ -67,7 +58,9 @@ targets:
       - path: Core/CommitReadinessEngine.swift
       - path: Core/CommitReadinessBadge.swift
       - path: Core/ActivityEvent.swift
-      - path: Core/Models.swift
+      # Directory (not a file list): a new Models file must not be able to
+      # silently drop out of the widget compile set.
+      - path: Core/Models
       - path: Core/PendingItem.swift
       - path: Core/SharedSnapshotStore.swift
       - path: Utilities/DateFormatting.swift

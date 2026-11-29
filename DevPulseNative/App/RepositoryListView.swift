@@ -301,7 +301,9 @@ struct RepositoryListView: View {
                         .joined(separator: "，")
                 )
 
-                if scheduler.isScanning, let progress = scheduler.currentProgress, let currentStage = progress.currentStage, let stageProgress = progress.phases[currentStage] {
+                if scheduler.isScanning, let progress = scheduler.currentProgress,
+                    let currentStage = progress.currentStage, let stageProgress = progress.phases[currentStage]
+                {
                     ProgressView(value: stageProgress.fraction)
                         .progressViewStyle(.linear)
                         .frame(maxWidth: .infinity)

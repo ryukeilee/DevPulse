@@ -195,7 +195,8 @@ struct SettingsView: View {
                         .foregroundStyle(.secondary)
                 } else {
                     VStack(spacing: 0) {
-                        ForEach(Array(scheduler.lastResult.repositories.enumerated()), id: \.element.id) { index, repository in
+                        ForEach(Array(scheduler.lastResult.repositories.enumerated()), id: \.element.id) {
+                            index, repository in
                             activeRepositoryScopeRow(repository)
 
                             if index < scheduler.lastResult.repositories.count - 1 {
@@ -315,10 +316,12 @@ struct SettingsView: View {
             )
 
             HStack(alignment: .center, spacing: 12) {
-                Toggle(isOn: Binding(
-                    get: { launchAtLoginController.isEnabled },
-                    set: { launchAtLoginController.setEnabled($0) }
-                )) {
+                Toggle(
+                    isOn: Binding(
+                        get: { launchAtLoginController.isEnabled },
+                        set: { launchAtLoginController.setEnabled($0) }
+                    )
+                ) {
                     VStack(alignment: .leading, spacing: 3) {
                         Text("自动启动 DevPulse")
                             .font(.caption.weight(.semibold))
@@ -588,12 +591,14 @@ struct SettingsView: View {
                 diagnosticsInlineStatusPill(
                     title: "共享链路",
                     value: diagnosticsOverview.sections.first(where: { $0.id == "shared-data" })?.summary ?? "暂不可用",
-                    severity: diagnosticsOverview.sections.first(where: { $0.id == "shared-data" })?.severity ?? .warning
+                    severity: diagnosticsOverview.sections.first(where: { $0.id == "shared-data" })?.severity
+                        ?? .warning
                 )
                 diagnosticsInlineStatusPill(
                     title: "小组件",
                     value: diagnosticsOverview.sections.first(where: { $0.id == "widget-state" })?.summary ?? "暂不可用",
-                    severity: diagnosticsOverview.sections.first(where: { $0.id == "widget-state" })?.severity ?? .warning
+                    severity: diagnosticsOverview.sections.first(where: { $0.id == "widget-state" })?.severity
+                        ?? .warning
                 )
                 diagnosticsInlineStatusPill(
                     title: "扫描状态",
@@ -670,7 +675,8 @@ struct SettingsView: View {
             diagnosticsRow(
                 title: "快照文件",
                 value: scheduler.diagnostics.snapshotFilePath ?? "不可用",
-                detail: scheduler.diagnostics.snapshotExists ? "共享 `repositories.json` 已存在。" : "共享 `repositories.json` 缺失。",
+                detail: scheduler.diagnostics.snapshotExists
+                    ? "共享 `repositories.json` 已存在。" : "共享 `repositories.json` 缺失。",
                 isError: !scheduler.diagnostics.snapshotExists
             )
             diagnosticsRow(
@@ -694,7 +700,8 @@ struct SettingsView: View {
             diagnosticsRow(
                 title: "快照可解码",
                 value: scheduler.diagnostics.snapshotDecodable ? "是" : "否",
-                detail: scheduler.diagnostics.snapshotDecodable ? "共享快照已成功解码。" : (scheduler.diagnostics.sharedDataReadError ?? "共享快照尚未成功解码。"),
+                detail: scheduler.diagnostics.snapshotDecodable
+                    ? "共享快照已成功解码。" : (scheduler.diagnostics.sharedDataReadError ?? "共享快照尚未成功解码。"),
                 isError: !scheduler.diagnostics.snapshotDecodable
             )
             diagnosticsRow(
@@ -718,7 +725,8 @@ struct SettingsView: View {
             diagnosticsRow(
                 title: "一致性校验",
                 value: scheduler.diagnostics.validationIssues.isEmpty ? "通过" : "不一致",
-                detail: scheduler.diagnostics.validationIssues.isEmpty ? "主应用、共享数据与小组件可读快照当前一致。" : scheduler.diagnostics.validationIssues.joined(separator: " "),
+                detail: scheduler.diagnostics.validationIssues.isEmpty
+                    ? "主应用、共享数据与小组件可读快照当前一致。" : scheduler.diagnostics.validationIssues.joined(separator: " "),
                 isError: !scheduler.diagnostics.validationIssues.isEmpty
             )
             diagnosticsRow(
@@ -915,9 +923,11 @@ struct SettingsView: View {
             return scheduler.diagnostics.widgetSnapshotReadError ?? "小组件快照读取失败。"
         }
         if let widgetSnapshot = scheduler.diagnostics.widgetSnapshot {
-            let readSummary = scheduler.diagnostics.widgetSnapshotReadAt.map { "最近读取：\(formattedDate($0))" }
+            let readSummary =
+                scheduler.diagnostics.widgetSnapshotReadAt.map { "最近读取：\(formattedDate($0))" }
                 ?? "小组件已读到共享快照。"
-            let timestampSummary = widgetSnapshot.writtenAt
+            let timestampSummary =
+                widgetSnapshot.writtenAt
                 .map { "写入时间：\($0)" }
                 ?? "写入时间缺失"
             return "\(readSummary) · 仓库 \(widgetSnapshot.repositories.count) 个 · \(timestampSummary)"
@@ -1623,7 +1633,8 @@ struct SettingsView: View {
             newCustomPath = ""
             customPathError = nil
         } else {
-            customPathError = scheduler.scanRootAccessWarning
+            customPathError =
+                scheduler.scanRootAccessWarning
                 ?? "无法添加该扫描目录，请选择可访问的文件夹。"
         }
     }
@@ -1641,7 +1652,6 @@ struct SettingsView: View {
             scheduler.scanRootAccessWarning = "无法创建目录：\(compactHomeRelativePath(normalized))。"
         }
     }
-
 
     private func snapshotTimeLabel(_ date: Date?) -> String {
         guard let date else { return "未知" }
@@ -1671,7 +1681,7 @@ struct SettingsView: View {
                     ScanLocationProvider.expandTilde("~/Projects"),
                     ScanLocationProvider.expandTilde("~/Code"),
                     ScanLocationProvider.expandTilde("~/Workspace"),
-                    ScanLocationProvider.expandTilde("~/GitHub")
+                    ScanLocationProvider.expandTilde("~/GitHub"),
                 ]
             ),
             DefaultScanGroup(
@@ -1680,9 +1690,9 @@ struct SettingsView: View {
                 layout: .compactDisclosure,
                 paths: [
                     ScanLocationProvider.expandTilde("~/Desktop"),
-                    ScanLocationProvider.expandTilde("~/Documents")
+                    ScanLocationProvider.expandTilde("~/Documents"),
                 ]
-            )
+            ),
         ]
     }
 
@@ -1783,14 +1793,17 @@ struct SettingsView: View {
 
                 Spacer(minLength: 8)
 
-                Toggle("启用\(metadata.title)扫描", isOn: Binding(
-                    get: { scheduler.isBuiltInEnabled(path: path) },
-                    set: { setBuiltInDirectoryEnabled(path, enabled: $0) }
-                ))
-                    .labelsHidden()
-                    .toggleStyle(.switch)
-                    .controlSize(.small)
-                    .disabled(!exists && !scheduler.isBuiltInEnabled(path: path))
+                Toggle(
+                    "启用\(metadata.title)扫描",
+                    isOn: Binding(
+                        get: { scheduler.isBuiltInEnabled(path: path) },
+                        set: { setBuiltInDirectoryEnabled(path, enabled: $0) }
+                    )
+                )
+                .labelsHidden()
+                .toggleStyle(.switch)
+                .controlSize(.small)
+                .disabled(!exists && !scheduler.isBuiltInEnabled(path: path))
             }
             .frame(minHeight: 38)
             .padding(.horizontal, 10)
@@ -1854,44 +1867,47 @@ struct SettingsView: View {
         let metadata = builtInDirectoryMetadata(for: path)
         let exists = directoryExists(path)
 
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(alignment: .top, spacing: 12) {
-                    defaultScanDirectoryDetails(
-                        title: metadata.title,
-                        subtitle: metadata.subtitle,
-                        path: path,
-                        exists: exists
-                    )
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .top, spacing: 12) {
+                defaultScanDirectoryDetails(
+                    title: metadata.title,
+                    subtitle: metadata.subtitle,
+                    path: path,
+                    exists: exists
+                )
 
-                    Spacer(minLength: 8)
+                Spacer(minLength: 8)
 
-                    VStack(alignment: .trailing, spacing: 8) {
-                        if exists {
-                            Toggle("", isOn: Binding(
+                VStack(alignment: .trailing, spacing: 8) {
+                    if exists {
+                        Toggle(
+                            "",
+                            isOn: Binding(
                                 get: { scheduler.isBuiltInEnabled(path: path) },
                                 set: { setBuiltInDirectoryEnabled(path, enabled: $0) }
-                            ))
-                                .labelsHidden()
-                                .toggleStyle(.switch)
-                        } else {
-                            Button("创建并启用") {
-                                createBuiltInDirectoryAndEnable(path)
-                            }
-                            .buttonStyle(SettingsCompactButtonStyle())
-
-                            Menu {
-                                Button("选择其他位置") {
-                                    chooseDirectoryAndRefresh()
-                                }
-                            } label: {
-                                settingsMoreMenuLabel
-                            }
-                            .menuStyle(.borderlessButton)
-                            .fixedSize()
+                            )
+                        )
+                        .labelsHidden()
+                        .toggleStyle(.switch)
+                    } else {
+                        Button("创建并启用") {
+                            createBuiltInDirectoryAndEnable(path)
                         }
+                        .buttonStyle(SettingsCompactButtonStyle())
+
+                        Menu {
+                            Button("选择其他位置") {
+                                chooseDirectoryAndRefresh()
+                            }
+                        } label: {
+                            settingsMoreMenuLabel
+                        }
+                        .menuStyle(.borderlessButton)
+                        .fixedSize()
                     }
                 }
             }
+        }
     }
 
     private func missingDefaultScanRow(for path: String) -> some View {
@@ -1938,10 +1954,12 @@ struct SettingsView: View {
             )
     }
 
-    private func defaultScanDirectoryDetails(title: String,
-                                             subtitle: String,
-                                             path: String,
-                                             exists: Bool) -> some View {
+    private func defaultScanDirectoryDetails(
+        title: String,
+        subtitle: String,
+        path: String,
+        exists: Bool
+    ) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 6) {
                 Text(title)
@@ -2017,7 +2035,8 @@ struct SettingsView: View {
                     diagnosticsHistoryRow(title: "累计压缩", value: "\(diagnostics.totalCompactionRuns) 次")
                     diagnosticsHistoryRow(title: "累计清理", value: "\(diagnostics.totalEntriesPurged)")
                     if diagnostics.lastCompactionDurationMs > 0 {
-                        diagnosticsHistoryRow(title: "最近压缩耗时", value: String(format: "%.1f ms", diagnostics.lastCompactionDurationMs))
+                        diagnosticsHistoryRow(
+                            title: "最近压缩耗时", value: String(format: "%.1f ms", diagnostics.lastCompactionDurationMs))
                     }
                     if diagnostics.storageFileSizeBytes > 0 {
                         diagnosticsHistoryRow(title: "存储文件大小", value: formatBytes(diagnostics.storageFileSizeBytes))

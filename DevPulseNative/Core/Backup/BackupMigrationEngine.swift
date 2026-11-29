@@ -25,12 +25,12 @@ final class BackupMigrationEngine {
 
         // Reject future versions
         guard backupVersion <= currentVersion else {
-            return nil // caller should handle incompatibility
+            return nil  // caller should handle incompatibility
         }
 
         // Reject unsupported old versions
         guard backupVersion >= BackupSchema.oldestCompatibleVersion else {
-            return nil // too old to migrate
+            return nil  // too old to migrate
         }
 
         return MigrationPath(from: backupVersion, to: currentVersion)

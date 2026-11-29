@@ -116,7 +116,8 @@ struct RefreshStageProgressBar: View {
     var body: some View {
         HStack(spacing: 12) {
             if let currentStage = progress.currentStage,
-               let stageProgress = progress.phases[currentStage] {
+                let stageProgress = progress.phases[currentStage]
+            {
                 ProgressView(value: stageProgress.fraction)
                     .progressViewStyle(.linear)
                     .frame(maxWidth: 120)
