@@ -52,7 +52,8 @@ final class DependencyInferenceEngine: @unchecked Sendable {
 
         // Phase 4: Build affected module descriptions
         let modules = discovered.map { module -> AffectedModule in
-            let directChanges = fileModuleMap
+            let directChanges =
+                fileModuleMap
                 .filter { $0.value == module.id }
                 .map { $0.key }
             let changeCount = directChanges.count
@@ -129,13 +130,15 @@ final class DependencyInferenceEngine: @unchecked Sendable {
             let fullPath = (path as NSString).appendingPathComponent(item)
             var isDir: ObjCBool = false
             if fm.fileExists(atPath: fullPath, isDirectory: &isDir), isDir.boolValue,
-               item.hasSuffix(".xcodeproj") {
+                item.hasSuffix(".xcodeproj")
+            {
                 let projectName = String(item.dropLast(".xcodeproj".count))
                 // Check for targets via xcodebuild -list (lightweight)
                 if let xcodeTargets = parseXcodeTargets(projectPath: fullPath) {
                     for target in xcodeTargets {
                         let id = "xctgt-" + DigestHex.encode(SHA256.hash(data: Data(target.utf8)))
-                        let kind = target.contains("Test") || target.contains("Tests")
+                        let kind =
+                            target.contains("Test") || target.contains("Tests")
                             ? ModuleKind.testTarget
                             : ModuleKind.app
                         modules.append((id: id, name: target, kind: kind))
@@ -259,14 +262,15 @@ final class DependencyInferenceEngine: @unchecked Sendable {
                     continue
                 }
 
-                edges.append(ImpactEdge(
-                    id: edgeID,
-                    fromModuleID: from.id,
-                    toModuleID: to.id,
-                    via: via,
-                    kind: kind,
-                    weight: weight
-                ))
+                edges.append(
+                    ImpactEdge(
+                        id: edgeID,
+                        fromModuleID: from.id,
+                        toModuleID: to.id,
+                        via: via,
+                        kind: kind,
+                        weight: weight
+                    ))
             }
         }
 
@@ -342,10 +346,11 @@ final class DependencyInferenceEngine: @unchecked Sendable {
                 let targetName = trimmed.replacingOccurrences(of: ":", with: "").trimmingCharacters(in: .whitespaces)
                 if !targetName.isEmpty && targetName.rangeOfCharacter(from: .whitespaces) == nil {
                     let isTest = targetName.hasSuffix("Tests") || targetName.hasSuffix("UITests")
-                    targets.append(SwiftTargetInfo(
-                        name: targetName,
-                        kind: isTest ? .testTarget : .app
-                    ))
+                    targets.append(
+                        SwiftTargetInfo(
+                            name: targetName,
+                            kind: isTest ? .testTarget : .app
+                        ))
                 }
             }
         }

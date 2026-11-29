@@ -37,13 +37,14 @@ final class BackupMergeResolver {
             for currentPath in currentPaths {
                 if pathsReferToSameRepo(backupPath, currentPath) && backupPath != currentPath {
                     conflictId += 1
-                    conflicts.append(RestoreConflict(
-                        id: "path-change-\(conflictId)",
-                        storeType: .repositorySnapshot,
-                        conflictType: .repositoryPathChanged,
-                        description: "仓库路径从「\(backupPath)」变更为「\(currentPath)」",
-                        resolution: .merge
-                    ))
+                    conflicts.append(
+                        RestoreConflict(
+                            id: "path-change-\(conflictId)",
+                            storeType: .repositorySnapshot,
+                            conflictType: .repositoryPathChanged,
+                            description: "仓库路径从「\(backupPath)」变更为「\(currentPath)」",
+                            resolution: .merge
+                        ))
                 }
             }
         }
@@ -57,24 +58,27 @@ final class BackupMergeResolver {
             for name in commonNames {
                 let backupPathsForName = backupRepositories.compactMap { (path, repo) -> String? in
                     guard let repoDict = repo as? [String: Any],
-                          repoDict["name"] as? String == name else { return nil }
+                        repoDict["name"] as? String == name
+                    else { return nil }
                     return path
                 }
                 let currentPathsForName = currentRepositories.compactMap { (path, repo) -> String? in
                     guard let repoDict = repo as? [String: Any],
-                          repoDict["name"] as? String == name else { return nil }
+                        repoDict["name"] as? String == name
+                    else { return nil }
                     return path
                 }
                 for bPath in backupPathsForName {
                     for cPath in currentPathsForName where bPath != cPath {
                         conflictId += 1
-                        conflicts.append(RestoreConflict(
-                            id: "dup-name-\(conflictId)",
-                            storeType: .repositorySnapshot,
-                            conflictType: .duplicateRepositoryName,
-                            description: "同名仓库「\(name)」：备份路径「\(bPath)」vs 当前路径「\(cPath)」",
-                            resolution: .merge
-                        ))
+                        conflicts.append(
+                            RestoreConflict(
+                                id: "dup-name-\(conflictId)",
+                                storeType: .repositorySnapshot,
+                                conflictType: .duplicateRepositoryName,
+                                description: "同名仓库「\(name)」：备份路径「\(bPath)」vs 当前路径「\(cPath)」",
+                                resolution: .merge
+                            ))
                     }
                 }
             }
@@ -88,36 +92,40 @@ final class BackupMergeResolver {
             for name in commonWsNames {
                 let backupIds = backupWorkspaces.compactMap { (_, ws) -> String? in
                     guard let wsDict = ws as? [String: Any],
-                          wsDict["name"] as? String == name else { return nil }
+                        wsDict["name"] as? String == name
+                    else { return nil }
                     return wsDict["id"] as? String
                 }
                 let currentIds = currentWorkspaces.compactMap { (_, ws) -> String? in
                     guard let wsDict = ws as? [String: Any],
-                          wsDict["name"] as? String == name else { return nil }
+                        wsDict["name"] as? String == name
+                    else { return nil }
                     return wsDict["id"] as? String
                 }
                 if !backupIds.isEmpty, !currentIds.isEmpty, backupIds != currentIds {
                     conflictId += 1
-                    conflicts.append(RestoreConflict(
-                        id: "ws-identity-\(conflictId)",
-                        storeType: .workspaces,
-                        conflictType: .workspaceIdentityChanged,
-                        description: "工作空间「\(name)」身份标识已变化，将合并仓库列表",
-                        resolution: .merge
-                    ))
+                    conflicts.append(
+                        RestoreConflict(
+                            id: "ws-identity-\(conflictId)",
+                            storeType: .workspaces,
+                            conflictType: .workspaceIdentityChanged,
+                            description: "工作空间「\(name)」身份标识已变化，将合并仓库列表",
+                            resolution: .merge
+                        ))
                 }
             }
         }
 
         // 4. Device user name check (informational)
         conflictId += 1
-        conflicts.append(RestoreConflict(
-            id: "device-user-\(conflictId)",
-            storeType: .repositorySnapshot,
-            conflictType: .deviceUserNameDifferent,
-            description: "备份来源设备用户名可能与当前设备不同，仓库路径将按当前设备规范路径重新映射",
-            resolution: .merge
-        ))
+        conflicts.append(
+            RestoreConflict(
+                id: "device-user-\(conflictId)",
+                storeType: .repositorySnapshot,
+                conflictType: .deviceUserNameDifferent,
+                description: "备份来源设备用户名可能与当前设备不同，仓库路径将按当前设备规范路径重新映射",
+                resolution: .merge
+            ))
 
         return conflicts
     }
@@ -182,21 +190,24 @@ final class BackupMergeResolver {
         let currentObj = try JSONSerialization.jsonObject(with: currentJSON)
 
         guard var backupDict = backupObj as? [String: Any],
-              var currentDict = currentObj as? [String: Any] else {
+            var currentDict = currentObj as? [String: Any]
+        else {
             // Non-dict format: return backup version (can't merge)
             return backupJSON
         }
 
         // Merge repositories array
         if let backupRepos = backupDict["repositories"] as? [[String: Any]],
-           let currentRepos = currentDict["repositories"] as? [[String: Any]] {
+            let currentRepos = currentDict["repositories"] as? [[String: Any]]
+        {
             let mergedRepos = mergeRepositoryArrays(backup: backupRepos, current: currentRepos)
             currentDict["repositories"] = mergedRepos
         }
 
         // Merge workspaces array
         if let backupWorkspaces = backupDict["workspaces"] as? [[String: Any]],
-           let currentWorkspaces = currentDict["workspaces"] as? [[String: Any]] {
+            let currentWorkspaces = currentDict["workspaces"] as? [[String: Any]]
+        {
             let mergedWorkspaces = mergeWorkspaceArrays(backup: backupWorkspaces, current: currentWorkspaces)
             currentDict["workspaces"] = mergedWorkspaces
         }
@@ -293,7 +304,8 @@ final class BackupMergeResolver {
                 // Merge repository IDs
                 var merged = existing
                 if let backupIDs = ws["repositoryIDs"] as? [String],
-                   var currentIDs = existing["repositoryIDs"] as? [String] {
+                    var currentIDs = existing["repositoryIDs"] as? [String]
+                {
                     let combined = Set(currentIDs).union(Set(backupIDs)).sorted()
                     merged["repositoryIDs"] = combined
                 }
@@ -303,7 +315,8 @@ final class BackupMergeResolver {
                 // Same name, different ID - merge
                 var merged = existing
                 if let backupIDs = ws["repositoryIDs"] as? [String],
-                   var currentIDs = existing["repositoryIDs"] as? [String] {
+                    var currentIDs = existing["repositoryIDs"] as? [String]
+                {
                     let combined = Set(currentIDs).union(Set(backupIDs)).sorted()
                     merged["repositoryIDs"] = combined
                 }

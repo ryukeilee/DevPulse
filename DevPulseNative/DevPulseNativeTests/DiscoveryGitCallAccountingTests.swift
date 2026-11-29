@@ -99,15 +99,21 @@ struct DiscoveryGitCallAccountingTests {
             "independent_runner_call_count": calls.count,
             "commands": commandList,
             "discovered_repository_count": result.data.repositories.count,
-            "warnings": result.warnings
+            "warnings": result.warnings,
         ]
         let data = try JSONSerialization.data(withJSONObject: evidence, options: [.sortedKeys])
         print("DISCOVERY_GIT_ACCOUNTING_EVIDENCE \(String(decoding: data, as: UTF8.self))")
 
         #expect(result.diagnostics.totalGitCalls == calls.count)
-        #expect(result.diagnostics.stageDiagnostics.first(where: { $0.stage == .discovery })?.gitCommandCount == discoveryCalls)
-        #expect(result.diagnostics.stageDiagnostics.first(where: { $0.stage == .coreStatus })?.gitCommandCount == statusCalls)
-        #expect(result.diagnostics.stageDiagnostics.first(where: { $0.stage == .extendedInfo })?.gitCommandCount == logCalls)
+        #expect(
+            result.diagnostics.stageDiagnostics.first(where: { $0.stage == .discovery })?.gitCommandCount
+                == discoveryCalls)
+        #expect(
+            result.diagnostics.stageDiagnostics.first(where: { $0.stage == .coreStatus })?.gitCommandCount
+                == statusCalls)
+        #expect(
+            result.diagnostics.stageDiagnostics.first(where: { $0.stage == .extendedInfo })?.gitCommandCount == logCalls
+        )
         #expect(total == calls.count)
         #expect(discoveryCalls == 1)
         #expect(calls.contains { $0 == ["worktree", "list", "--porcelain", "-z"] })
@@ -140,8 +146,10 @@ struct DiscoveryGitCallAccountingTests {
         #expect(incremental.diagnostics.totalGitCalls == 2)
         #expect(incremental.diagnostics.stageDiagnostics.first(where: { $0.stage == .discovery })?.gitCommandCount == 0)
         #expect(!incrementalCalls.contains { $0 == ["worktree", "list", "--porcelain", "-z"] })
-        #expect(incremental.diagnostics.stageDiagnostics.first(where: { $0.stage == .coreStatus })?.gitCommandCount == 2)
-        #expect(incremental.diagnostics.stageDiagnostics.first(where: { $0.stage == .extendedInfo })?.gitCommandCount == 0)
+        #expect(
+            incremental.diagnostics.stageDiagnostics.first(where: { $0.stage == .coreStatus })?.gitCommandCount == 2)
+        #expect(
+            incremental.diagnostics.stageDiagnostics.first(where: { $0.stage == .extendedInfo })?.gitCommandCount == 0)
 
         let addedLinked = root.appendingPathComponent("linked-second")
         try git(["worktree", "add", "-q", "-b", "second-linked-branch", addedLinked.path], in: main)
@@ -168,12 +176,14 @@ struct DiscoveryGitCallAccountingTests {
         )
         let changedTopologyCalls = changedTopologyLedger.calls
         #expect(changedTopology.data.repositories.count == 3)
-        #expect(changedTopology.data.repositories.contains {
-            $0.path == RepositoryIdentity.canonicalPath(addedLinked.path)
-                && $0.workspaceKind == .linkedWorktree
-        })
+        #expect(
+            changedTopology.data.repositories.contains {
+                $0.path == RepositoryIdentity.canonicalPath(addedLinked.path)
+                    && $0.workspaceKind == .linkedWorktree
+            })
         #expect(changedTopology.diagnostics.totalGitCalls == changedTopologyCalls.count)
-        #expect(changedTopology.diagnostics.stageDiagnostics.first(where: { $0.stage == .discovery })?.gitCommandCount == 1)
+        #expect(
+            changedTopology.diagnostics.stageDiagnostics.first(where: { $0.stage == .discovery })?.gitCommandCount == 1)
         #expect(changedTopologyCalls.contains { $0 == ["worktree", "list", "--porcelain", "-z"] })
     }
 }

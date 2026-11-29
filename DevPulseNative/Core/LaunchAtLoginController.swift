@@ -41,7 +41,8 @@ struct LaunchAtLoginPendingRequestStore {
 
     func load(now: Date = Date()) -> LaunchAtLoginPendingRequest? {
         guard let data = defaults.data(forKey: storageKey),
-              let request = try? JSONDecoder().decode(LaunchAtLoginPendingRequest.self, from: data) else {
+            let request = try? JSONDecoder().decode(LaunchAtLoginPendingRequest.self, from: data)
+        else {
             return nil
         }
 
@@ -299,7 +300,7 @@ final class LaunchAtLoginController: ObservableObject {
             "launch_at_login.enabled=\(diagnostics.isEnabled ? "true" : "false")",
             "launch_at_login.severity=\(diagnostics.severity.label)",
             "launch_at_login.title=\(diagnostics.title)",
-            "launch_at_login.detail=\(diagnostics.detail)"
+            "launch_at_login.detail=\(diagnostics.detail)",
         ]
 
         if let nextStep = diagnostics.nextStep {

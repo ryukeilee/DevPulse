@@ -85,8 +85,10 @@ struct HealthAssessmentCard: View {
     let assessment: RepositoryHealthAssessment
     let onRefresh: (() -> Void)?
 
-    init(assessment: RepositoryHealthAssessment,
-         onRefresh: (() -> Void)? = nil) {
+    init(
+        assessment: RepositoryHealthAssessment,
+        onRefresh: (() -> Void)? = nil
+    ) {
         self.assessment = assessment
         self.onRefresh = onRefresh
     }

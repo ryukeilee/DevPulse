@@ -223,7 +223,7 @@ struct PendingItem: Codable, Identifiable, Equatable, Sendable {
             source.rawValue,
             repositoryID ?? "",
             workspaceID ?? "",
-            title
+            title,
         ].joined(separator: "\u{1F}")
         return "pi-v1-" + DigestHex.encode(SHA256.hash(data: Data(identity.utf8)))
     }
@@ -250,12 +250,14 @@ struct PendingItem: Codable, Identifiable, Equatable, Sendable {
         // Callers that already know the id (reloading a stored item, rebuilding
         // one to carry a field forward) skip the digest entirely; it is only
         // needed when this initializer has to mint the identity.
-        self.id = id ?? Self.identityID(
-            source: source,
-            repositoryID: repositoryID,
-            workspaceID: workspaceID,
-            title: title
-        )
+        self.id =
+            id
+            ?? Self.identityID(
+                source: source,
+                repositoryID: repositoryID,
+                workspaceID: workspaceID,
+                title: title
+            )
         self.source = source
         self.severity = severity
         self.repositoryID = repositoryID
@@ -345,7 +347,9 @@ struct PendingItemWidgetSummary: Codable, Equatable, Sendable {
         let activeItems = items.filter { $0.status == .active || $0.status == .restored }
         guard !activeItems.isEmpty else { return .empty() }
 
-        let sorted = activeItems.sorted { $0.severity > $1.severity || ($0.severity == $1.severity && $0.lastConfirmedAt > $1.lastConfirmedAt) }
+        let sorted = activeItems.sorted {
+            $0.severity > $1.severity || ($0.severity == $1.severity && $0.lastConfirmedAt > $1.lastConfirmedAt)
+        }
         let top = sorted.first
 
         return PendingItemWidgetSummary(
@@ -451,7 +455,8 @@ enum PendingItemStatusTransition {
 
         case .snoozed:
             guard let snoozedUntil = current.snoozedUntil.flatMap(DateFormatting.date(from:)),
-                  now >= snoozedUntil else {
+                now >= snoozedUntil
+            else {
                 // Still snoozing
                 if severityChanged {
                     return PendingItemTransition(
@@ -535,9 +540,9 @@ struct PendingItemFilter: Equatable {
             let query = searchText.lowercased()
             result = result.filter {
                 $0.title.lowercased().contains(query)
-                || $0.explanation.lowercased().contains(query)
-                || ($0.repositoryName?.lowercased().contains(query) ?? false)
-                || ($0.workspaceName?.lowercased().contains(query) ?? false)
+                    || $0.explanation.lowercased().contains(query)
+                    || ($0.repositoryName?.lowercased().contains(query) ?? false)
+                    || ($0.workspaceName?.lowercased().contains(query) ?? false)
             }
         }
 
@@ -565,7 +570,9 @@ enum PendingItemSortOrder: String, CaseIterable, Sendable {
     func sort(_ items: [PendingItem]) -> [PendingItem] {
         switch self {
         case .severity:
-            return items.sorted { $0.severity > $1.severity || ($0.severity == $1.severity && $0.lastConfirmedAt > $1.lastConfirmedAt) }
+            return items.sorted {
+                $0.severity > $1.severity || ($0.severity == $1.severity && $0.lastConfirmedAt > $1.lastConfirmedAt)
+            }
         case .duration:
             return items.sorted { $0.duration > $1.duration }
         case .firstDetected:
@@ -579,10 +586,10 @@ enum PendingItemSortOrder: String, CaseIterable, Sendable {
 // MARK: - Notification state
 
 struct PendingItemNotificationState: Codable, Equatable, Sendable {
-    var lastNotifiedAt: String?          // When we last notified for this item
-    var notificationCount: Int           // How many times we've notified
+    var lastNotifiedAt: String?  // When we last notified for this item
+    var notificationCount: Int  // How many times we've notified
     var lastSeverityNotified: PendingItemSeverity?  // Severity of last notification
-    var coolDownUntil: String?           // Don't notify again before this
+    var coolDownUntil: String?  // Don't notify again before this
 
     static func initial() -> PendingItemNotificationState {
         PendingItemNotificationState(
@@ -601,8 +608,8 @@ struct PendingItemNotificationArchive: Codable, Equatable {
 
     var schemaVersion: Int
     var notificationStates: [String: PendingItemNotificationState]
-    var lastGlobalNotification: String?    // When we last showed any notification
-    var suppressionUntil: String?          // Global quiet hours end
+    var lastGlobalNotification: String?  // When we last showed any notification
+    var suppressionUntil: String?  // Global quiet hours end
     var suppressionEnabled: Bool
 
     init(
@@ -654,7 +661,8 @@ enum PendingItemNotificationStrategy {
         // Check global suppression
         if archive.suppressionEnabled {
             if let until = archive.suppressionUntil.flatMap(DateFormatting.date(from:)),
-               now < until {
+                now < until
+            {
                 return .globalSuppression
             }
         }
@@ -688,7 +696,8 @@ enum PendingItemNotificationStrategy {
 
         // Check cool-down
         if let coolDownUntil = notifState.coolDownUntil.flatMap(DateFormatting.date(from:)),
-           now < coolDownUntil {
+            now < coolDownUntil
+        {
             let remaining = coolDownUntil.timeIntervalSince(now)
             return .cooldownActive(until: "剩余 \(Int(remaining / 60)) 分钟")
         }
@@ -714,9 +723,10 @@ enum PendingItemNotificationStrategy {
 
         // Check severity escalation
         if transition.severityChanged,
-           let previous = transition.previousSeverity,
-           let newSeverity = transition.newSeverity,
-           newSeverity > previous {
+            let previous = transition.previousSeverity,
+            let newSeverity = transition.newSeverity,
+            newSeverity > previous
+        {
             // Don't re-notify for the same severity level
             if notifState.lastSeverityNotified != newSeverity {
                 return .shouldNotify(reason: "严重程度升级：\(previous.displayName) → \(newSeverity.displayName)")
@@ -731,8 +741,9 @@ enum PendingItemNotificationStrategy {
     /// Compute the cool-down period after a notification.
     static func cooldownPeriod(after transition: PendingItemTransition) -> TimeInterval {
         if transition.severityChanged,
-           let newSeverity = transition.newSeverity,
-           newSeverity >= .high {
+            let newSeverity = transition.newSeverity,
+            newSeverity >= .high
+        {
             return escalationCooldownMinutes
         }
         return defaultCooldownMinutes

@@ -182,15 +182,18 @@ final class RefreshObservationStore: @unchecked Sendable {
 
     init(fileURL: URL? = nil, writeObserver: (@Sendable (Int) -> Void)? = nil) {
         self.writeObserver = writeObserver
-        let url = fileURL ?? (
-            SharedSnapshotLocation.containerURL?.appendingPathComponent("refresh-observations.json")
-            ?? {
-                let fallback = FileManager.default.temporaryDirectory.appendingPathComponent("refresh-observations.json")
-                Logger(subsystem: "local.devpulse.app", category: "ObservationStore")
-                    .warning("App Group container unavailable; falling back to /tmp. Observation data will not persist across reboots.")
-                return fallback
-            }()
-        )
+        let url =
+            fileURL
+            ?? (SharedSnapshotLocation.containerURL?.appendingPathComponent("refresh-observations.json")
+                ?? {
+                    let fallback = FileManager.default.temporaryDirectory.appendingPathComponent(
+                        "refresh-observations.json")
+                    Logger(subsystem: "local.devpulse.app", category: "ObservationStore")
+                        .warning(
+                            "App Group container unavailable; falling back to /tmp. Observation data will not persist across reboots."
+                        )
+                    return fallback
+                }())
         self.fileURL = url
     }
 

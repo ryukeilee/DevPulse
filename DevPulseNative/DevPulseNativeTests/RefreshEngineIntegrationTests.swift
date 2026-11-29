@@ -76,9 +76,11 @@ private final class MockGitCommandRunner: @unchecked Sendable {
             mock._activeCount += 1
             mock._peakActive = max(mock._peakActive, mock._activeCount)
             let delay = mock._delay
-            let isPolling = mock._pollingPaths.contains(workingDirectory)
+            let isPolling =
+                mock._pollingPaths.contains(workingDirectory)
                 || (!isStatus && mock._pollingLogPaths.contains(workingDirectory))
-            let result: ProcessRunResult = isStatus
+            let result: ProcessRunResult =
+                isStatus
                 ? (mock._statusResults[workingDirectory] ?? mock._defaultStatusResult)
                 : (mock._logResults[workingDirectory] ?? mock._defaultLogResult)
             mock.lock.unlock()
@@ -135,12 +137,12 @@ private final class MockGitCommandRunner: @unchecked Sendable {
         let entries = files.map { "1 M. N... 100644 100644 100644 a b \($0)" }
             .joined(separator: "\n")
         return """
-        # branch.oid \(oid)
-        # branch.head \(branch)
-        # branch.upstream origin/\(branch)
-        # branch.ab +1 -0
-        \(entries)
-        """
+            # branch.oid \(oid)
+            # branch.head \(branch)
+            # branch.upstream origin/\(branch)
+            # branch.ab +1 -0
+            \(entries)
+            """
     }
 
     static func defaultLogOutput(commitID: String = "abc123def4567890", summary: String = "Test commit") -> String {
@@ -151,23 +153,23 @@ private final class MockGitCommandRunner: @unchecked Sendable {
 // MARK: - Error type
 
 private func isGitWorktreeAvailable(at url: URL) -> Bool {
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: "/usr/bin/git")
-        process.arguments = ["worktree", "list"]
-        process.currentDirectoryURL = url
-        let pipe = Pipe()
-        process.standardOutput = pipe
-        process.standardError = pipe
-        do {
-            try process.run()
-            process.waitUntilExit()
-            return process.terminationStatus == 0
-        } catch {
-            return false
-        }
+    let process = Process()
+    process.executableURL = URL(fileURLWithPath: "/usr/bin/git")
+    process.arguments = ["worktree", "list"]
+    process.currentDirectoryURL = url
+    let pipe = Pipe()
+    process.standardOutput = pipe
+    process.standardError = pipe
+    do {
+        try process.run()
+        process.waitUntilExit()
+        return process.terminationStatus == 0
+    } catch {
+        return false
     }
+}
 
-    private enum TestError: Error {
+private enum TestError: Error {
     case gitFailed([String], String)
 }
 
@@ -275,9 +277,10 @@ struct RefreshEngineIntegrationTests {
         try "new file\n".write(to: repo.appendingPathComponent("README.md"), atomically: true, encoding: .utf8)
         let engine = RefreshEngine()
         func refresh(_ previous: AppGroupData? = nil) async -> RefreshResult {
-            await engine.execute(config: scanConfig(), scanRoots: [repo.path],
-                                 knownRepositoryPaths: [repo.path], forceRepositoryDiscovery: false,
-                                 previousSnapshot: previous, source: previous == nil ? .manual : .timer)
+            await engine.execute(
+                config: scanConfig(), scanRoots: [repo.path],
+                knownRepositoryPaths: [repo.path], forceRepositoryDiscovery: false,
+                previousSnapshot: previous, source: previous == nil ? .manual : .timer)
         }
         let initial = await refresh()
         let repeated = await refresh(initial.data)
@@ -300,7 +303,9 @@ struct RefreshEngineIntegrationTests {
         let committed = await refresh(repeated.data)
         let snapshot = try #require(committed.data.repositories.first)
         #expect(committed.diagnostics.totalGitCalls == 2)
-        #expect(snapshot.lastCommitID == (try runGit(["rev-parse", "HEAD"], in: repo)).trimmingCharacters(in: .whitespacesAndNewlines))
+        #expect(
+            snapshot.lastCommitID
+                == (try runGit(["rev-parse", "HEAD"], in: repo)).trimmingCharacters(in: .whitespacesAndNewlines))
         #expect(snapshot.lastCommitSummary == "First commit")
         #expect(snapshot.lastChangedAt != nil)
         #expect(snapshot.lastCommitMetadataAvailable == true)
@@ -326,14 +331,16 @@ struct RefreshEngineIntegrationTests {
         let mock = MockGitCommandRunner()
         let engine = RefreshEngine()
         mock.setStatusResult(.success(output: "# branch.oid (initial)\n# branch.head main"), for: path)
-        let initial = await engine.execute(config: scanConfig(), scanRoots: [repo.path],
-                                           knownRepositoryPaths: [path], forceRepositoryDiscovery: false,
-                                           gitCommandRunner: mock.runner())
+        let initial = await engine.execute(
+            config: scanConfig(), scanRoots: [repo.path],
+            knownRepositoryPaths: [path], forceRepositoryDiscovery: false,
+            gitCommandRunner: mock.runner())
         #expect(mock.logCallCount == 0)
         mock.setStatusResult(.success(output: "# branch.head main"), for: path)
-        let result = await engine.execute(config: scanConfig(), scanRoots: [repo.path],
-                                         knownRepositoryPaths: [path], forceRepositoryDiscovery: false,
-                                         previousSnapshot: initial.data, gitCommandRunner: mock.runner())
+        let result = await engine.execute(
+            config: scanConfig(), scanRoots: [repo.path],
+            knownRepositoryPaths: [path], forceRepositoryDiscovery: false,
+            previousSnapshot: initial.data, gitCommandRunner: mock.runner())
         #expect(mock.logCallCount == 1)
         #expect(result.data.repositories.first?.lastCommitID == "abc123def4567890")
     }
@@ -350,25 +357,29 @@ struct RefreshEngineIntegrationTests {
         if startUnborn {
             mock.setStatusResult(.success(output: "# branch.oid (initial)\n# branch.head main"), for: path)
         }
-        let initial = await engine.execute(config: scanConfig(), scanRoots: [repo.path],
-                                           knownRepositoryPaths: [path], forceRepositoryDiscovery: false,
-                                           gitCommandRunner: mock.runner())
+        let initial = await engine.execute(
+            config: scanConfig(), scanRoots: [repo.path],
+            knownRepositoryPaths: [path], forceRepositoryDiscovery: false,
+            gitCommandRunner: mock.runner())
         let newOID = "def456abc1237890"
         mock.setStatusResult(.success(output: MockGitCommandRunner.cleanStatusOutput(oid: newOID)), for: path)
         mock.setLogResult(failure, for: path)
-        let failed = await engine.execute(config: scanConfig(), scanRoots: [repo.path],
-                                          knownRepositoryPaths: [path], forceRepositoryDiscovery: false,
-                                          previousSnapshot: initial.data, gitCommandRunner: mock.runner())
+        let failed = await engine.execute(
+            config: scanConfig(), scanRoots: [repo.path],
+            knownRepositoryPaths: [path], forceRepositoryDiscovery: false,
+            previousSnapshot: initial.data, gitCommandRunner: mock.runner())
         let incomplete = try #require(failed.data.repositories.first)
         #expect(incomplete.lastCommitID == newOID)
         #expect(incomplete.lastCommitMetadataAvailable == false)
         #expect(incomplete.lastCommitSummary == nil)
         #expect(incomplete.lastChangedAt == nil)
         let callsBeforeRetry = mock.logCallCount
-        mock.setLogResult(.success(output: MockGitCommandRunner.defaultLogOutput(commitID: newOID, summary: "Retried")), for: path)
-        let retried = await engine.execute(config: scanConfig(), scanRoots: [repo.path],
-                                           knownRepositoryPaths: [path], forceRepositoryDiscovery: false,
-                                           previousSnapshot: failed.data, gitCommandRunner: mock.runner())
+        mock.setLogResult(
+            .success(output: MockGitCommandRunner.defaultLogOutput(commitID: newOID, summary: "Retried")), for: path)
+        let retried = await engine.execute(
+            config: scanConfig(), scanRoots: [repo.path],
+            knownRepositoryPaths: [path], forceRepositoryDiscovery: false,
+            previousSnapshot: failed.data, gitCommandRunner: mock.runner())
         #expect(mock.logCallCount == callsBeforeRetry + 1)
         #expect(retried.data.repositories.first?.lastCommitMetadataAvailable == true)
         #expect(retried.data.repositories.first?.lastCommitSummary == "Retried")
@@ -567,7 +578,8 @@ struct RefreshEngineIntegrationTests {
             )
             mock.setPollingLogPath(path)
             mock.setLogResult(
-                .success(output: MockGitCommandRunner.defaultLogOutput(commitID: "oid\(index)", summary: "log-\(index)")),
+                .success(
+                    output: MockGitCommandRunner.defaultLogOutput(commitID: "oid\(index)", summary: "log-\(index)")),
                 for: path
             )
         }
@@ -676,12 +688,12 @@ struct RefreshEngineIntegrationTests {
 
         let engine = RefreshEngine()
         _ = await engine.execute(
-            config: scanConfig(maxConcurrent: 1), // serial → deterministic ordering
+            config: scanConfig(maxConcurrent: 1),  // serial → deterministic ordering
             scanRoots: [root.path],
             knownRepositoryPaths: repoSnapshots.map(\.path),
             forceRepositoryDiscovery: false,
             previousSnapshot: previousSnapshot,
-            source: .manual, // enables fast-first priority ordering
+            source: .manual,  // enables fast-first priority ordering
             gitCommandRunner: mock.runner()
         )
 
@@ -715,7 +727,7 @@ struct RefreshEngineIntegrationTests {
         }
 
         let mock = MockGitCommandRunner()
-        mock.setDelay(0.05) // 50 ms per call → enough to observe concurrency
+        mock.setDelay(0.05)  // 50 ms per call → enough to observe concurrency
 
         let engine = RefreshEngine()
         let result = await engine.execute(
@@ -902,7 +914,7 @@ struct RefreshEngineIntegrationTests {
         // Top-level summary
         #expect(diag.totalRepositoryCount == 3)
         #expect(diag.currentRepositoryCount >= 2)
-        #expect(diag.totalGitCalls >= 3) // at least 3 status calls
+        #expect(diag.totalGitCalls >= 3)  // at least 3 status calls
         #expect(diag.totalGitTimeouts >= 1)
         #expect(diag.overallElapsed > 0)
         #expect(diag.cancelled == false)
@@ -1367,10 +1379,12 @@ struct RefreshEngineIntegrationTests {
         let retained = result.data.repositories.filter { $0.resolvedDataSource == .lastSuccessful }
         #expect(!retained.isEmpty, "expected at least one path to retain its previous payload")
         for snapshot in retained {
-            #expect(snapshot.branch.hasPrefix("previous-branch-"),
-                    "previous branch was not retained for \(snapshot.path)")
-            #expect(snapshot.lastCommitSummary?.hasPrefix("previous-summary-") == true,
-                    "previous commit summary was not retained for \(snapshot.path)")
+            #expect(
+                snapshot.branch.hasPrefix("previous-branch-"),
+                "previous branch was not retained for \(snapshot.path)")
+            #expect(
+                snapshot.lastCommitSummary?.hasPrefix("previous-summary-") == true,
+                "previous commit summary was not retained for \(snapshot.path)")
             #expect(snapshot.status == .error)
         }
     }
@@ -1393,7 +1407,8 @@ struct RefreshEngineIntegrationTests {
         let repoSnapshots: [RepositorySnapshot] = try repoURLs.enumerated().map { (i, url) in
             let canonPath = RepositoryIdentity.canonicalPath(url.path)
             let id = RepositoryIdentity.id(for: canonPath)
-            let scannedAt = i == 0
+            let scannedAt =
+                i == 0
                 ? formatter.string(from: Date().addingTimeInterval(3600))
                 : formatter.string(from: Date().addingTimeInterval(-3600))
             return RepositorySnapshot(
@@ -1435,7 +1450,7 @@ struct RefreshEngineIntegrationTests {
         let mock = MockGitCommandRunner()
         let engine = RefreshEngine()
         let result = await engine.execute(
-            config: scanConfig(maxConcurrent: 1), // serial → deterministic ordering
+            config: scanConfig(maxConcurrent: 1),  // serial → deterministic ordering
             scanRoots: [root.path],
             knownRepositoryPaths: repoSnapshots.map(\.path),
             forceRepositoryDiscovery: false,
@@ -1449,7 +1464,8 @@ struct RefreshEngineIntegrationTests {
             .map { $0.workingDirectory }
 
         #expect(statusPaths.count == 3, "Expected 3 status calls, got \(statusPaths.count)")
-        #expect(result.data.repositories.count == 3, "Expected all 3 repos retained, got \(result.data.repositories.count)")
+        #expect(
+            result.data.repositories.count == 3, "Expected all 3 repos retained, got \(result.data.repositories.count)")
         #expect(result.data.repositories.allSatisfy { $0.resolvedDataSource == .current })
     }
 
@@ -1502,7 +1518,9 @@ struct RefreshEngineIntegrationTests {
             gitCommandRunner: mock.runner()
         )
         let firstRoundBytes = counter.bytes
-        print("observation_round=1 writes=\(counter.writes) bytes=\(counter.bytes) git_calls=\(first.diagnostics.totalGitCalls)")
+        print(
+            "observation_round=1 writes=\(counter.writes) bytes=\(counter.bytes) git_calls=\(first.diagnostics.totalGitCalls)"
+        )
         print("observation_ring_bytes_before_round1=\(seededBytes)")
         #expect(counter.writes == 1)
         #expect(firstRoundBytes > 0)

@@ -404,8 +404,9 @@ enum RepositoryHealthOverviewBuilder {
 
     private static func activityDate(snapshot: RepositorySnapshot, now: Date) -> Date? {
         guard let timestamp = activityTimestamp(snapshot: snapshot, now: now),
-              let date = DateFormatting.date(from: timestamp),
-              now.timeIntervalSince(date) >= -60 else {
+            let date = DateFormatting.date(from: timestamp),
+            now.timeIntervalSince(date) >= -60
+        else {
             return nil
         }
         return date

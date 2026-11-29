@@ -124,9 +124,10 @@ struct RetainedTab<Content: View>: View {
 
     init(isActive: Bool, scheduler: ScanScheduler, @ViewBuilder content: @escaping () -> Content) {
         self.isActive = isActive
-        _storage = StateObject(wrappedValue: RetainedTabStorage(
-            scheduler: scheduler, isActive: isActive, content: content
-        ))
+        _storage = StateObject(
+            wrappedValue: RetainedTabStorage(
+                scheduler: scheduler, isActive: isActive, content: content
+            ))
     }
 
     var body: some View {

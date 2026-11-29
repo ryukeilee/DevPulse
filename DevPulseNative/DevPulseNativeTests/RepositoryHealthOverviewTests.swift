@@ -104,18 +104,22 @@ struct RepositoryHealthOverviewTests {
         let exactly7d = DateFormatting.date(from: iso(-7 * 86_400))
         let justOver7d = DateFormatting.date(from: iso(-7 * 86_400 - 1))
 
-        #expect(RepositoryHealthOverviewBuilder.classifyActivityLevel(
-            activityDate: exactly24h, now: now
-        ) == .active)
-        #expect(RepositoryHealthOverviewBuilder.classifyActivityLevel(
-            activityDate: exactly7d, now: now
-        ) == .moderate)
-        #expect(RepositoryHealthOverviewBuilder.classifyActivityLevel(
-            activityDate: justOver7d, now: now
-        ) == .dormant)
-        #expect(RepositoryHealthOverviewBuilder.classifyActivityLevel(
-            activityDate: nil, now: now
-        ) == .noActivity)
+        #expect(
+            RepositoryHealthOverviewBuilder.classifyActivityLevel(
+                activityDate: exactly24h, now: now
+            ) == .active)
+        #expect(
+            RepositoryHealthOverviewBuilder.classifyActivityLevel(
+                activityDate: exactly7d, now: now
+            ) == .moderate)
+        #expect(
+            RepositoryHealthOverviewBuilder.classifyActivityLevel(
+                activityDate: justOver7d, now: now
+            ) == .dormant)
+        #expect(
+            RepositoryHealthOverviewBuilder.classifyActivityLevel(
+                activityDate: nil, now: now
+            ) == .noActivity)
     }
 
     @Test func activityFallsBackToLastChangedAt() {

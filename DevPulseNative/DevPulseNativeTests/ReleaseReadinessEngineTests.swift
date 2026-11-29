@@ -143,10 +143,12 @@ struct ReleaseReadinessEngineTests {
             addedCount: 1
         )
         let changes = [
-            ChangeEntry(filePath: "f1.swift", relativePath: "f1.swift", changeKind: .modified,
-                       category: .source, isStaged: false, commitID: nil, commitSummary: nil),
-            ChangeEntry(filePath: "f2.swift", relativePath: "f2.swift", changeKind: .modified,
-                       category: .source, isStaged: false, commitID: nil, commitSummary: nil),
+            ChangeEntry(
+                filePath: "f1.swift", relativePath: "f1.swift", changeKind: .modified,
+                category: .source, isStaged: false, commitID: nil, commitSummary: nil),
+            ChangeEntry(
+                filePath: "f2.swift", relativePath: "f2.swift", changeKind: .modified,
+                category: .source, isStaged: false, commitID: nil, commitSummary: nil),
         ]
 
         let readiness = engine.assessRepository(
@@ -383,25 +385,27 @@ struct ReleaseReadinessEngineTests {
         let snapshot = makeSnapshot(status: .changed, changedFileCount: 12)
         var changes: [ChangeEntry] = []
         for i in 0..<10 {
-            changes.append(ChangeEntry(
-                filePath: "Source/File\(i).swift",
-                relativePath: "Source/File\(i).swift",
+            changes.append(
+                ChangeEntry(
+                    filePath: "Source/File\(i).swift",
+                    relativePath: "Source/File\(i).swift",
+                    changeKind: .modified,
+                    category: .source,
+                    isStaged: false,
+                    commitID: nil,
+                    commitSummary: nil
+                ))
+        }
+        changes.append(
+            ChangeEntry(
+                filePath: "Tests/AppTests.swift",
+                relativePath: "Tests/AppTests.swift",
                 changeKind: .modified,
-                category: .source,
+                category: .test,
                 isStaged: false,
                 commitID: nil,
                 commitSummary: nil
             ))
-        }
-        changes.append(ChangeEntry(
-            filePath: "Tests/AppTests.swift",
-            relativePath: "Tests/AppTests.swift",
-            changeKind: .modified,
-            category: .test,
-            isStaged: false,
-            commitID: nil,
-            commitSummary: nil
-        ))
 
         let readiness = engine.assessRepository(
             repositoryID: snapshot.id,
@@ -423,10 +427,12 @@ struct ReleaseReadinessEngineTests {
     func dependencyChangesProduceSignal() {
         let snapshot = makeSnapshot(status: .changed, changedFileCount: 2)
         let changes = [
-            ChangeEntry(filePath: "Package.swift", relativePath: "Package.swift", changeKind: .modified,
-                       category: .dependency, isStaged: false, commitID: nil, commitSummary: nil),
-            ChangeEntry(filePath: "Package.resolved", relativePath: "Package.resolved", changeKind: .modified,
-                       category: .dependency, isStaged: false, commitID: nil, commitSummary: nil),
+            ChangeEntry(
+                filePath: "Package.swift", relativePath: "Package.swift", changeKind: .modified,
+                category: .dependency, isStaged: false, commitID: nil, commitSummary: nil),
+            ChangeEntry(
+                filePath: "Package.resolved", relativePath: "Package.resolved", changeKind: .modified,
+                category: .dependency, isStaged: false, commitID: nil, commitSummary: nil),
         ]
 
         let readiness = engine.assessRepository(
@@ -458,8 +464,9 @@ struct ReleaseReadinessEngineTests {
             repositoryID: snapshot.id,
             snapshot: snapshot,
             changes: [
-                ChangeEntry(filePath: "f1.swift", relativePath: "f1.swift", changeKind: .modified,
-                           category: .source, isStaged: false, commitID: nil, commitSummary: nil)
+                ChangeEntry(
+                    filePath: "f1.swift", relativePath: "f1.swift", changeKind: .modified,
+                    category: .source, isStaged: false, commitID: nil, commitSummary: nil)
             ],
             baselineState: .healthy(branch: "main", commitID: "abc"),
             scanFailureCount: 0,
@@ -484,9 +491,12 @@ struct ReleaseReadinessEngineTests {
         let blockedReadiness = ReleaseReadiness(
             scopeID: "repo-2", scopeKind: .repository,
             level: .blocked,
-            signals: [ReadinessSignal(id: "s1", kind: .mergeConflict, level: .blocked,
-                                     title: "Conflict", explanation: "", evidence: [],
-                                     sourceRepositoryID: "repo-2")],
+            signals: [
+                ReadinessSignal(
+                    id: "s1", kind: .mergeConflict, level: .blocked,
+                    title: "Conflict", explanation: "", evidence: [],
+                    sourceRepositoryID: "repo-2")
+            ],
             summary: "Blocked", primaryExplanation: "",
             assessedAt: ISO8601DateFormatter().string(from: Date()),
             isFromCache: false

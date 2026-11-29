@@ -29,10 +29,10 @@ struct RepositoryHealthSignal: Codable, Equatable, Identifiable, Sendable {
     let level: RiskLevel
     let title: String
     let explanation: String
-    let evidence: String          // What specific data supports this signal
-    let duration: TimeInterval?   // How long the condition has persisted (if applicable)
-    let currentValue: String      // The observed value
-    let threshold: String?        // The threshold that was exceeded (if applicable)
+    let evidence: String  // What specific data supports this signal
+    let duration: TimeInterval?  // How long the condition has persisted (if applicable)
+    let currentValue: String  // The observed value
+    let threshold: String?  // The threshold that was exceeded (if applicable)
 
     var id: String { kind.rawValue }
 
@@ -56,7 +56,7 @@ struct RepositoryHealthSignal: Codable, Equatable, Identifiable, Sendable {
 struct RepositoryHealthAssessment: Codable, Equatable, Sendable {
     let repositoryID: String
     let repositoryName: String
-    let assessedAt: String        // ISO8601
+    let assessedAt: String  // ISO8601
     let overallRisk: RiskLevel
     let signals: [RepositoryHealthSignal]
     let summary: String
@@ -68,20 +68,20 @@ struct RepositoryHealthAssessment: Codable, Equatable, Sendable {
 
 enum RepositoryHealthThresholds {
     /// Warn if dirty workspace persists beyond this duration
-    static let dirtyWorkspaceWarningDuration: TimeInterval = 4 * 60 * 60       // 4 hours
-    static let dirtyWorkspaceHighDuration: TimeInterval = 24 * 60 * 60         // 24 hours
+    static let dirtyWorkspaceWarningDuration: TimeInterval = 4 * 60 * 60  // 4 hours
+    static let dirtyWorkspaceHighDuration: TimeInterval = 24 * 60 * 60  // 24 hours
 
     /// Warn if unpushed commits remain beyond this duration
-    static let unpushedWarningDuration: TimeInterval = 8 * 60 * 60             // 8 hours
-    static let unpushedHighDuration: TimeInterval = 72 * 60 * 60               // 3 days
+    static let unpushedWarningDuration: TimeInterval = 8 * 60 * 60  // 8 hours
+    static let unpushedHighDuration: TimeInterval = 72 * 60 * 60  // 3 days
 
     /// Warn if behind remote beyond this duration
-    static let behindWarningDuration: TimeInterval = 4 * 60 * 60               // 4 hours
-    static let behindHighDuration: TimeInterval = 24 * 60 * 60                 // 24 hours
+    static let behindWarningDuration: TimeInterval = 4 * 60 * 60  // 4 hours
+    static let behindHighDuration: TimeInterval = 24 * 60 * 60  // 24 hours
 
     /// Warn if no activity beyond this duration
-    static let staleWarningDuration: TimeInterval = 7 * 24 * 60 * 60           // 7 days
-    static let staleHighDuration: TimeInterval = 30 * 24 * 60 * 60             // 30 days
+    static let staleWarningDuration: TimeInterval = 7 * 24 * 60 * 60  // 7 days
+    static let staleHighDuration: TimeInterval = 30 * 24 * 60 * 60  // 30 days
 
     /// Warn if N+ conflicts occurred in the last 7 days
     static let recurringConflictThreshold: Int = 2
@@ -130,7 +130,8 @@ enum RepositoryHealthEngine {
                 assessedAt: assessedAt,
                 overallRisk: .low,
                 signals: [],
-                summary: "历史数据不足（当前 \(entries.count) 条，需要至少 \(RepositoryHealthThresholds.minimumHistoryEntries) 条才能评估趋势）",
+                summary:
+                    "历史数据不足（当前 \(entries.count) 条，需要至少 \(RepositoryHealthThresholds.minimumHistoryEntries) 条才能评估趋势）",
                 primaryExplanation: "继续扫描积累更多历史记录后将自动出现趋势分析",
                 hasSufficientHistory: false
             )
@@ -198,11 +199,13 @@ enum RepositoryHealthEngine {
         let overallRisk = computeOverallRisk(signals: signals)
 
         // Build summary and explanation
-        let summary = buildSummary(repositoryName: repositoryName,
-                                   signals: signals,
-                                   overallRisk: overallRisk)
-        let primaryExplanation = buildPrimaryExplanation(signals: signals,
-                                                        overallRisk: overallRisk)
+        let summary = buildSummary(
+            repositoryName: repositoryName,
+            signals: signals,
+            overallRisk: overallRisk)
+        let primaryExplanation = buildPrimaryExplanation(
+            signals: signals,
+            overallRisk: overallRisk)
 
         return RepositoryHealthAssessment(
             repositoryID: repositoryID,
@@ -227,8 +230,9 @@ enum RepositoryHealthEngine {
 
         for parsed in entries.reversed() {
             guard let date = parsed.date,
-                  parsed.entry.state.changedFileCount > 0,
-                  parsed.entry.state.dataSource == .current else { continue }
+                parsed.entry.state.changedFileCount > 0,
+                parsed.entry.state.dataSource == .current
+            else { continue }
             if earliestDirtyDate == nil || date < earliestDirtyDate! {
                 earliestDirtyDate = date
             }
@@ -238,8 +242,10 @@ enum RepositoryHealthEngine {
 
         // Check no more than 80% of recent entries show dirty state
         let recentEntries = entries.suffix(5)
-        let dirtyRatio = recentEntries.isEmpty ? 0 :
-            Double(recentEntries.filter { $0.entry.state.changedFileCount > 0 }.count) / Double(recentEntries.count)
+        let dirtyRatio =
+            recentEntries.isEmpty
+            ? 0
+            : Double(recentEntries.filter { $0.entry.state.changedFileCount > 0 }.count) / Double(recentEntries.count)
         guard dirtyRatio >= 0.6 else { return nil }
 
         let duration = now.timeIntervalSince(earliest)
@@ -373,7 +379,8 @@ enum RepositoryHealthEngine {
         for parsed in entries.reversed() {
             guard let date = parsed.date else { continue }
             let state = parsed.entry.state
-            let hasActivity = state.changedFileCount > 0
+            let hasActivity =
+                state.changedFileCount > 0
                 || state.lastCommitID != nil
                 || state.aheadCount ?? 0 > 0
                 || state.behindCount ?? 0 > 0
@@ -444,7 +451,8 @@ enum RepositoryHealthEngine {
             return nil
         }
 
-        let level: RiskLevel = recentConflicts.count >= RepositoryHealthThresholds.recurringConflictThreshold * 2
+        let level: RiskLevel =
+            recentConflicts.count >= RepositoryHealthThresholds.recurringConflictThreshold * 2
             ? .high : .medium
 
         return RepositoryHealthSignal(
@@ -496,7 +504,8 @@ enum RepositoryHealthEngine {
             level: level,
             title: "频繁读取失败",
             explanation: "最近 24 小时出现 \(failureCount) 次读取失败。",
-            evidence: "最近错误：\(lastError)。失败时间：\(recentFailures.prefix(3).compactMap { parsed in parsed.date.map { DateFormatting.displayString(from: $0) } }.joined(separator: "、"))",
+            evidence:
+                "最近错误：\(lastError)。失败时间：\(recentFailures.prefix(3).compactMap { parsed in parsed.date.map { DateFormatting.displayString(from: $0) } }.joined(separator: "、"))",
             duration: nil,
             currentValue: "\(failureCount) 次失败/24h",
             threshold: threshold
@@ -521,7 +530,8 @@ enum RepositoryHealthEngine {
             return nil
         }
 
-        let level: RiskLevel = changes >= RepositoryHealthThresholds.branchChangeHighThreshold
+        let level: RiskLevel =
+            changes >= RepositoryHealthThresholds.branchChangeHighThreshold
             ? .high : .medium
 
         return RepositoryHealthSignal(

@@ -20,7 +20,7 @@ enum RiskHintEngine {
         "vite.config.js",
         "vite.config.ts",
         "webpack.config.js",
-        "webpack.config.ts"
+        "webpack.config.ts",
     ]
 
     // MARK: - Path substrings that signal high risk
@@ -30,7 +30,7 @@ enum RiskHintEngine {
         "electron",
         "main.js",
         "main.ts",
-        "preload"
+        "preload",
     ]
 
     // MARK: - Medium risk keywords
@@ -43,7 +43,7 @@ enum RiskHintEngine {
         "data",
         "git",
         "watcher",
-        "scanner"
+        "scanner",
     ]
 
     // MARK: - Assess risk for a repository

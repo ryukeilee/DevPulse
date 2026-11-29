@@ -39,7 +39,9 @@ public final class PerformanceBaselineManager: @unchecked Sendable {
     private let autoSave: Bool
 
     public init(storeURL: URL? = nil, autoSave: Bool = false) {
-        let url = storeURL ?? FileManager.default.temporaryDirectory
+        let url =
+            storeURL
+            ?? FileManager.default.temporaryDirectory
             .appendingPathComponent("performance-baselines.json")
         self.storeURL = url
         self.autoSave = autoSave
@@ -106,22 +108,28 @@ public final class PerformanceBaselineManager: @unchecked Sendable {
             // Determine which stage degraded
             var degradedStage = "unknown"
             var relevantCodePath = "RefreshEngine"
-            var evidence = ["observed: \(String(format: "%.3f", observed))",
-                            "baseline: \(String(format: "%.3f", base.meanElapsed))",
-                            "threshold: \(String(format: "%.3f", threshold))",
-                            "delta: \(String(format: "%.1f", dp))%"]
+            var evidence = [
+                "observed: \(String(format: "%.3f", observed))",
+                "baseline: \(String(format: "%.3f", base.meanElapsed))",
+                "threshold: \(String(format: "%.3f", threshold))",
+                "delta: \(String(format: "%.1f", dp))%",
+            ]
 
             // Check budget violations
             var exceedsBudget = false
             if let budget = budget {
                 for (stage, maxSec) in budget {
                     let actual = stageContributions?[stage] ?? observed
-                    evidence.append("budget[\(stage)]: \(String(format: "%.3f", maxSec))s actual: \(String(format: "%.3f", actual))s")
+                    evidence.append(
+                        "budget[\(stage)]: \(String(format: "%.3f", maxSec))s actual: \(String(format: "%.3f", actual))s"
+                    )
                     if actual > maxSec {
                         degradedStage = stage
                         relevantCodePath = "RefreshEngine.\(stage)"
                         exceedsBudget = true
-                        evidence.append("BUDGET_EXCEEDED: \(stage) took \(String(format: "%.3f", actual))s vs budget \(String(format: "%.3f", maxSec))s")
+                        evidence.append(
+                            "BUDGET_EXCEEDED: \(stage) took \(String(format: "%.3f", actual))s vs budget \(String(format: "%.3f", maxSec))s"
+                        )
                     }
                 }
             }

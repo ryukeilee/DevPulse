@@ -33,8 +33,10 @@ enum DateFormatting {
     /// Concise Chinese relative time for action-oriented repository surfaces.
     /// Invalid or implausibly future timestamps return nil so callers can show
     /// an explicit unavailable-state fallback instead of a misleading value.
-    static func relativeTimeChinese(from iso8601String: String,
-                                    relativeTo now: Date = Date()) -> String? {
+    static func relativeTimeChinese(
+        from iso8601String: String,
+        relativeTo now: Date = Date()
+    ) -> String? {
         guard let date = date(from: iso8601String) else { return nil }
 
         let interval = now.timeIntervalSince(date)
@@ -77,11 +79,11 @@ enum DateFormatting {
 
     // MARK: - Canonical ISO-8601 fast path
 
-    private static let dash: UInt8 = 0x2D          // -
-    private static let colon: UInt8 = 0x3A         // :
-    private static let upperT: UInt8 = 0x54        // T
-    private static let upperZ: UInt8 = 0x5A        // Z
-    private static let plus: UInt8 = 0x2B          // +
+    private static let dash: UInt8 = 0x2D  // -
+    private static let colon: UInt8 = 0x3A  // :
+    private static let upperT: UInt8 = 0x54  // T
+    private static let upperZ: UInt8 = 0x5A  // Z
+    private static let plus: UInt8 = 0x2B  // +
 
     /// Parses the canonical shapes this app writes and reads —
     /// `YYYY-MM-DDTHH:MM:SSZ` and `YYYY-MM-DDTHH:MM:SS±HH:MM`.
@@ -111,18 +113,21 @@ enum DateFormatting {
         let count = bytes.count
         guard count == 20 || count == 25 else { return nil }
         guard bytes[4] == dash, bytes[7] == dash, bytes[10] == upperT,
-              bytes[13] == colon, bytes[16] == colon else { return nil }
+            bytes[13] == colon, bytes[16] == colon
+        else { return nil }
 
         guard let year = digits(bytes, 0, digits: 4),
-              let month = digits(bytes, 5),
-              let day = digits(bytes, 8),
-              let hour = digits(bytes, 11),
-              let minute = digits(bytes, 14),
-              let second = digits(bytes, 17) else { return nil }
+            let month = digits(bytes, 5),
+            let day = digits(bytes, 8),
+            let hour = digits(bytes, 11),
+            let minute = digits(bytes, 14),
+            let second = digits(bytes, 17)
+        else { return nil }
 
         guard hour < 24, minute < 60, second < 60,
-              month >= 1, month <= 12,
-              day >= 1, day <= daysInMonth(month, year: year) else { return nil }
+            month >= 1, month <= 12,
+            day >= 1, day <= daysInMonth(month, year: year)
+        else { return nil }
 
         // `ISO8601DateFormatter` follows the hybrid Julian/Gregorian calendar:
         // it reads dates before the 1582-10-15 cutover as Julian, where the
@@ -136,9 +141,10 @@ enum DateFormatting {
             guard bytes[19] == upperZ else { return nil }
         } else {
             guard bytes[22] == colon,
-                  let offsetHour = digits(bytes, 20),
-                  let offsetMinute = digits(bytes, 23),
-                  offsetMinute <= 59 else { return nil }
+                let offsetHour = digits(bytes, 20),
+                let offsetMinute = digits(bytes, 23),
+                offsetMinute <= 59
+            else { return nil }
             // ISO 8601 caps the UTC offset at ±14:00, which leaves `hh == 14`
             // valid only with `mm == 00`. `ISO8601DateFormatter` currently still
             // reads offsets past that bound by their face value, but its
@@ -161,9 +167,11 @@ enum DateFormatting {
 
     /// ASCII digits starting at `offset`, or nil when any is not a digit.
     @inline(__always)
-    private static func digits(_ bytes: UnsafeBufferPointer<UInt8>,
-                               _ offset: Int,
-                               digits count: Int = 2) -> Int? {
+    private static func digits(
+        _ bytes: UnsafeBufferPointer<UInt8>,
+        _ offset: Int,
+        digits count: Int = 2
+    ) -> Int? {
         var value = 0
         for index in offset..<(offset + count) {
             let digit = Int(bytes[index]) &- 48

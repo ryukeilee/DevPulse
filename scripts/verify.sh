@@ -12,6 +12,7 @@ set -euo pipefail
 #   ./scripts/verify.sh build                    # Compile once
 #   ./scripts/verify.sh test [TestClass ...]      # Run tests (pre-built bundle)
 #   ./scripts/verify.sh final                    # Build + full test suite
+#                                                #   (includes the format check)
 #   ./scripts/verify.sh widgetkit                # WidgetKit wiring check
 #   ./scripts/verify.sh format [--check|--version]
 #                                                # Swift formatting (delegates to format.sh)
@@ -326,6 +327,8 @@ case "${1:-help}" in
     final)
         build_for_testing
         run_tests "full test suite"
+        info "Checking Swift formatting…"
+        "$ROOT_DIR/scripts/format.sh" --check
         ok "Final acceptance passed — all checks green"
         ;;
     widgetkit)
@@ -349,7 +352,8 @@ Commands:
                            test DevPulseTests/RepositoryHealthOverviewTests \\
                              DevPulseTests/RepositoryActivityConsistencyTests
                            test DevPulseTests/CommitReadinessEngineTests
-  final                  Full acceptance gate: build + full test suite.
+  final                  Full acceptance gate: build + full test suite and the
+                         Swift formatting check (format.sh --check).
   widgetkit              WidgetKit wiring check (delegates to verify-widgetkit.sh).
   format [options]       Swift formatting check or rewrite (delegates to
                          format.sh). Pass --check to validate only; the

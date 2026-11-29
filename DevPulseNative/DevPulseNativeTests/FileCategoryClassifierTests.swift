@@ -176,7 +176,7 @@ struct FileCategoryClassifierTests {
             "Package.swift",
             "README.md",
             "image.png",
-            "file.unknown"
+            "file.unknown",
         ]
         let breakdown = FileCategoryClassifier.classifyAll(filePaths: files)
 
@@ -206,7 +206,7 @@ struct FileCategoryClassifierTests {
     @Test("determineScope returns crossModule for many categories")
     func scopeCrossModule() {
         let breakdown: [ChangeCategory: Int] = [
-            .source: 3, .test: 2, .configuration: 1, .dependency: 1, .buildScript: 1
+            .source: 3, .test: 2, .configuration: 1, .dependency: 1, .buildScript: 1,
         ]
         #expect(FileCategoryClassifier.determineScope(categoryBreakdown: breakdown) == .crossModule)
     }

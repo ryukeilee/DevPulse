@@ -75,8 +75,9 @@ struct CoordinatorConsistencyTests {
         // Replace with B
         let r2 = coordinator.request(signature: sigB, forceRepositoryDiscovery: false, source: .manual)
         #expect(r2 == true)
-        #expect(coordinator.nextRequest?.signature == sigB,
-                "Queued request should be replaced by newer different-signature request")
+        #expect(
+            coordinator.nextRequest?.signature == sigB,
+            "Queued request should be replaced by newer different-signature request")
     }
 
     // MARK: 1c. New request while running is queued for later execution
@@ -153,8 +154,9 @@ struct CoordinatorConsistencyTests {
         // Replace with manual (higher priority)
         let r2 = coordinator.request(signature: "s", forceRepositoryDiscovery: false, source: .manual)
         #expect(r2)
-        #expect(coordinator.nextRequest?.source == .manual,
-                "Merged request should preserve higher priority source")
+        #expect(
+            coordinator.nextRequest?.source == .manual,
+            "Merged request should preserve higher priority source")
     }
 }
 
@@ -283,10 +285,11 @@ struct SnapshotCrossProcessGuardTests {
         #expect(first.storageRevision == 1)
 
         // Second commit with observed revision 1 should succeed
-        let second = try requireSuccess(store.commit(
-            AppGroupData.empty(),
-            observedStorageRevision: 1
-        ))
+        let second = try requireSuccess(
+            store.commit(
+                AppGroupData.empty(),
+                observedStorageRevision: 1
+            ))
         #expect(second.storageRevision == 2)
     }
 
@@ -294,8 +297,9 @@ struct SnapshotCrossProcessGuardTests {
     @Test("Commit fails with crossProcessWriteDetected when on-disk advanced")
     func commitWithStaleRevision() throws {
         let dir = FileManager.default.temporaryDirectory
-            .appendingPathComponent("devpulse-cpg2-\(UUID().uuidString)"
-        )
+            .appendingPathComponent(
+                "devpulse-cpg2-\(UUID().uuidString)"
+            )
         defer { try? FileManager.default.removeItem(at: dir) }
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
 
@@ -474,8 +478,9 @@ struct ActivityEventConsistencyTests {
 
         // Should detect working tree change
         let workingTreeEvents = events.filter { $0.kind == ActivityEventKind.workingTreeChanged }
-        #expect(!workingTreeEvents.isEmpty,
-                "Dirty-to-clean should produce workingTreeChanged events")
+        #expect(
+            !workingTreeEvents.isEmpty,
+            "Dirty-to-clean should produce workingTreeChanged events")
     }
 
     // MARK: 4b. Clean-to-dirty transition produces workingTreeChanged event
@@ -489,7 +494,8 @@ struct ActivityEventConsistencyTests {
             generatedAt: oldTime,
             writtenAt: oldTime,
             lastSuccessfulRefreshAt: oldTime,
-            scanSummary: ScanSummary(totalRepositories: 1, changedRepositories: 0, totalChangedFiles: 0, errorRepositories: 0),
+            scanSummary: ScanSummary(
+                totalRepositories: 1, changedRepositories: 0, totalChangedFiles: 0, errorRepositories: 0),
             repositories: [
                 RepositorySnapshot(
                     id: "repo-1", name: "Repo1", path: "/tmp/Repo1",
@@ -520,7 +526,8 @@ struct ActivityEventConsistencyTests {
             generatedAt: newTime,
             writtenAt: newTime,
             lastSuccessfulRefreshAt: newTime,
-            scanSummary: ScanSummary(totalRepositories: 1, changedRepositories: 1, totalChangedFiles: 3, errorRepositories: 0),
+            scanSummary: ScanSummary(
+                totalRepositories: 1, changedRepositories: 1, totalChangedFiles: 3, errorRepositories: 0),
             repositories: [
                 RepositorySnapshot(
                     id: "repo-1", name: "Repo1", path: "/tmp/Repo1",
@@ -553,8 +560,9 @@ struct ActivityEventConsistencyTests {
         )
 
         let workingTreeEvents = events.filter { $0.kind == ActivityEventKind.workingTreeChanged }
-        #expect(!workingTreeEvents.isEmpty,
-                "Clean-to-dirty should produce workingTreeChanged events")
+        #expect(
+            !workingTreeEvents.isEmpty,
+            "Clean-to-dirty should produce workingTreeChanged events")
     }
 
     // MARK: 4c. No change produces no events
@@ -567,7 +575,8 @@ struct ActivityEventConsistencyTests {
             generatedAt: time,
             writtenAt: time,
             lastSuccessfulRefreshAt: time,
-            scanSummary: ScanSummary(totalRepositories: 1, changedRepositories: 0, totalChangedFiles: 0, errorRepositories: 0),
+            scanSummary: ScanSummary(
+                totalRepositories: 1, changedRepositories: 0, totalChangedFiles: 0, errorRepositories: 0),
             repositories: [
                 RepositorySnapshot(
                     id: "repo-1", name: "Repo1", path: "/tmp/Repo1",
@@ -599,8 +608,9 @@ struct ActivityEventConsistencyTests {
             observedAt: time
         )
 
-        #expect(events.isEmpty,
-                "Identical snapshots should produce no events")
+        #expect(
+            events.isEmpty,
+            "Identical snapshots should produce no events")
     }
 }
 
@@ -730,9 +740,10 @@ struct CrossProcessPipelineConsistencyTests {
         )
 
         // Process A writes
-        let first = try requireSuccess(storeA.commit(
-            makeFixture(label: "A", id: "repo-a", timestamp: "2026-01-01T00:00:00Z")
-        ))
+        let first = try requireSuccess(
+            storeA.commit(
+                makeFixture(label: "A", id: "repo-a", timestamp: "2026-01-01T00:00:00Z")
+            ))
         #expect(first.storageRevision == 1)
 
         // Process B writes (advances revision to 2)
@@ -741,9 +752,10 @@ struct CrossProcessPipelineConsistencyTests {
             fileName: "shared.json",
             now: { Date(timeIntervalSince1970: 1_700_000_100) }
         )
-        try requireSuccess(storeB.commit(
-            makeFixture(label: "B", id: "repo-b", timestamp: "2026-01-01T00:01:00Z")
-        ))
+        try requireSuccess(
+            storeB.commit(
+                makeFixture(label: "B", id: "repo-b", timestamp: "2026-01-01T00:01:00Z")
+            ))
 
         // Process A tries to write stale - should fail
         let staleResult = storeA.commit(
@@ -783,9 +795,10 @@ struct CrossProcessPipelineConsistencyTests {
         )
 
         // Write initial snapshot
-        let initial = try requireSuccess(store.commit(
-            makeFixture(label: "Initial", id: "repo-init", timestamp: "2026-01-01T00:00:00Z")
-        ))
+        let initial = try requireSuccess(
+            store.commit(
+                makeFixture(label: "Initial", id: "repo-init", timestamp: "2026-01-01T00:00:00Z")
+            ))
         #expect(initial.storageRevision == 1)
 
         // Simulate stale read: capture revision then advance it
@@ -797,9 +810,10 @@ struct CrossProcessPipelineConsistencyTests {
             fileName: "shared.json",
             now: { Date(timeIntervalSince1970: 1_700_000_100) }
         )
-        try requireSuccess(storeB.commit(
-            makeFixture(label: "B", id: "repo-b", timestamp: "2026-01-01T00:01:00Z")
-        ))
+        try requireSuccess(
+            storeB.commit(
+                makeFixture(label: "B", id: "repo-b", timestamp: "2026-01-01T00:01:00Z")
+            ))
 
         // Now try commit with stale revision
         _ = store.commit(
@@ -821,7 +835,8 @@ struct CrossProcessPipelineConsistencyTests {
             generatedAt: timestamp,
             writtenAt: timestamp,
             lastSuccessfulRefreshAt: timestamp,
-            scanSummary: ScanSummary(totalRepositories: 1, changedRepositories: 1, totalChangedFiles: 1, errorRepositories: 0),
+            scanSummary: ScanSummary(
+                totalRepositories: 1, changedRepositories: 1, totalChangedFiles: 1, errorRepositories: 0),
             repositories: [
                 RepositorySnapshot(
                     id: id, name: "Repo \(label)", path: "/tmp/\(label)",
@@ -883,7 +898,8 @@ struct SnapshotRevisionConsistencyTests {
             generatedAt: timestamp,
             writtenAt: timestamp,
             lastSuccessfulRefreshAt: timestamp,
-            scanSummary: ScanSummary(totalRepositories: 2, changedRepositories: 1, totalChangedFiles: 3, errorRepositories: 0),
+            scanSummary: ScanSummary(
+                totalRepositories: 2, changedRepositories: 1, totalChangedFiles: 3, errorRepositories: 0),
             repositories: [
                 RepositorySnapshot(
                     id: "repo-1", name: "Repo1", path: "/tmp/Repo1",
@@ -926,7 +942,7 @@ struct SnapshotRevisionConsistencyTests {
                     unavailableSince: nil,
                     errorMessage: nil,
                     isPinned: false
-                )
+                ),
             ],
             storageRevision: 0,
             persistenceState: .committed,
@@ -948,8 +964,9 @@ struct SnapshotRevisionConsistencyTests {
         #expect(loaded.snapshot.repositories.count == 2)
         #expect(loaded.snapshot.repositories[0].id == "repo-1")
         #expect(loaded.snapshot.repositories[1].id == "repo-2")
-        #expect(loaded.snapshot == committed,
-                "App and Widget must read the exact same snapshot")
+        #expect(
+            loaded.snapshot == committed,
+            "App and Widget must read the exact same snapshot")
     }
 
     // MARK: 7b. Widget always reads the same committed revision as app would
@@ -983,8 +1000,9 @@ struct SnapshotRevisionConsistencyTests {
             now: { Date(timeIntervalSince1970: 1_700_000_100) }
         )
         let loaded = try requireSuccess(widgetStore.load())
-        #expect(loaded.snapshot.storageRevision == 3,
-                "Widget must read the latest committed revision")
+        #expect(
+            loaded.snapshot.storageRevision == 3,
+            "Widget must read the latest committed revision")
 
         // Simulate app reading - must also see the latest
         let appStore = SharedSnapshotStore(
@@ -993,10 +1011,12 @@ struct SnapshotRevisionConsistencyTests {
             now: { Date(timeIntervalSince1970: 1_700_000_200) }
         )
         let appLoaded = try requireSuccess(appStore.load())
-        #expect(appLoaded.snapshot.storageRevision == 3,
-                "App must read the same latest revision")
-        #expect(appLoaded.snapshot == loaded.snapshot,
-                "App and Widget must read identical snapshots")
+        #expect(
+            appLoaded.snapshot.storageRevision == 3,
+            "App must read the same latest revision")
+        #expect(
+            appLoaded.snapshot == loaded.snapshot,
+            "App and Widget must read identical snapshots")
     }
 
     // MARK: 7c. isRefreshing flag does not affect storageRevision
@@ -1034,8 +1054,9 @@ struct SnapshotRevisionConsistencyTests {
         let refreshingWritten = try requireSuccess(
             store.commit(refreshing, observedStorageRevision: 1)
         )
-        #expect(refreshingWritten.storageRevision == 2,
-                "isRefreshing still increments revision since prepare() always increments")
+        #expect(
+            refreshingWritten.storageRevision == 2,
+            "isRefreshing still increments revision since prepare() always increments")
         #expect(refreshingWritten.isRefreshing == true)
 
         // The next non-refreshing write should advance further
@@ -1051,7 +1072,8 @@ struct SnapshotRevisionConsistencyTests {
             schemaVersion: RepositorySnapshotSchema.version,
             generatedAt: DateFormatting.nowISO(),
             writtenAt: DateFormatting.nowISO(),
-            scanSummary: ScanSummary(totalRepositories: 0, changedRepositories: 0, totalChangedFiles: 0, errorRepositories: 0),
+            scanSummary: ScanSummary(
+                totalRepositories: 0, changedRepositories: 0, totalChangedFiles: 0, errorRepositories: 0),
             repositories: [],
             storageRevision: storageRevision,
             persistenceState: .committed,
@@ -1098,10 +1120,11 @@ struct MeaningfulChangesTests {
         let previous = snapshotWith(repos: [repo], time: time)
         let current = snapshotWith(repos: [repo], time: time)
 
-        #expect(!ScanSchedulerPolicy.hasMeaningfulSnapshotChanges(
-            previousSnapshot: previous,
-            nextSnapshot: current
-        ))
+        #expect(
+            !ScanSchedulerPolicy.hasMeaningfulSnapshotChanges(
+                previousSnapshot: previous,
+                nextSnapshot: current
+            ))
     }
 
     // MARK: 8b. Changed modifiedFileCount reports change
@@ -1154,10 +1177,11 @@ struct MeaningfulChangesTests {
         let previous = snapshotWith(repos: [cleanRepo], time: time)
         let current = snapshotWith(repos: [dirtyRepo], time: time)
 
-        #expect(ScanSchedulerPolicy.hasMeaningfulSnapshotChanges(
-            previousSnapshot: previous,
-            nextSnapshot: current
-        ))
+        #expect(
+            ScanSchedulerPolicy.hasMeaningfulSnapshotChanges(
+                previousSnapshot: previous,
+                nextSnapshot: current
+            ))
     }
 
     // MARK: 8c. Branch change reports change
@@ -1210,10 +1234,11 @@ struct MeaningfulChangesTests {
         let previous = snapshotWith(repos: [mainRepo], time: time)
         let current = snapshotWith(repos: [featureRepo], time: time)
 
-        #expect(ScanSchedulerPolicy.hasMeaningfulSnapshotChanges(
-            previousSnapshot: previous,
-            nextSnapshot: current
-        ))
+        #expect(
+            ScanSchedulerPolicy.hasMeaningfulSnapshotChanges(
+                previousSnapshot: previous,
+                nextSnapshot: current
+            ))
     }
 
     // MARK: 8d. Risk level change reports change
@@ -1266,10 +1291,11 @@ struct MeaningfulChangesTests {
         let previous = snapshotWith(repos: [lowRisk], time: time)
         let current = snapshotWith(repos: [highRisk], time: time)
 
-        #expect(ScanSchedulerPolicy.hasMeaningfulSnapshotChanges(
-            previousSnapshot: previous,
-            nextSnapshot: current
-        ))
+        #expect(
+            ScanSchedulerPolicy.hasMeaningfulSnapshotChanges(
+                previousSnapshot: previous,
+                nextSnapshot: current
+            ))
     }
 
     private func snapshotWith(repos: [RepositorySnapshot], time: String) -> AppGroupData {

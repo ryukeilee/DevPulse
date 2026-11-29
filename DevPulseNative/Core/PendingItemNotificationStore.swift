@@ -12,7 +12,7 @@ final class PendingItemNotificationStore: @unchecked Sendable {
     private static let fileName = "pending-item-notifications.json"
     private static let lockFileName = ".pending-item-notifications.lock"
     /// How long the in-memory cache is considered valid before a reload.
-    private static let cacheTTL: TimeInterval = 30 // seconds
+    private static let cacheTTL: TimeInterval = 30  // seconds
 
     private let fileURL: URL
     private let lockURL: URL
@@ -24,13 +24,15 @@ final class PendingItemNotificationStore: @unchecked Sendable {
     private var cacheTimestamp: Date?
 
     init(fileURL: URL? = nil) {
-        let url = fileURL ?? (SharedSnapshotLocation.containerURL?.appendingPathComponent(Self.fileName))
-        ?? {
-            let fallback = FileManager.default.temporaryDirectory.appendingPathComponent(Self.fileName)
-            Logger(subsystem: "local.devpulse.app", category: "PendingNotifStore")
-                .warning("App Group container unavailable; falling back to /tmp. Data will not persist across reboots.")
-            return fallback
-        }()
+        let url =
+            fileURL ?? (SharedSnapshotLocation.containerURL?.appendingPathComponent(Self.fileName))
+            ?? {
+                let fallback = FileManager.default.temporaryDirectory.appendingPathComponent(Self.fileName)
+                Logger(subsystem: "local.devpulse.app", category: "PendingNotifStore")
+                    .warning(
+                        "App Group container unavailable; falling back to /tmp. Data will not persist across reboots.")
+                return fallback
+            }()
 
         self.fileURL = url
         self.lockURL = url.deletingLastPathComponent().appendingPathComponent(Self.lockFileName)
@@ -107,10 +109,11 @@ final class PendingItemNotificationStore: @unchecked Sendable {
             }
 
             guard archive.schemaVersion <= PendingItemNotificationArchive.currentSchemaVersion else {
-                return .failure(.schemaMismatch(
-                    expected: PendingItemNotificationArchive.currentSchemaVersion,
-                    actual: archive.schemaVersion
-                ))
+                return .failure(
+                    .schemaMismatch(
+                        expected: PendingItemNotificationArchive.currentSchemaVersion,
+                        actual: archive.schemaVersion
+                    ))
             }
 
             cachedArchive = archive
@@ -119,7 +122,9 @@ final class PendingItemNotificationStore: @unchecked Sendable {
     }
 
     @discardableResult
-    func save(_ archive: PendingItemNotificationArchive) -> Result<PendingItemNotificationArchive, PendingItemStoreError> {
+    func save(_ archive: PendingItemNotificationArchive) -> Result<
+        PendingItemNotificationArchive, PendingItemStoreError
+    > {
         queue.sync {
             let result = saveUnsafe(archive)
             if case .success(let saved) = result {
@@ -130,7 +135,9 @@ final class PendingItemNotificationStore: @unchecked Sendable {
         }
     }
 
-    private func saveUnsafe(_ archive: PendingItemNotificationArchive) -> Result<PendingItemNotificationArchive, PendingItemStoreError> {
+    private func saveUnsafe(_ archive: PendingItemNotificationArchive) -> Result<
+        PendingItemNotificationArchive, PendingItemStoreError
+    > {
         withFileLock {
             saveUnsafeUnlocked(archive)
         }
@@ -138,7 +145,9 @@ final class PendingItemNotificationStore: @unchecked Sendable {
 
     /// Write the archive to disk without acquiring any lock.
     /// Caller must already hold `withFileLock` (processLock + POSIX lock).
-    private func saveUnsafeUnlocked(_ archive: PendingItemNotificationArchive) -> Result<PendingItemNotificationArchive, PendingItemStoreError> {
+    private func saveUnsafeUnlocked(_ archive: PendingItemNotificationArchive) -> Result<
+        PendingItemNotificationArchive, PendingItemStoreError
+    > {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         let data: Data

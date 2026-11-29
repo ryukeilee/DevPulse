@@ -47,7 +47,7 @@ private final class MockScanExecutor: @unchecked Sendable {
         let start = ContinuousClock.now
         while !isHanging {
             if ContinuousClock.now - start >= deadline { return false }
-            try? await Task.sleep(nanoseconds: 1_000_000) // 1ms poll
+            try? await Task.sleep(nanoseconds: 1_000_000)  // 1ms poll
         }
         return true
     }
@@ -144,7 +144,7 @@ private func waitUntil(
     let end = ContinuousClock.now + deadline
     while !condition() {
         if ContinuousClock.now >= end { return }
-        try? await Task.sleep(nanoseconds: 1_000_000) // 1ms poll
+        try? await Task.sleep(nanoseconds: 1_000_000)  // 1ms poll
     }
 }
 
@@ -230,7 +230,7 @@ private func snapshotWithRepository(
     @Test("suspendForSleep cancels active scan task")
     func suspendForSleepCancelsActiveScan() async {
         let executor = MockScanExecutor()
-        executor.setHanging(true) // Scan hangs until we resume it
+        executor.setHanging(true)  // Scan hangs until we resume it
         let scheduler = makeTestScheduler(scanExecutor: executor)
 
         // Start a scan (runs in a detached task inside ScanScheduler)
@@ -244,8 +244,9 @@ private func snapshotWithRepository(
         // 2. The scenario under test is cancelling an *active* scan; a scan
         //    that has not entered its execution yet would not be exercised.
         let parked = await executor.waitUntilHanging(deadline: .seconds(10))
-        #expect(parked,
-                "Scan must park in its hang state before sleep is simulated")
+        #expect(
+            parked,
+            "Scan must park in its hang state before sleep is simulated")
 
         // Suspend for sleep — should cancel the hanging scan
         scheduler.suspendForSleep()
@@ -263,12 +264,13 @@ private func snapshotWithRepository(
         // a genuine regression still fails instead of passing silently.
         let cancellationDeadline = Date().addingTimeInterval(5)
         while scheduler.isScanning, Date() < cancellationDeadline {
-            try? await Task.sleep(nanoseconds: 1_000_000) // 1ms poll
+            try? await Task.sleep(nanoseconds: 1_000_000)  // 1ms poll
         }
         await Task.yield()
 
-        #expect(scheduler.isScanning == false,
-                "Scan should be cancelled after sleep")
+        #expect(
+            scheduler.isScanning == false,
+            "Scan should be cancelled after sleep")
     }
 
     @Test("resumeAfterWake restarts timer and triggers wake refresh")
@@ -283,8 +285,9 @@ private func snapshotWithRepository(
         // Resume after wake
         scheduler.resumeAfterWake()
         #expect(scheduler.isWorkSuspended == false)
-        #expect(scheduler.hasScheduledTimer == true,
-                "Timer should be re-created after wake")
+        #expect(
+            scheduler.hasScheduledTimer == true,
+            "Timer should be re-created after wake")
     }
 
     @Test("resumeAfterWake does nothing when not suspended")
@@ -304,9 +307,10 @@ private func snapshotWithRepository(
     func suspendForSleepIsIdempotent() {
         let scheduler = makeTestScheduler()
         scheduler.suspendForSleep()
-        scheduler.suspendForSleep() // Second call
-        #expect(scheduler.isWorkSuspended == true,
-                "Should remain suspended after second call")
+        scheduler.suspendForSleep()  // Second call
+        #expect(
+            scheduler.isWorkSuspended == true,
+            "Should remain suspended after second call")
     }
 
     // ────────────────────────────────────────────────
@@ -316,7 +320,7 @@ private func snapshotWithRepository(
     @Test("rapid sleep/wake cycles do not cause duplicate scan tasks")
     func rapidSleepWakeCycles() async {
         let executor = MockScanExecutor()
-        executor.setDelay(0.5) // Short but measurable scan
+        executor.setDelay(0.5)  // Short but measurable scan
         let scheduler = makeTestScheduler(scanExecutor: executor)
 
         // Ensure background scanning is enabled so wake events trigger scans
@@ -331,16 +335,17 @@ private func snapshotWithRepository(
             scheduler.suspendForSleep()
             scheduler.resumeAfterWake()
             // No sleep between cycles — rapid transitions exercise the throttle
-            try? await Task.sleep(nanoseconds: 10_000_000) // 10ms
+            try? await Task.sleep(nanoseconds: 10_000_000)  // 10ms
         }
 
         // Allow any deferred scan (200ms coalescing) to settle
-        try? await Task.sleep(nanoseconds: 500_000_000) // 500ms
+        try? await Task.sleep(nanoseconds: 500_000_000)  // 500ms
 
         // At most one scan should have been triggered (the wake throttle
         // minimumWakeScanInterval = 15s suppresses subsequent wake events)
-        #expect(executor.executionCount <= 1,
-                "Rapid sleep/wake should not cause multiple scans")
+        #expect(
+            executor.executionCount <= 1,
+            "Rapid sleep/wake should not cause multiple scans")
     }
 
     @Test("wake storm guard limits scan submissions within minimum interval")
@@ -374,8 +379,9 @@ private func snapshotWithRepository(
 
         scheduler.suspendAutomaticWorkForInactiveSession()
         #expect(scheduler.isSessionInactive == true)
-        #expect(scheduler.hasScheduledTimer == false,
-                "Timer should be invalidated when session is inactive")
+        #expect(
+            scheduler.hasScheduledTimer == false,
+            "Timer should be invalidated when session is inactive")
     }
 
     @Test("resumeAutomaticWorkForActiveSession restarts timer")
@@ -387,8 +393,9 @@ private func snapshotWithRepository(
 
         scheduler.resumeAutomaticWorkForActiveSession()
         #expect(scheduler.isSessionInactive == false)
-        #expect(scheduler.hasScheduledTimer == true,
-                "Timer should be re-created when session becomes active")
+        #expect(
+            scheduler.hasScheduledTimer == true,
+            "Timer should be re-created when session becomes active")
     }
 
     @Test("inactive then active with pending retries restarts work")
@@ -427,7 +434,7 @@ private func snapshotWithRepository(
     @Test("rescan while scanning queues but does not duplicate")
     func rescanWhileScanning() async {
         let executor = MockScanExecutor()
-        executor.setHanging(true) // Scan hangs
+        executor.setHanging(true)  // Scan hangs
         let scheduler = makeTestScheduler(scanExecutor: executor)
 
         // Start a scan
@@ -501,7 +508,7 @@ private func snapshotWithRepository(
     @Test("scan cancellation during sleep does not leave stale failure state")
     func scanCancellationDuringSleep() async {
         let executor = MockScanExecutor()
-        executor.setHanging(true) // Scan will hang until cancelled
+        executor.setHanging(true)  // Scan will hang until cancelled
         let scheduler = makeTestScheduler(scanExecutor: executor)
 
         // Start a scan
@@ -517,13 +524,14 @@ private func snapshotWithRepository(
         // 2. The scenario under test is cancelling an *active* scan; a scan that
         //    has only been requested would not be exercised.
         let parked = await executor.waitUntilHanging(deadline: .seconds(10))
-        #expect(parked,
-                "Scan must park in its hang state before sleep is simulated")
+        #expect(
+            parked,
+            "Scan must park in its hang state before sleep is simulated")
         #expect(scheduler.isScanning == true)
 
         // Simulate sleep — this cancels the scan
         scheduler.suspendForSleep()
-        executor.resumeHangingScan() // Allow cancellation to complete
+        executor.resumeHangingScan()  // Allow cancellation to complete
 
         // Wait, with a bound, for the cancellation to reach the scheduler's
         // observable scanning state instead of assuming a fixed 50ms covers the
@@ -535,8 +543,9 @@ private func snapshotWithRepository(
         await Task.yield()
 
         // After sleep cancellation, state should be clean
-        #expect(scheduler.isScanning == false,
-                "Scan should still be cancelled after sleep (waited up to 5s)")
+        #expect(
+            scheduler.isScanning == false,
+            "Scan should still be cancelled after sleep (waited up to 5s)")
 
         // Wake up — should trigger a recovery refresh
         scheduler.resumeAfterWake()
@@ -623,8 +632,9 @@ private func snapshotWithRepository(
         // Attempt wake without background scanning
         scheduler.suspendForSleep()
         scheduler.resumeAfterWake()
-        #expect(scheduler.hasScheduledTimer == false,
-                "Timer should not be created when background scanning was never enabled")
+        #expect(
+            scheduler.hasScheduledTimer == false,
+            "Timer should not be created when background scanning was never enabled")
     }
 
     @Test("session inactive disables timer even if background scanning enabled")
@@ -750,8 +760,9 @@ private func snapshotWithRepository(
         await waitUntil { executor.executionCount >= 1 }
 
         // A scan should have been executed
-        #expect(executor.executionCount >= 1,
-                "Expected at least one scan execution within 5s of the wake event")
+        #expect(
+            executor.executionCount >= 1,
+            "Expected at least one scan execution within 5s of the wake event")
     }
 
     @Test("path availability recovery triggers scan when new repos accessible")
@@ -776,8 +787,9 @@ private func snapshotWithRepository(
         await waitUntil { executor.executionCount >= 1 }
 
         // Path recovery should trigger a scan
-        #expect(executor.executionCount >= 1,
-                "Expected at least one scan execution within 5s of the path-availability event")
+        #expect(
+            executor.executionCount >= 1,
+            "Expected at least one scan execution within 5s of the path-availability event")
     }
 }
 

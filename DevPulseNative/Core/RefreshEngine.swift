@@ -2,7 +2,7 @@ import Foundation
 import OSLog
 import os.lock
 #if canImport(WidgetKit)
-import WidgetKit
+    import WidgetKit
 #endif
 
 // MARK: - Refresh engine
@@ -16,13 +16,14 @@ import WidgetKit
 /// Stages:
 ///   discovery → coreStatus → extendedInfo → merge → persistence → widgetSync
 actor RefreshEngine {
-    typealias GitCommandRunner = @Sendable (
-        _ arguments: [String],
-        _ workingDirectory: String,
-        _ timeout: TimeInterval,
-        _ outputLimit: Int,
-        _ isCancelled: @escaping @Sendable () -> Bool
-    ) -> ProcessRunResult
+    typealias GitCommandRunner =
+        @Sendable (
+            _ arguments: [String],
+            _ workingDirectory: String,
+            _ timeout: TimeInterval,
+            _ outputLimit: Int,
+            _ isCancelled: @escaping @Sendable () -> Bool
+        ) -> ProcessRunResult
 
     // MARK: - Progress publisher
 
@@ -50,8 +51,10 @@ actor RefreshEngine {
     private let observationStoreOverride: RefreshObservationStore?
     private let measurementObserver: RefreshMeasurementSink?
 
-    init(observationStoreOverride: RefreshObservationStore? = nil,
-         measurementObserver: RefreshMeasurementSink? = nil) {
+    init(
+        observationStoreOverride: RefreshObservationStore? = nil,
+        measurementObserver: RefreshMeasurementSink? = nil
+    ) {
         self.observationStoreOverride = observationStoreOverride
         self.measurementObserver = measurementObserver
         var continuation: AsyncStream<RefreshProgress>.Continuation!
@@ -70,7 +73,7 @@ actor RefreshEngine {
         .extendedInfo: 0.20,
         .merge: 0.05,
         .persistence: 0.05,
-        .widgetSync: 0.05
+        .widgetSync: 0.05,
     ]
 
     /// Return the budget fraction for a stage with a safe fallback.
@@ -165,7 +168,8 @@ actor RefreshEngine {
         let discoveryMetrics = ScanMetricsCollector()
 
         // Wrap git command runner with FaultInjector if enabled
-        let wrappedRunner: GitCommandRunner = FaultInjector.isEnabled
+        let wrappedRunner: GitCommandRunner =
+            FaultInjector.isEnabled
             ? FaultInjector.shared.wrappingRunner(gitCommandRunner, stage: "execute")
             : gitCommandRunner
 
@@ -189,14 +193,20 @@ actor RefreshEngine {
         )
         let discoveryElapsed = ProcessInfo.processInfo.systemUptime - stage1Start
         let discoveryBudgetExhausted = discoveryElapsed > stage1Slice
-        logger.debug("Stage .discovery finished elapsed_ms=\(Int(discoveryElapsed * 1000)) exhausted=\(discoveryBudgetExhausted)")
+        logger.debug(
+            "Stage .discovery finished elapsed_ms=\(Int(discoveryElapsed * 1000)) exhausted=\(discoveryBudgetExhausted)"
+        )
 
-        publishProgress(stage: .discovery, total: discoveryResult.allPaths.count,
-                        completed: discoveryResult.readablePaths.count,
-                        elapsed: discoveryElapsed, finished: true, startedAt: overallStart)
+        publishProgress(
+            stage: .discovery, total: discoveryResult.allPaths.count,
+            completed: discoveryResult.readablePaths.count,
+            elapsed: discoveryElapsed, finished: true, startedAt: overallStart)
 
         await recordStageSpan(stage: "discovery", duration: discoveryElapsed, callCount: 0) {
-            ObservationSpan(label: "discovery", startedAt: stage1Start, duration: discoveryElapsed, callCount: 0, concurrentPeak: 0, timeoutCount: 0, cancellationCount: 0, cacheHitCount: 0, snapshotReuseCount: 0, mainThreadStallUs: 0, resourceDeltaCPU: 0, resourceDeltaMemoryMB: 0, resourceDeltaDiskWritesKB: 0)
+            ObservationSpan(
+                label: "discovery", startedAt: stage1Start, duration: discoveryElapsed, callCount: 0, concurrentPeak: 0,
+                timeoutCount: 0, cancellationCount: 0, cacheHitCount: 0, snapshotReuseCount: 0, mainThreadStallUs: 0,
+                resourceDeltaCPU: 0, resourceDeltaMemoryMB: 0, resourceDeltaDiskWritesKB: 0)
         }
 
         guard !isInvalidated(token: currentGeneration) else {
@@ -233,14 +243,21 @@ actor RefreshEngine {
         )
         let coreElapsed = ProcessInfo.processInfo.systemUptime - stage2Start
         let coreBudgetExhausted = coreElapsed > stage2Slice
-        logger.debug("Stage .coreStatus finished elapsed_ms=\(Int(coreElapsed * 1000)) exhausted=\(coreBudgetExhausted)")
+        logger.debug(
+            "Stage .coreStatus finished elapsed_ms=\(Int(coreElapsed * 1000)) exhausted=\(coreBudgetExhausted)")
         await recordStageSpan(stage: "coreStatus", duration: coreElapsed, callCount: coreResult.gitStatusCount) {
-            ObservationSpan(label: "coreStatus", startedAt: stage2Start, duration: coreElapsed, callCount: coreResult.gitStatusCount, concurrentPeak: coreResult.peakConcurrency, timeoutCount: coreResult.gitTimeoutCount, cancellationCount: coreResult.gitCancelledCount, cacheHitCount: 0, snapshotReuseCount: 0, mainThreadStallUs: 0, resourceDeltaCPU: 0, resourceDeltaMemoryMB: 0, resourceDeltaDiskWritesKB: 0)
+            ObservationSpan(
+                label: "coreStatus", startedAt: stage2Start, duration: coreElapsed,
+                callCount: coreResult.gitStatusCount, concurrentPeak: coreResult.peakConcurrency,
+                timeoutCount: coreResult.gitTimeoutCount, cancellationCount: coreResult.gitCancelledCount,
+                cacheHitCount: 0, snapshotReuseCount: 0, mainThreadStallUs: 0, resourceDeltaCPU: 0,
+                resourceDeltaMemoryMB: 0, resourceDeltaDiskWritesKB: 0)
         }
 
-        publishProgress(stage: .coreStatus, total: coreResult.total,
-                        completed: coreResult.completed, elapsed: coreElapsed,
-                        finished: true, startedAt: overallStart)
+        publishProgress(
+            stage: .coreStatus, total: coreResult.total,
+            completed: coreResult.completed, elapsed: coreElapsed,
+            finished: true, startedAt: overallStart)
 
         guard !isInvalidated(token: currentGeneration) else {
             return buildPartialCancelled(
@@ -268,14 +285,21 @@ actor RefreshEngine {
         )
         let extendedElapsed = ProcessInfo.processInfo.systemUptime - stage3Start
         await recordStageSpan(stage: "extendedInfo", duration: extendedElapsed, callCount: extendedResult.completed) {
-            ObservationSpan(label: "extendedInfo", startedAt: stage3Start, duration: extendedElapsed, callCount: extendedResult.completed, concurrentPeak: 0, timeoutCount: 0, cancellationCount: 0, cacheHitCount: 0, snapshotReuseCount: extendedResult.reusedMetadataCount, mainThreadStallUs: 0, resourceDeltaCPU: 0, resourceDeltaMemoryMB: 0, resourceDeltaDiskWritesKB: 0)
+            ObservationSpan(
+                label: "extendedInfo", startedAt: stage3Start, duration: extendedElapsed,
+                callCount: extendedResult.completed, concurrentPeak: 0, timeoutCount: 0, cancellationCount: 0,
+                cacheHitCount: 0, snapshotReuseCount: extendedResult.reusedMetadataCount, mainThreadStallUs: 0,
+                resourceDeltaCPU: 0, resourceDeltaMemoryMB: 0, resourceDeltaDiskWritesKB: 0)
         }
         let extendedBudgetExhausted = extendedElapsed > stage3Slice
-        logger.debug("Stage .extendedInfo finished elapsed_ms=\(Int(extendedElapsed * 1000)) exhausted=\(extendedBudgetExhausted)")
+        logger.debug(
+            "Stage .extendedInfo finished elapsed_ms=\(Int(extendedElapsed * 1000)) exhausted=\(extendedBudgetExhausted)"
+        )
 
-        publishProgress(stage: .extendedInfo, total: extendedResult.total,
-                        completed: extendedResult.completed, elapsed: extendedElapsed,
-                        finished: true, startedAt: overallStart)
+        publishProgress(
+            stage: .extendedInfo, total: extendedResult.total,
+            completed: extendedResult.completed, elapsed: extendedElapsed,
+            finished: true, startedAt: overallStart)
 
         guard !isInvalidated(token: currentGeneration) else {
             return buildPartialCancelled(
@@ -325,11 +349,14 @@ actor RefreshEngine {
             isRefreshing: false,
             discoveryWasIncomplete: previousSnapshot?.discoveryWasIncomplete,
             appVersion: previousSnapshot?.appVersion ?? RepositorySnapshotSchema.currentAppVersion,
-            storageFormatVersion: previousSnapshot?.storageFormatVersion ?? RepositorySnapshotSchema.storageFormatVersion
+            storageFormatVersion: previousSnapshot?.storageFormatVersion
+                ?? RepositorySnapshotSchema.storageFormatVersion
         )
-        let retainedPaths = Array(Set(
-            mergeSnapshots.map { $0.path } + Array(mergeResult.unavailableSinceByPath.keys)
-        )).sorted()
+        let retainedPaths = Array(
+            Set(
+                mergeSnapshots.map { $0.path } + Array(mergeResult.unavailableSinceByPath.keys)
+            )
+        ).sorted()
 
         guard !isInvalidated(token: currentGeneration) else {
             return buildPartialCancelled(
@@ -340,8 +367,9 @@ actor RefreshEngine {
             )
         }
 
-        publishProgress(stage: .merge, total: mergeSnapshots.count, completed: mergeSnapshots.count,
-                        elapsed: mergeElapsed, finished: true, startedAt: overallStart)
+        publishProgress(
+            stage: .merge, total: mergeSnapshots.count, completed: mergeSnapshots.count,
+            elapsed: mergeElapsed, finished: true, startedAt: overallStart)
 
         // ── Stage 5: Persistence (preparation only) ───────────────────────
         // The snapshot is prepared here but NOT written to disk. Persistence
@@ -357,8 +385,9 @@ actor RefreshEngine {
         let persistElapsed = ProcessInfo.processInfo.systemUptime - stage5Start
         logger.debug("Stage .persistence finished elapsed_ms=\(Int(persistElapsed * 1000))")
 
-        publishProgress(stage: .persistence, total: 1, completed: 1,
-                        elapsed: persistElapsed, finished: true, startedAt: overallStart)
+        publishProgress(
+            stage: .persistence, total: 1, completed: 1,
+            elapsed: persistElapsed, finished: true, startedAt: overallStart)
 
         // ── Stage 6: Widget sync (deferred) ──────────────────────────────
         // Widget timeline reload is intentionally NOT performed here because
@@ -379,8 +408,9 @@ actor RefreshEngine {
         // No widget reload was attempted (deferred to caller), so error is nil.
         let widgetReloadError: String? = nil
 
-        publishProgress(stage: .widgetSync, total: 1, completed: 1,
-                        elapsed: widgetElapsed, finished: true, startedAt: overallStart)
+        publishProgress(
+            stage: .widgetSync, total: 1, completed: 1,
+            elapsed: widgetElapsed, finished: true, startedAt: overallStart)
 
         guard !isInvalidated(token: currentGeneration) else {
             return buildPartialCancelled(
@@ -403,8 +433,9 @@ actor RefreshEngine {
         progressContinuation.finish()
 
         let totalElapsed = ProcessInfo.processInfo.systemUptime - overallStart
-        logSummary(totalElapsed: totalElapsed, discovery: discoveryResult,
-                   coreCount: coreResult.completed, warnings: warnings)
+        logSummary(
+            totalElapsed: totalElapsed, discovery: discoveryResult,
+            coreCount: coreResult.completed, warnings: warnings)
 
         let stageDurations: [RefreshPipelineStage: TimeInterval] = [
             .discovery: discoveryElapsed,
@@ -412,14 +443,14 @@ actor RefreshEngine {
             .extendedInfo: extendedElapsed,
             .merge: mergeElapsed,
             .persistence: persistElapsed,
-            .widgetSync: widgetElapsed
+            .widgetSync: widgetElapsed,
         ]
 
         let timeBudgetExhaustedByStage: [RefreshPipelineStage: Bool] = [
             .discovery: discoveryBudgetExhausted,
             .coreStatus: coreBudgetExhausted,
             .extendedInfo: extendedBudgetExhausted,
-            .merge: mergeBudgetExhausted
+            .merge: mergeBudgetExhausted,
         ]
         let diagnostics = Self.buildDiagnostics(
             from: RefreshResult(
@@ -437,7 +468,8 @@ actor RefreshEngine {
                     mergeElapsed: mergeElapsed,
                     persistenceElapsed: persistElapsed,
                     widgetSyncElapsed: widgetElapsed,
-                    totalGitCalls: coreResult.gitStatusCount + extendedResult.gitCommandCount + discoveryMetrics.snapshot().gitCommandCount,
+                    totalGitCalls: coreResult.gitStatusCount + extendedResult.gitCommandCount
+                        + discoveryMetrics.snapshot().gitCommandCount,
                     totalGitTimeouts: coreResult.gitTimeoutCount,
                     totalGitCancellations: coreResult.gitCancelledCount,
                     totalGitFailures: coreResult.gitFailureCount,
@@ -500,7 +532,9 @@ actor RefreshEngine {
 
     // MARK: - Stage recording helper
 
-    private func recordStageSpan(stage: String, duration: TimeInterval, callCount: Int, spanProvider: @Sendable () -> ObservationSpan) async {
+    private func recordStageSpan(
+        stage: String, duration: TimeInterval, callCount: Int, spanProvider: @Sendable () -> ObservationSpan
+    ) async {
         let span = spanProvider()
         await observationCollector.recordStageSpan(stage: stage, span: span)
         await observationCollector.recordGitCall(count: callCount)
@@ -598,7 +632,8 @@ extension RefreshEngine {
         var workspaceKindsByPath = result.workspaceKindsByPath
 
         // Check for incomplete discovery
-        let isComplete = !result.warnings.contains(GitRepositoryScanner.incompleteDiscoveryWarning)
+        let isComplete =
+            !result.warnings.contains(GitRepositoryScanner.incompleteDiscoveryWarning)
             && !result.warnings.contains(GitRepositoryScanner.incompleteWorktreeDiscoveryWarning)
 
         warnings.append(contentsOf: result.warnings)
@@ -688,10 +723,11 @@ extension RefreshEngine {
         warnings: inout [String]
     ) async -> CoreReadResult {
         guard !paths.isEmpty else {
-            return CoreReadResult(snapshots: [], unbornRepositoryPaths: [], completed: 0, total: 0,
-                                  gitStatusCount: 0, gitTimeoutCount: 0,
-                                  gitCancelledCount: 0, gitFailureCount: 0,
-                                  peakConcurrency: 0)
+            return CoreReadResult(
+                snapshots: [], unbornRepositoryPaths: [], completed: 0, total: 0,
+                gitStatusCount: 0, gitTimeoutCount: 0,
+                gitCancelledCount: 0, gitFailureCount: 0,
+                peakConcurrency: 0)
         }
 
         let previousUnavailableSinceByPath = previousSnapshot?.repositoryUnavailableSinceByPath ?? [:]
@@ -753,13 +789,16 @@ extension RefreshEngine {
                         calls: 1
                     )
 
-                    return (idx, ProcessReadResult(
-                        result: result,
-                        path: canonical,
-                        previous: previous,
-                        unavailableSince: unavailableSince,
-                        workspaceKind: workspaceKind
-                    ))
+                    return (
+                        idx,
+                        ProcessReadResult(
+                            result: result,
+                            path: canonical,
+                            previous: previous,
+                            unavailableSince: unavailableSince,
+                            workspaceKind: workspaceKind
+                        )
+                    )
                 }
             }
 
@@ -789,8 +828,9 @@ extension RefreshEngine {
                     switch read.result {
                     case .success(let output):
                         let snapshotBuildStartedAt = ProcessInfo.processInfo.systemUptime
-                        let built = buildSnapshot(output: output, read: read,
-                                                  scannedAt: DateFormatting.nowISO())
+                        let built = buildSnapshot(
+                            output: output, read: read,
+                            scannedAt: DateFormatting.nowISO())
                         measurementObserver?.record(
                             name: "core_status_snapshot_build",
                             duration: ProcessInfo.processInfo.systemUptime - snapshotBuildStartedAt,
@@ -865,7 +905,8 @@ extension RefreshEngine {
         let name = (read.path as NSString).lastPathComponent
         let id = RepositoryIdentity.id(for: read.path)
         let branchMeta = GitStatusParser.parseBranchMetadata(output)
-        let canReuseCommitMetadata = branchMeta.headOID != nil
+        let canReuseCommitMetadata =
+            branchMeta.headOID != nil
             && branchMeta.headOID == read.previous?.lastCommitID
             && read.previous?.lastCommitMetadataAvailable == true
         let entries = GitStatusParser.parseStatusEntries(output)
@@ -951,7 +992,8 @@ extension RefreshEngine {
         guard let prev = previous else {
             return currentStatus == .changed ? scannedAt : nil
         }
-        let changed = prev.branch != currentBranch
+        let changed =
+            prev.branch != currentBranch
             || prev.changedFileCount != currentTotal
             || prev.status != currentStatus
         if changed { return scannedAt }
@@ -976,7 +1018,8 @@ extension RefreshEngine {
         }
 
         let invocationCounter = GitInvocationCounter()
-        let countedGitCommandRunner: GitCommandRunner = { arguments, workingDirectory, timeout, outputLimit, isCancelled in
+        let countedGitCommandRunner: GitCommandRunner = {
+            arguments, workingDirectory, timeout, outputLimit, isCancelled in
             invocationCounter.increment()
             return gitCommandRunner(arguments, workingDirectory, timeout, outputLimit, isCancelled)
         }
@@ -1010,7 +1053,8 @@ extension RefreshEngine {
 
             let prev = previousByPath[snapshot.path]
             let headChanged = prev?.lastCommitID != snapshot.lastCommitID
-            let canReuse = snapshot.lastCommitID != nil
+            let canReuse =
+                snapshot.lastCommitID != nil
                 && prev?.lastCommitMetadataAvailable == true && !headChanged
 
             if canReuse, let prev {
@@ -1022,9 +1066,10 @@ extension RefreshEngine {
         }
 
         guard !needsLog.isEmpty else {
-            return ExtendedReadResult(snapshots: orderedSnapshots, completed: orderedSnapshots.count,
-                                      total: coreResult.snapshots.count, reusedMetadataCount: reusedCount,
-                                      gitCommandCount: invocationCounter.value)
+            return ExtendedReadResult(
+                snapshots: orderedSnapshots, completed: orderedSnapshots.count,
+                total: coreResult.snapshots.count, reusedMetadataCount: reusedCount,
+                gitCommandCount: invocationCounter.value)
         }
 
         let concurrency = min(config.maxConcurrentGitOps, needsLog.count)
@@ -1060,10 +1105,11 @@ extension RefreshEngine {
                     }
 
                     guard case .success(let output) = logResult else {
-                        return (origIdx, snapshot) // keep status snapshot without log metadata
+                        return (origIdx, snapshot)  // keep status snapshot without log metadata
                     }
 
-                    let parts = output
+                    let parts =
+                        output
                         .trimmingCharacters(in: .whitespacesAndNewlines)
                         .components(separatedBy: "\0")
                     let commitID = parts.count > 0 ? parts[0] : nil
@@ -1230,7 +1276,8 @@ extension RefreshEngine {
             }
 
             if RepositoryRetentionPolicy.shouldRetain(snap) {
-                let since = snap.unavailableSince
+                let since =
+                    snap.unavailableSince
                     ?? previousUnavailableSinceByPath[cpath]
                     ?? snap.lastScannedAt
                 unavailability[cpath] = since
@@ -1288,19 +1335,22 @@ extension RefreshEngine {
         ) || _isCancelled
     }
 
-    private func publishProgress(stage: RefreshPipelineStage, total: Int,
-                                  completed: Int, elapsed: TimeInterval,
-                                  finished: Bool, startedAt: TimeInterval) {
+    private func publishProgress(
+        stage: RefreshPipelineStage, total: Int,
+        completed: Int, elapsed: TimeInterval,
+        finished: Bool, startedAt: TimeInterval
+    ) {
         let progress = RefreshStageProgress(
             stage: stage, completedItems: completed, totalItems: total,
             elapsed: elapsed, isFinished: finished
         )
-        progressContinuation.yield(RefreshProgress(
-            phases: [stage: progress],
-            overallElapsed: ProcessInfo.processInfo.systemUptime - startedAt,
-            isCancelled: _isCancelled,
-            currentStage: finished ? nil : stage
-        ))
+        progressContinuation.yield(
+            RefreshProgress(
+                phases: [stage: progress],
+                overallElapsed: ProcessInfo.processInfo.systemUptime - startedAt,
+                isCancelled: _isCancelled,
+                currentStage: finished ? nil : stage
+            ))
     }
 
     private func buildCancelled(previous: AppGroupData?, discoveredPaths: [String]) -> RefreshResult {
@@ -1382,13 +1432,16 @@ extension RefreshEngine {
         )
     }
 
-    private func logSummary(totalElapsed: TimeInterval, discovery: DiscoveredRepositories,
-                             coreCount: Int, warnings: [String]) {
-        logger.info("""
-            refresh_engine elapsed_ms=\(Int(totalElapsed*1000)) \
-            repos=\(discovery.allPaths.count) core=\(coreCount) \
-            warnings=\(warnings.count) cancelled=\(self._isCancelled)
-        """)
+    private func logSummary(
+        totalElapsed: TimeInterval, discovery: DiscoveredRepositories,
+        coreCount: Int, warnings: [String]
+    ) {
+        logger.info(
+            """
+                refresh_engine elapsed_ms=\(Int(totalElapsed*1000)) \
+                repos=\(discovery.allPaths.count) core=\(coreCount) \
+                warnings=\(warnings.count) cancelled=\(self._isCancelled)
+            """)
     }
 }
 
@@ -1450,15 +1503,19 @@ extension RefreshEngine {
             StageDiagnostics(
                 stage: stage,
                 elapsed: result.stageDurations[stage] ?? 0,
-                gitCommandCount: stage == .discovery ? discoveryGitCallCount
-                    : stage == .coreStatus ? (coreMetrics?.gitStatusCount ?? 0)
-                    : stage == .extendedInfo ? (extendedMetrics?.gitCommandCount ?? 0) : 0,
+                gitCommandCount: stage == .discovery
+                    ? discoveryGitCallCount
+                    : stage == .coreStatus
+                        ? (coreMetrics?.gitStatusCount ?? 0)
+                        : stage == .extendedInfo ? (extendedMetrics?.gitCommandCount ?? 0) : 0,
                 gitTimeoutCount: stage == .coreStatus ? (coreMetrics?.gitTimeoutCount ?? 0) : 0,
                 gitCancellationCount: stage == .coreStatus ? (coreMetrics?.gitCancelledCount ?? 0) : 0,
                 gitFailureCount: stage == .coreStatus ? (coreMetrics?.gitFailureCount ?? 0) : 0,
-                repositoriesCompleted: stage == .coreStatus ? (coreMetrics?.completed ?? 0)
-                    : stage == .extendedInfo ? (extendedMetrics?.completed ?? 0)
-                    : stage == .merge ? totalRepositoryCount : 0,
+                repositoriesCompleted: stage == .coreStatus
+                    ? (coreMetrics?.completed ?? 0)
+                    : stage == .extendedInfo
+                        ? (extendedMetrics?.completed ?? 0)
+                        : stage == .merge ? totalRepositoryCount : 0,
                 repositoriesSkipped: 0,
                 snapshotReusedCount: stage == .extendedInfo ? (extendedMetrics?.reusedMetadataCount ?? 0) : 0,
                 peakConcurrency: stage == .coreStatus ? (coreMetrics?.peakConcurrency ?? 0) : 0,
@@ -1470,7 +1527,8 @@ extension RefreshEngine {
             )
         }
 
-        let snapshotReuseRatio = totalRepositoryCount > 0
+        let snapshotReuseRatio =
+            totalRepositoryCount > 0
             ? Double(reusedSnapshotCount) / Double(totalRepositoryCount)
             : 0
 

@@ -140,13 +140,14 @@ enum RepositoryIdentity {
         let candidates: [String?] = [
             passwdHomeDirectory(),
             ProcessInfo.processInfo.environment["HOME"],
-            NSHomeDirectory()
+            NSHomeDirectory(),
         ]
         for candidate in candidates.compactMap({ $0 }) {
             let trimmed = candidate.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !trimmed.isEmpty,
-                  !trimmed.contains("/Library/Containers/"),
-                  !trimmed.contains("/Containers/local.devpulse.app/") else { continue }
+                !trimmed.contains("/Library/Containers/"),
+                !trimmed.contains("/Containers/local.devpulse.app/")
+            else { continue }
             return trimmed
         }
         let username = NSUserName()
@@ -195,10 +196,11 @@ enum RepositoryIdentity {
         var metrics: Metrics {
             lock.lock()
             defer { lock.unlock() }
-            return Metrics(lookups: lookups,
-                           computations: computations,
-                           reuses: reuses,
-                           distinctInputs: resolved.count)
+            return Metrics(
+                lookups: lookups,
+                computations: computations,
+                reuses: reuses,
+                distinctInputs: resolved.count)
         }
 
         func resolve(_ rawPath: String, compute: (String) -> String) -> String {
@@ -342,9 +344,10 @@ enum RepositoryIdentity {
             let path = canonicalPath(rawPath)
             guard !path.isEmpty else { continue }
             if let existing = unavailableSinceByPath[path],
-               let existingDate = DateFormatting.date(from: existing),
-               let candidateDate = DateFormatting.date(from: timestamp),
-               existingDate <= candidateDate {
+                let existingDate = DateFormatting.date(from: existing),
+                let candidateDate = DateFormatting.date(from: timestamp),
+                existingDate <= candidateDate
+            {
                 continue
             }
             unavailableSinceByPath[path] = timestamp
@@ -354,9 +357,10 @@ enum RepositoryIdentity {
             if repositoryIDs.contains(event.repositoryID) {
                 normalizedID = event.repositoryID
             } else if let candidates = normalizedIDsByLegacyID[event.repositoryID],
-                      candidates.count == 1,
-                      let migratedID = candidates.first,
-                      repositoryIDs.contains(migratedID) {
+                candidates.count == 1,
+                let migratedID = candidates.first,
+                repositoryIDs.contains(migratedID)
+            {
                 normalizedID = migratedID
             } else {
                 return nil
@@ -384,8 +388,10 @@ enum RepositoryIdentity {
         )
     }
 
-    private static func mergeDuplicate(_ lhs: RepositorySnapshot,
-                                       _ rhs: RepositorySnapshot) -> RepositorySnapshot {
+    private static func mergeDuplicate(
+        _ lhs: RepositorySnapshot,
+        _ rhs: RepositorySnapshot
+    ) -> RepositorySnapshot {
         return RepositorySnapshot(
             id: lhs.id,
             name: lhs.name,
@@ -431,8 +437,10 @@ struct RepositoryIdentityMigrationResult: Equatable {
 enum RepositoryIdentityMigration {
     /// Normalize one persisted snapshot and safely translate pins that can be
     /// unambiguously mapped from legacy ID -> path relationships.
-    static func migrate(snapshot: AppGroupData,
-                        pinnedIDs: Set<String>) -> RepositoryIdentityMigrationResult {
+    static func migrate(
+        snapshot: AppGroupData,
+        pinnedIDs: Set<String>
+    ) -> RepositoryIdentityMigrationResult {
         var pathsByLegacyID: [String: Set<String>] = [:]
         for repository in snapshot.repositories {
             let path = RepositoryIdentity.canonicalPath(repository.path)
@@ -458,7 +466,8 @@ enum RepositoryIdentityMigration {
         }
         for pinnedID in pinnedIDs {
             guard let paths = pathsByLegacyID[pinnedID], paths.count == 1,
-                  let path = paths.first else {
+                let path = paths.first
+            else {
                 // Preserve unknown or ambiguous values. They cannot safely be
                 // attached to a new repository identity yet.
                 migratedPins.insert(pinnedID)
@@ -529,10 +538,12 @@ struct IgnoredRepositoryArchive: Codable, Equatable {
         }
 
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        let version = try container.decodeIfPresent(Int.self, forKey: .version)
+        let version =
+            try container.decodeIfPresent(Int.self, forKey: .version)
             ?? container.decodeIfPresent(Int.self, forKey: .schemaVersion)
             ?? Self.currentVersion
-        let paths = try container.decodeIfPresent([String].self, forKey: .paths)
+        let paths =
+            try container.decodeIfPresent([String].self, forKey: .paths)
             ?? container.decodeIfPresent([String].self, forKey: .ignoredRepositoryPaths)
             ?? []
         self.init(version: version, paths: paths)
@@ -625,8 +636,9 @@ enum SharedSnapshotLocation {
     /// code that deliberately probes a non-existent group still sees `nil`.
     static func containerURL(forGroupIdentifier identifier: String) -> URL? {
         if identifier == appGroupIdentifier,
-           let path = ProcessInfo.processInfo.environment[containerPathOverrideKey],
-           !path.isEmpty {
+            let path = ProcessInfo.processInfo.environment[containerPathOverrideKey],
+            !path.isEmpty
+        {
             return URL(fileURLWithPath: path, isDirectory: true)
         }
         return FileManager.default.containerURL(
@@ -646,7 +658,8 @@ enum SharedSnapshotLocation {
     /// Preferences suite that backs the App Group keys.
     static var defaultsSuiteName: String {
         if let suite = ProcessInfo.processInfo.environment[defaultsSuiteOverrideKey],
-           !suite.isEmpty {
+            !suite.isEmpty
+        {
             return suite
         }
         return appGroupIdentifier
@@ -775,36 +788,38 @@ struct RepositorySnapshot: Codable, Identifiable, Equatable {
     let errorMessage: String?
     var isPinned: Bool
 
-    init(id: String,
-         name: String,
-         path: String,
-         workspaceKind: RepositoryWorkspaceKind? = nil,
-         branch: String,
-         status: RepositoryStatus,
-         modifiedFileCount: Int,
-         addedFileCount: Int,
-         deletedFileCount: Int,
-         untrackedFileCount: Int,
-         stagedFileCount: Int?,
-         unstagedFileCount: Int?,
-         conflictedFileCount: Int?,
-         aheadCount: Int?,
-         behindCount: Int? = nil,
-         hasUpstream: Bool? = nil,
-         changedFileCount: Int,
-         changedFilesPreview: [String],
-         risk: RiskLevel,
-         lastScannedAt: String,
-         dataSource: RepositoryDataSource? = nil,
-         lastSuccessfulScanAt: String? = nil,
-         lastChangedAt: String?,
-         lastCommitID: String? = nil,
-         lastCommitSummary: String? = nil,
-         lastCommitMetadataAvailable: Bool? = nil,
-         lastActivityAt: String? = nil,
-         unavailableSince: String? = nil,
-         errorMessage: String?,
-         isPinned: Bool) {
+    init(
+        id: String,
+        name: String,
+        path: String,
+        workspaceKind: RepositoryWorkspaceKind? = nil,
+        branch: String,
+        status: RepositoryStatus,
+        modifiedFileCount: Int,
+        addedFileCount: Int,
+        deletedFileCount: Int,
+        untrackedFileCount: Int,
+        stagedFileCount: Int?,
+        unstagedFileCount: Int?,
+        conflictedFileCount: Int?,
+        aheadCount: Int?,
+        behindCount: Int? = nil,
+        hasUpstream: Bool? = nil,
+        changedFileCount: Int,
+        changedFilesPreview: [String],
+        risk: RiskLevel,
+        lastScannedAt: String,
+        dataSource: RepositoryDataSource? = nil,
+        lastSuccessfulScanAt: String? = nil,
+        lastChangedAt: String?,
+        lastCommitID: String? = nil,
+        lastCommitSummary: String? = nil,
+        lastCommitMetadataAvailable: Bool? = nil,
+        lastActivityAt: String? = nil,
+        unavailableSince: String? = nil,
+        errorMessage: String?,
+        isPinned: Bool
+    ) {
         self.id = id
         self.name = name
         self.path = path
@@ -825,10 +840,12 @@ struct RepositorySnapshot: Codable, Identifiable, Equatable {
         self.changedFilesPreview = changedFilesPreview
         self.risk = risk
         self.lastScannedAt = lastScannedAt
-        let resolvedDataSource = dataSource
+        let resolvedDataSource =
+            dataSource
             ?? ((status == .error || errorMessage != nil) ? .unknown : .current)
         self.dataSource = resolvedDataSource
-        self.lastSuccessfulScanAt = lastSuccessfulScanAt
+        self.lastSuccessfulScanAt =
+            lastSuccessfulScanAt
             ?? (resolvedDataSource == .current ? lastScannedAt : nil)
         self.lastChangedAt = lastChangedAt
         self.lastCommitID = lastCommitID
@@ -922,8 +939,9 @@ struct RepositorySnapshot: Codable, Identifiable, Equatable {
             return lastSuccessfulScanAt
         }
         guard dataSource == nil,
-              status != .error,
-              errorMessage == nil else {
+            status != .error,
+            errorMessage == nil
+        else {
             return nil
         }
         return lastScannedAt
@@ -958,7 +976,8 @@ struct RepositorySnapshot: Codable, Identifiable, Equatable {
         workspaceKind overrideWorkspaceKind: RepositoryWorkspaceKind? = nil
     ) -> RepositorySnapshot {
         let successfulAt = resolvedLastSuccessfulScanAt
-        let retainedSource: RepositoryDataSource = successfulAt == nil
+        let retainedSource: RepositoryDataSource =
+            successfulAt == nil
             ? .unknown
             : .lastSuccessful
 
@@ -999,7 +1018,8 @@ struct RepositorySnapshot: Codable, Identifiable, Equatable {
 
 enum RepositoryReadFailureReason {
     static func conciseMessage(from rawMessage: String?) -> String {
-        let message = rawMessage?
+        let message =
+            rawMessage?
             .trimmingCharacters(in: .whitespacesAndNewlines)
             .lowercased() ?? ""
 
@@ -1012,7 +1032,8 @@ enum RepositoryReadFailureReason {
         if message.contains("不可访问")
             || message.contains("权限")
             || message.contains("unavailable")
-            || message.contains("permission") {
+            || message.contains("permission")
+        {
             return "暂时无法访问"
         }
         if message.contains("取消") || message.contains("cancel") {
@@ -1043,7 +1064,8 @@ enum RepositoryRetentionPolicy {
 
         // Unknown repos (never successfully scanned) follow a time-based
         // retention so transient errors don't accumulate indefinitely.
-        let unavailableAt = snapshot.unavailableSince
+        let unavailableAt =
+            snapshot.unavailableSince
             .flatMap(DateFormatting.date(from:))
             ?? DateFormatting.date(from: snapshot.lastScannedAt)
         guard let unavailableAt else { return false }
@@ -1084,9 +1106,10 @@ enum RepositoryDataSourcePresentationBuilder {
                 detail: "本轮扫描成功"
             )
         case .lastSuccessful:
-            let relativeTime = lastSuccessfulScanAt.flatMap {
-                DateFormatting.relativeTimeChinese(from: $0, relativeTo: now)
-            } ?? "时间未知"
+            let relativeTime =
+                lastSuccessfulScanAt.flatMap {
+                    DateFormatting.relativeTimeChinese(from: $0, relativeTo: now)
+                } ?? "时间未知"
             return RepositoryDataSourcePresentation(
                 source: .lastSuccessful,
                 label: "上次成功",
@@ -1109,7 +1132,8 @@ enum RepositoryDataSourcePresentationBuilder {
 enum RepositoryBranchPresentationBuilder {
     static func build(branch: String, source: RepositoryDataSource) -> String {
         let normalizedBranch = branch.trimmingCharacters(in: .whitespacesAndNewlines)
-        let branchIsKnown = !normalizedBranch.isEmpty
+        let branchIsKnown =
+            !normalizedBranch.isEmpty
             && normalizedBranch.lowercased() != "unknown"
 
         guard source != .unknown, branchIsKnown else {
@@ -1174,8 +1198,9 @@ extension RepositorySnapshot {
         var winner: (timestamp: String, date: Date)?
         for candidate in [lastActivityAt, lastChangedAt] {
             guard let timestamp = candidate,
-                  let date = parser.date(from: timestamp),
-                  now.timeIntervalSince(date) >= -60 else { continue }
+                let date = parser.date(from: timestamp),
+                now.timeIntervalSince(date) >= -60
+            else { continue }
             if winner == nil || winner!.date < date {
                 winner = (timestamp, date)
             }
@@ -1267,13 +1292,15 @@ enum RepositoryListItemPresentationBuilder {
         }
 
         if snapshot.hasUpstream == true,
-           let aheadCount = snapshot.aheadCount,
-           let behindCount = snapshot.behindCount {
+            let aheadCount = snapshot.aheadCount,
+            let behindCount = snapshot.behindCount
+        {
             return "领先 \(aheadCount) · 落后 \(behindCount)"
         }
 
         if let aheadCount = snapshot.aheadCount,
-           let behindCount = snapshot.behindCount {
+            let behindCount = snapshot.behindCount
+        {
             return "领先 \(aheadCount) · 落后 \(behindCount)"
         }
 
@@ -1374,7 +1401,9 @@ struct ActivityTimelineItem: Identifiable, Equatable {
         deletedFileCount = snapshot.deletedFileCount
         untrackedFileCount = snapshot.untrackedFileCount
         stagedFileCount = snapshot.stagedFileCount ?? 0
-        unstagedFileCount = snapshot.unstagedFileCount ?? (snapshot.modifiedFileCount + snapshot.addedFileCount + snapshot.deletedFileCount)
+        unstagedFileCount =
+            snapshot.unstagedFileCount
+            ?? (snapshot.modifiedFileCount + snapshot.addedFileCount + snapshot.deletedFileCount)
         conflictedFileCount = snapshot.conflictedFileCount ?? 0
         aheadCount = snapshot.aheadCount ?? 0
         changedFileCount = snapshot.changedFileCount
@@ -1400,8 +1429,9 @@ struct ActivityTimelineItem: Identifiable, Equatable {
             return lastSuccessfulScanAt
         }
         guard dataSource == nil,
-              status != .error,
-              errorMessage == nil else {
+            status != .error,
+            errorMessage == nil
+        else {
             return nil
         }
         return lastScannedAt
@@ -1473,9 +1503,12 @@ struct ActivityTimelineItem: Identifiable, Equatable {
 }
 
 enum ActivityTimelineBuilder {
-    static func build(from repositories: [RepositorySnapshot],
-                      lastScanAt: Date?) -> ActivityTimelineFeed {
-        let items = repositories
+    static func build(
+        from repositories: [RepositorySnapshot],
+        lastScanAt: Date?
+    ) -> ActivityTimelineFeed {
+        let items =
+            repositories
             .sorted { RepositoryDecisionOrdering.precedes($0, $1) }
             .map(ActivityTimelineItem.init(from:))
 
@@ -1486,13 +1519,16 @@ enum ActivityTimelineBuilder {
     }
 
     static func build(from snapshot: AppGroupData, lastScanAt: Date? = nil) -> ActivityTimelineFeed {
-        let fallbackLastScanAt = lastScanAt
+        let fallbackLastScanAt =
+            lastScanAt
             ?? snapshot.lastSuccessfulRefreshAt.flatMap(DateFormatting.date(from:))
         return build(from: snapshot.repositories, lastScanAt: fallbackLastScanAt)
     }
 
-    private static func classify(repositories: [RepositorySnapshot],
-                                 lastScanAt: Date?) -> ActivityTimelineState {
+    private static func classify(
+        repositories: [RepositorySnapshot],
+        lastScanAt: Date?
+    ) -> ActivityTimelineState {
         guard !repositories.isEmpty else {
             return lastScanAt == nil ? .neverScanned : .noRepositories
         }
@@ -1528,8 +1564,10 @@ enum ActivityTimelineDecisionContextBuilder {
 }
 
 enum WidgetPrioritySummaryBuilder {
-    static func build(feed: ActivityTimelineFeed,
-                      trustAssessment: SnapshotTrustAssessment?) -> WidgetPrioritySummary {
+    static func build(
+        feed: ActivityTimelineFeed,
+        trustAssessment: SnapshotTrustAssessment?
+    ) -> WidgetPrioritySummary {
         if trustAssessment == nil, feed.state == .neverScanned {
             return WidgetPrioritySummary(
                 title: WidgetRefreshCopy.waitingFirstRefreshTitle,
@@ -1639,9 +1677,11 @@ enum WidgetPrimaryContentSelection: Equatable {
 /// Historical activity summaries are accepted to make the precedence policy
 /// explicit, but they never replace current decisions as primary content.
 enum WidgetPrimaryContentSelectionBuilder {
-    static func build(feed: ActivityTimelineFeed,
-                      recentActivityEvents: [ActivityEventSummary]?,
-                      family: WidgetPrimaryContentFamily) -> WidgetPrimaryContentSelection {
+    static func build(
+        feed: ActivityTimelineFeed,
+        recentActivityEvents: [ActivityEventSummary]?,
+        family: WidgetPrimaryContentFamily
+    ) -> WidgetPrimaryContentSelection {
         let limit: Int
         switch family {
         case .small:
@@ -1664,12 +1704,14 @@ struct RepositoryEmptyState: Equatable {
 }
 
 enum RepositoryEmptyStateBuilder {
-    static func build(lastScanAt: Date?,
-                      refreshPhase: RefreshPhase,
-                      scanRoots: [String],
-                      accessWarning: String?,
-                      refreshFailureMessage: String?,
-                      persistenceState: SharedSnapshotPersistenceState = .committed) -> RepositoryEmptyState {
+    static func build(
+        lastScanAt: Date?,
+        refreshPhase: RefreshPhase,
+        scanRoots: [String],
+        accessWarning: String?,
+        refreshFailureMessage: String?,
+        persistenceState: SharedSnapshotPersistenceState = .committed
+    ) -> RepositoryEmptyState {
         if scanRoots.isEmpty {
             return RepositoryEmptyState(
                 title: "没有可用的扫描目录",
@@ -1771,7 +1813,7 @@ enum WidgetScanSummaryStripBuilder {
         var cells = [
             WidgetScanSummaryCell(label: "仓库", value: "\(summary.totalRepositories)", tone: .normal),
             WidgetScanSummaryCell(label: "有改动", value: "\(summary.changedRepositories)", tone: .normal),
-            WidgetScanSummaryCell(label: "处改动", value: "\(summary.totalChangedFiles)", tone: .normal)
+            WidgetScanSummaryCell(label: "处改动", value: "\(summary.totalChangedFiles)", tone: .normal),
         ]
         if summary.errorRepositories > 0 {
             cells.append(
@@ -1832,23 +1874,25 @@ struct AppGroupData: Codable, Equatable {
     /// metadata header gains new mandatory fields.
     let storageFormatVersion: Int?
 
-    init(schemaVersion: Int,
-         generatedAt: String,
-         writtenAt: String?,
-         lastSuccessfulRefreshAt: String? = nil,
-         historySchemaVersion: Int? = nil,
-         historyRecordingEnabled: Bool? = nil,
-         scanSummary: ScanSummary,
-         repositories: [RepositorySnapshot],
-         recentActivityEvents: [ActivityEventSummary]? = nil,
-         repositoryUnavailableSinceByPath: [String: String]? = nil,
-         storageRevision: UInt64 = 0,
-         persistenceState: SharedSnapshotPersistenceState = .committed,
-         pendingItemWidgetSummary: PendingItemWidgetSummary? = nil,
-         isRefreshing: Bool? = nil,
-         discoveryWasIncomplete: Bool? = nil,
-         appVersion: String? = nil,
-         storageFormatVersion: Int? = nil) {
+    init(
+        schemaVersion: Int,
+        generatedAt: String,
+        writtenAt: String?,
+        lastSuccessfulRefreshAt: String? = nil,
+        historySchemaVersion: Int? = nil,
+        historyRecordingEnabled: Bool? = nil,
+        scanSummary: ScanSummary,
+        repositories: [RepositorySnapshot],
+        recentActivityEvents: [ActivityEventSummary]? = nil,
+        repositoryUnavailableSinceByPath: [String: String]? = nil,
+        storageRevision: UInt64 = 0,
+        persistenceState: SharedSnapshotPersistenceState = .committed,
+        pendingItemWidgetSummary: PendingItemWidgetSummary? = nil,
+        isRefreshing: Bool? = nil,
+        discoveryWasIncomplete: Bool? = nil,
+        appVersion: String? = nil,
+        storageFormatVersion: Int? = nil
+    ) {
         self.schemaVersion = schemaVersion
         self.generatedAt = generatedAt
         self.writtenAt = writtenAt
@@ -1880,14 +1924,16 @@ struct AppGroupData: Codable, Equatable {
                 forKey: .persistenceState
             )
         } else {
-            storageRevision = try container.decodeIfPresent(
-                UInt64.self,
-                forKey: .storageRevision
-            ) ?? 0
-            persistenceState = try container.decodeIfPresent(
-                SharedSnapshotPersistenceState.self,
-                forKey: .persistenceState
-            ) ?? .migrated
+            storageRevision =
+                try container.decodeIfPresent(
+                    UInt64.self,
+                    forKey: .storageRevision
+                ) ?? 0
+            persistenceState =
+                try container.decodeIfPresent(
+                    SharedSnapshotPersistenceState.self,
+                    forKey: .persistenceState
+                ) ?? .migrated
         }
         let historySchemaVersion = try container.decodeIfPresent(
             Int.self,
@@ -2234,7 +2280,8 @@ struct AppGroupData: Codable, Equatable {
     ) -> AppGroupData {
         let downgradedRepositories = repositories.map { repository in
             guard repository.resolvedDataSource == .current,
-                  repository.status != .error else {
+                repository.status != .error
+            else {
                 return repository
             }
             return repository.retainingLastSuccessfulData(
@@ -2277,9 +2324,10 @@ struct AppGroupData: Codable, Equatable {
         candidates.reserveCapacity(repositories.count)
         for repository in repositories {
             guard repository.resolvedDataSource == .current,
-                  repository.status != .error,
-                  let timestamp = repository.resolvedLastSuccessfulScanAt,
-                  let date = DateFormatting.date(from: timestamp) else {
+                repository.status != .error,
+                let timestamp = repository.resolvedLastSuccessfulScanAt,
+                let date = DateFormatting.date(from: timestamp)
+            else {
                 return nil
             }
             candidates.append((timestamp, date))
@@ -2509,9 +2557,10 @@ enum RefreshStatusFormatter {
         if snapshot.persistenceState != .committed {
             let successfulRefreshDate = snapshot.lastSuccessfulRefreshAt
                 .flatMap(DateFormatting.date(from:))
-            let detail = successfulRefreshDate.map {
-                "上次完整成功：\(updateLabel(for: $0, now: now)) · 等待再次刷新确认"
-            } ?? "等待再次成功刷新确认"
+            let detail =
+                successfulRefreshDate.map {
+                    "上次完整成功：\(updateLabel(for: $0, now: now)) · 等待再次刷新确认"
+                } ?? "等待再次成功刷新确认"
             switch snapshot.persistenceState {
             case .committed:
                 break
@@ -2523,9 +2572,10 @@ enum RefreshStatusFormatter {
                     basis: "共享快照已完成兼容迁移，但迁移本身不证明仓库数据仍是当前状态。"
                 )
             case .recovered:
-                let recoveredDetail = successfulRefreshDate.map {
-                    "恢复快照待重新扫描确认 · 上次完整成功：\(updateLabel(for: $0, now: now))"
-                } ?? "恢复快照待重新扫描确认"
+                let recoveredDetail =
+                    successfulRefreshDate.map {
+                        "恢复快照待重新扫描确认 · 上次完整成功：\(updateLabel(for: $0, now: now))"
+                    } ?? "恢复快照待重新扫描确认"
                 return SnapshotTrustAssessment(
                     state: .failed,
                     title: "显示恢复数据",
@@ -2552,10 +2602,12 @@ enum RefreshStatusFormatter {
             // 扫描降级但列表内仓库全部可用（例如个别根目录暂不可读）时，
             // 明确给出 degraded 状态而不是退化为按旧 lastSuccessfulAt 判过期。
             if unavailableRepositories.isEmpty {
-                let successfulSuffix = successfulRefreshDate.map {
-                    " · 上次完整成功：\(updateLabel(for: $0, now: now))"
-                } ?? " · 尚无完整成功记录"
-                let detail = hasUnresolvedPaths
+                let successfulSuffix =
+                    successfulRefreshDate.map {
+                        " · 上次完整成功：\(updateLabel(for: $0, now: now))"
+                    } ?? " · 尚无完整成功记录"
+                let detail =
+                    hasUnresolvedPaths
                     ? "部分扫描路径暂无法确认，其余仓库数据可用\(successfulSuffix)"
                     : "部分仓库扫描未能确认，其余仓库数据可用\(successfulSuffix)"
                 return SnapshotTrustAssessment(
@@ -2584,16 +2636,18 @@ enum RefreshStatusFormatter {
             if currentCount > 0 {
                 state = .degraded
                 title = "部分仓库待确认"
-                let successfulSuffix = successfulRefreshDate.map {
-                    " · 上次完整成功：\(updateLabel(for: $0, now: now))"
-                } ?? " · 尚无完整成功记录"
+                let successfulSuffix =
+                    successfulRefreshDate.map {
+                        " · 上次完整成功：\(updateLabel(for: $0, now: now))"
+                    } ?? " · 尚无完整成功记录"
                 detail = "\(unavailableRepositories.count) 个读取失败，\(currentCount) 个已更新\(successfulSuffix)"
             } else if unknownCount == 0 {
                 state = .failed
                 title = "显示上次成功数据"
-                detail = latestSuccessfulDate.map {
-                    "所有仓库状态待确认 · 上次成功刷新：\(updateLabel(for: $0, now: now))"
-                } ?? "所有仓库状态待确认 · 上次成功时间未知"
+                detail =
+                    latestSuccessfulDate.map {
+                        "所有仓库状态待确认 · 上次成功刷新：\(updateLabel(for: $0, now: now))"
+                    } ?? "所有仓库状态待确认 · 上次成功时间未知"
             } else if lastSuccessfulCount == 0 {
                 state = .failed
                 title = "仓库数据未知"
@@ -3185,7 +3239,8 @@ enum DiagnosticsOverviewBuilder {
             diagnostics: diagnostics,
             repositories: repositories
         )
-        let fileSeverity: DiagnosticsSeverity = diagnostics.snapshotExists
+        let fileSeverity: DiagnosticsSeverity =
+            diagnostics.snapshotExists
             ? .normal
             : (isInitialSnapshotMissing ? .warning : .error)
         let readSeverity: DiagnosticsSeverity
@@ -3217,17 +3272,19 @@ enum DiagnosticsOverviewBuilder {
             DiagnosticsStatusItem(
                 id: "shared-read",
                 title: "共享读取",
-                value: diagnostics.sharedDataSnapshot != nil ? "成功" : (diagnostics.sharedDataReadError == nil ? "等待中" : "失败"),
+                value: diagnostics.sharedDataSnapshot != nil
+                    ? "成功" : (diagnostics.sharedDataReadError == nil ? "等待中" : "失败"),
                 detail: diagnostics.sharedDataReadError
                     ?? diagnostics.sharedDataReadAt.map { "最近读回：\(formattedDate($0))" }
                     ?? "启动后还没有完成一次共享快照读回。",
                 nextStep: diagnostics.sharedDataReadError == nil ? nil : "检查数据文件是否可读，再重新执行一次 Rescan。",
                 severity: readSeverity
-            )
+            ),
         ]
 
         let severity = maxSeverity(items.map(\.severity))
-        let summary = items.first(where: { $0.severity == .error })?.detail
+        let summary =
+            items.first(where: { $0.severity == .error })?.detail
             ?? items.first(where: { $0.severity == .warning })?.detail
             ?? "App Group 与共享快照文件当前可访问。"
 
@@ -3267,7 +3324,8 @@ enum DiagnosticsOverviewBuilder {
             DiagnosticsStatusItem(
                 id: "widget-snapshot",
                 title: "Widget 可读快照",
-                value: diagnostics.widgetSnapshot != nil ? "可读取" : (diagnostics.widgetSnapshotReadError == nil ? "等待中" : "读取失败"),
+                value: diagnostics.widgetSnapshot != nil
+                    ? "可读取" : (diagnostics.widgetSnapshotReadError == nil ? "等待中" : "读取失败"),
                 detail: diagnostics.widgetSnapshotReadError
                     ?? diagnostics.widgetSnapshotReadAt.map { "最近读取：\(formattedDate($0))" }
                     ?? "Widget 侧还没有拿到快照。",
@@ -3281,13 +3339,15 @@ enum DiagnosticsOverviewBuilder {
                 detail: diagnostics.validationIssues.isEmpty
                     ? "主 App、共享快照和 Widget 可读快照当前一致。"
                     : diagnostics.validationIssues.joined(separator: " "),
-                nextStep: diagnostics.validationIssues.isEmpty ? nil : "按顺序检查 shared write、widget snapshot 和 reload requested 时间。",
+                nextStep: diagnostics.validationIssues.isEmpty
+                    ? nil : "按顺序检查 shared write、widget snapshot 和 reload requested 时间。",
                 severity: validationSeverity
-            )
+            ),
         ]
 
         let severity = maxSeverity(items.map(\.severity))
-        let summary = items.first(where: { $0.severity == .error })?.detail
+        let summary =
+            items.first(where: { $0.severity == .error })?.detail
             ?? items.first(where: { $0.severity == .warning })?.detail
             ?? "Widget 当前拿到的数据和主 App 一致。"
 
@@ -3313,7 +3373,8 @@ enum DiagnosticsOverviewBuilder {
             snapshotExists: diagnostics.snapshotExists,
             isInitialSnapshotMissing: isInitialSnapshotMissing
         )
-        let triggerSeverity: DiagnosticsSeverity = diagnostics.lastSnapshotStoreTrigger == nil
+        let triggerSeverity: DiagnosticsSeverity =
+            diagnostics.lastSnapshotStoreTrigger == nil
             ? (isInitialSnapshotMissing ? .warning : .normal)
             : .normal
         let reloadSeverity = severity(for: diagnostics.lastWidgetReloadState)
@@ -3329,7 +3390,8 @@ enum DiagnosticsOverviewBuilder {
                         snapshotExists: diagnostics.snapshotExists,
                         isInitialSnapshotMissing: isInitialSnapshotMissing
                     ),
-                nextStep: diagnostics.lastSnapshotStoreState == .failed ? "先执行 Refresh Data，再检查 shared write 和 validation。" : nil,
+                nextStep: diagnostics.lastSnapshotStoreState == .failed
+                    ? "先执行 Refresh Data，再检查 shared write 和 validation。" : nil,
                 severity: storeSeverity
             ),
             DiagnosticsStatusItem(
@@ -3352,11 +3414,12 @@ enum DiagnosticsOverviewBuilder {
                     ? "如果你预期桌面立刻变化，可手动执行 Refresh Data 再观察 reload requested 时间。"
                     : nil,
                 severity: reloadSeverity
-            )
+            ),
         ]
 
         let severity = maxSeverity(items.map(\.severity))
-        let summary = items.first(where: { $0.severity == .error })?.detail
+        let summary =
+            items.first(where: { $0.severity == .error })?.detail
             ?? items.first(where: { $0.severity == .warning })?.detail
             ?? "Snapshot Store 最近一次写入、校验和 Widget reload 决策都已记录。"
 
@@ -3412,11 +3475,12 @@ enum DiagnosticsOverviewBuilder {
                 detail: latestErrorMessage(diagnostics: diagnostics) ?? "当前没有新的错误原因。",
                 nextStep: latestErrorMessage(diagnostics: diagnostics) == nil ? nil : "如果问题已经消失，再执行一次 Rescan 确认异常不会复现。",
                 severity: latestErrorMessage(diagnostics: diagnostics) == nil ? .normal : .warning
-            )
+            ),
         ]
 
         let severity = maxSeverity(items.map(\.severity))
-        let summary = items.first(where: { $0.severity == .error })?.detail
+        let summary =
+            items.first(where: { $0.severity == .error })?.detail
             ?? items.first(where: { $0.severity == .warning })?.detail
             ?? "最近一次扫描成功，仓库识别正常。"
 
@@ -3643,10 +3707,13 @@ enum WidgetDataTrustBuilder {
             diagnostics: diagnostics,
             repositories: repositories
         )
-        let snapshotExistsSeverity: DiagnosticsSeverity = diagnostics.snapshotExists ? .normal : (isInitialSnapshotMissing ? .warning : .error)
-        let snapshotReadableSeverity: DiagnosticsSeverity = diagnostics.snapshotReadable ? .normal : (isInitialSnapshotMissing ? .warning : .error)
+        let snapshotExistsSeverity: DiagnosticsSeverity =
+            diagnostics.snapshotExists ? .normal : (isInitialSnapshotMissing ? .warning : .error)
+        let snapshotReadableSeverity: DiagnosticsSeverity =
+            diagnostics.snapshotReadable ? .normal : (isInitialSnapshotMissing ? .warning : .error)
         let snapshotWritableSeverity: DiagnosticsSeverity = diagnostics.snapshotWritable ? .normal : .error
-        let snapshotDecodableSeverity: DiagnosticsSeverity = diagnostics.snapshotDecodable ? .normal : (isInitialSnapshotMissing ? .warning : .error)
+        let snapshotDecodableSeverity: DiagnosticsSeverity =
+            diagnostics.snapshotDecodable ? .normal : (isInitialSnapshotMissing ? .warning : .error)
         let freshnessSeverity = severity(for: widgetTrust.state)
         let consistencySeverity = diagnostics.validationIssues.isEmpty ? DiagnosticsSeverity.normal : .error
 
@@ -3703,9 +3770,10 @@ enum WidgetDataTrustBuilder {
                 detail: diagnostics.validationIssues.isEmpty
                     ? "主 App、共享快照和 Widget 当前看到的是同一份数据。"
                     : diagnostics.validationIssues.joined(separator: " "),
-                nextStep: diagnostics.validationIssues.isEmpty ? nil : "先看 shared write、widget snapshot 和 reload requested 的时间是否连续成功。",
+                nextStep: diagnostics.validationIssues.isEmpty
+                    ? nil : "先看 shared write、widget snapshot 和 reload requested 的时间是否连续成功。",
                 severity: consistencySeverity
-            )
+            ),
         ]
     }
 
@@ -3727,7 +3795,8 @@ enum WidgetDataTrustBuilder {
             || diagnostics.sharedDataReadError != nil
             || diagnostics.sharedDataWriteError != nil
             || diagnostics.widgetSnapshotReadError != nil
-            || !diagnostics.validationIssues.isEmpty {
+            || !diagnostics.validationIssues.isEmpty
+        {
             return .error
         }
 
@@ -3835,7 +3904,7 @@ enum WidgetDataTrustBuilder {
             return [
                 "先检查 DevPulse 与 Widget Extension 是否使用同一个 Team 和 `group.local.devpulse`。",
                 "修正 Signing / App Group 后执行 Refresh Data，确认共享容器路径重新出现。",
-                "如果仍然不可用，清理构建目录并重装 App。"
+                "如果仍然不可用，清理构建目录并重装 App。",
             ]
         }
 
@@ -3844,13 +3913,13 @@ enum WidgetDataTrustBuilder {
                 return [
                     "先执行一次 Rescan Now，让主 App 重新发现仓库并生成共享快照。",
                     "如果还是缺失，检查扫描目录是否指向真实仓库根目录。",
-                    "若目录正常但快照仍未生成，再检查 App Group / Signing。"
+                    "若目录正常但快照仍未生成，再检查 App Group / Signing。",
                 ]
             }
             return [
                 "先执行 Refresh Data，把当前扫描结果写入共享快照。",
                 "如果仍未生成，再检查 Diagnostics 里的 shared write、widget snapshot 和 App Group 状态。",
-                "如仍异常，再执行一次重新扫描确认仓库结果能否稳定写入。"
+                "如仍异常，再执行一次重新扫描确认仓库结果能否稳定写入。",
             ]
         }
 
@@ -3858,7 +3927,7 @@ enum WidgetDataTrustBuilder {
             return [
                 "执行 Refresh Data，再看 shared read 是否恢复成功。",
                 "如果仍然读取失败，检查 App Group 容器路径与签名是否一致。",
-                "必要时清理构建目录并重装 App，让共享容器重新建立。"
+                "必要时清理构建目录并重装 App，让共享容器重新建立。",
             ]
         }
 
@@ -3866,7 +3935,7 @@ enum WidgetDataTrustBuilder {
             return [
                 "先执行 Refresh Data，确认主 App 能重新写入共享快照。",
                 "如果写入仍失败，检查 App Group entitlement、签名和容器写权限。",
-                "必要时清理构建目录并重装 App。"
+                "必要时清理构建目录并重装 App。",
             ]
         }
 
@@ -3874,7 +3943,7 @@ enum WidgetDataTrustBuilder {
             return [
                 "先执行 Refresh Data，让当前版本的 App 重写共享快照。",
                 "如果仍无法解码，清理构建目录并同时重建 App 与 Widget。",
-                "确认 App 与 Widget 使用同一份 schema 后再重新扫描。"
+                "确认 App 与 Widget 使用同一份 schema 后再重新扫描。",
             ]
         }
 
@@ -3882,7 +3951,7 @@ enum WidgetDataTrustBuilder {
             return [
                 "先执行 Refresh Data，确认 shared write 和 reload requested 都更新成功。",
                 "如果 Widget 仍然读取失败，移除桌面上的旧 Widget 后重新添加。",
-                "如仍异常，再检查 Signing / App Group 并清理构建目录。"
+                "如仍异常，再检查 Signing / App Group 并清理构建目录。",
             ]
         }
 
@@ -3890,7 +3959,7 @@ enum WidgetDataTrustBuilder {
             return [
                 "先对照 shared write、widget snapshot 和 reload requested 的时间，确认链路在哪一步断开。",
                 "执行 Refresh Data，观察一致性错误是否消失。",
-                "如果仍不一致，移除旧 Widget 并重新添加，再重新扫描确认。"
+                "如果仍不一致，移除旧 Widget 并重新添加，再重新扫描确认。",
             ]
         }
 
@@ -3901,13 +3970,13 @@ enum WidgetDataTrustBuilder {
             return [
                 "Widget 当前正等待刷新；先执行 Refresh Data，再重新判断仓库状态。",
                 "如果刷新后仍然过期，检查 Widget reload requested 是否更新。",
-                "如桌面仍不变，可移除旧 Widget 后重新添加。"
+                "如桌面仍不变，可移除旧 Widget 后重新添加。",
             ]
         case .unknown, .failed:
             return [
                 "先执行 Refresh Data，补齐 generatedAt / writtenAt 与 reload requested。",
                 "如果仍无法确认，再检查 Diagnostics 中的共享快照与 Widget 读取结果。",
-                "必要时清理构建目录并重建 App 与 Widget。"
+                "必要时清理构建目录并重建 App 与 Widget。",
             ]
         }
     }
@@ -4096,7 +4165,8 @@ enum AppGroupStoreError: LocalizedError, Equatable {
         case .crossProcessWriteDetected(let observed, let actual):
             // 中立描述：磁盘版本与本轮观察值不一致（可能更新，也可能是外部删除/
             // 恢复导致回退），两边都要点名。
-            return "Cross-process write conflict: on-disk revision \(actual) does not match the observed revision \(observed)."
+            return
+                "Cross-process write conflict: on-disk revision \(actual) does not match the observed revision \(observed)."
         }
     }
 }
@@ -4123,11 +4193,11 @@ enum DataFreshnessState: Equatable, Sendable {
 
     var label: String {
         switch self {
-        case .normal:    return "正常"
+        case .normal: return "正常"
         case .refreshing: return "刷新中"
-        case .stale:     return "数据过期"
-        case .degraded:  return "读取降级"
-        case .failed:    return "读取失败"
+        case .stale: return "数据过期"
+        case .degraded: return "读取降级"
+        case .failed: return "读取失败"
         }
     }
 
@@ -4232,7 +4302,6 @@ enum DataFreshnessBuilder {
         }
     }
 
-
 }
 
 // MARK: - Scan-location toggle
@@ -4253,9 +4322,11 @@ struct ScanLocationConfiguration: Codable, Equatable {
     var enabledBuiltInPaths: Set<String>
     var customDirectories: [CustomScanDirectory]
 
-    init(version: Int = ScanLocationConfiguration.currentVersion,
-         enabledBuiltInPaths: Set<String>,
-         customDirectories: [CustomScanDirectory]) {
+    init(
+        version: Int = ScanLocationConfiguration.currentVersion,
+        enabledBuiltInPaths: Set<String>,
+        customDirectories: [CustomScanDirectory]
+    ) {
         self.version = version
         self.enabledBuiltInPaths = enabledBuiltInPaths
         self.customDirectories = customDirectories
@@ -4290,7 +4361,8 @@ struct CustomScanDirectory: Identifiable, Codable, Equatable {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         let decodedPath = try container.decode(String.self, forKey: .path)
         path = decodedPath
-        id = try container.decodeIfPresent(String.self, forKey: .id)
+        id =
+            try container.decodeIfPresent(String.self, forKey: .id)
             ?? RepositoryIdentity.id(for: decodedPath)
         bookmarkData = try container.decodeIfPresent(Data.self, forKey: .bookmarkData)
     }

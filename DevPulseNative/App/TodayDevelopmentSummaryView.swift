@@ -87,7 +87,7 @@ struct TodayDevelopmentSummaryView: View {
             columns: [
                 GridItem(.flexible(), spacing: 10),
                 GridItem(.flexible(), spacing: 10),
-                GridItem(.flexible(), spacing: 10)
+                GridItem(.flexible(), spacing: 10),
             ],
             alignment: .leading,
             spacing: 10
@@ -272,12 +272,14 @@ struct TodayDevelopmentSummaryView: View {
                 VStack(alignment: .trailing, spacing: 2) {
                     Text("\(project.activityCount) 次变化")
                         .font(.subheadline.weight(.semibold))
-                    Text(DailyDevelopmentSummaryPresentationBuilder.trendValueLabel(
-                        for: project.trend,
-                        unit: .count
-                    ))
-                        .font(.caption2)
-                        .foregroundStyle(trendColor(project.trend))
+                    Text(
+                        DailyDevelopmentSummaryPresentationBuilder.trendValueLabel(
+                            for: project.trend,
+                            unit: .count
+                        )
+                    )
+                    .font(.caption2)
+                    .foregroundStyle(trendColor(project.trend))
                 }
             }
             .padding(.vertical, 2)

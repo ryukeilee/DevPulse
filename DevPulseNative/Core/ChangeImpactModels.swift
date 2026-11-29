@@ -158,10 +158,10 @@ struct AffectedModule: Codable, Equatable, Identifiable, Sendable {
     let kind: ModuleKind
     let changeCount: Int
     let categoryBreakdown: [ChangeCategory: Int]
-    let directChanges: [String]    // file paths directly changed
-    let propagatedFrom: [String]   // module IDs that propagated to this one
+    let directChanges: [String]  // file paths directly changed
+    let propagatedFrom: [String]  // module IDs that propagated to this one
     let confidence: ImpactConfidence
-    let evidence: [String]         // Human-readable evidence strings
+    let evidence: [String]  // Human-readable evidence strings
 
     /// Unique identifier within the analysis scope.
     var stableID: String { "module-\(repositoryID)-\(id)" }
@@ -226,18 +226,18 @@ struct ImpactEdge: Codable, Equatable, Identifiable, Sendable {
     let id: String
     let fromModuleID: String
     let toModuleID: String
-    let via: [String]              // file paths establishing the dependency
+    let via: [String]  // file paths establishing the dependency
     let kind: DependencyKind
-    let weight: Double             // 0-1 scale
+    let weight: Double  // 0-1 scale
 }
 
 enum DependencyKind: String, Codable, Equatable, Sendable {
-    case `import`        // Swift import statement
-    case targetDependency // Xcode target dependency
-    case packageDependency // SwiftPM package dependency
-    case workspaceMember // Same workspace membership
-    case fileReference   // File-level reference
-    case inferred        // Heuristic-based inference
+    case `import`  // Swift import statement
+    case targetDependency  // Xcode target dependency
+    case packageDependency  // SwiftPM package dependency
+    case workspaceMember  // Same workspace membership
+    case fileReference  // File-level reference
+    case inferred  // Heuristic-based inference
 
     var displayName: String {
         switch self {
@@ -260,9 +260,9 @@ struct BaselineState: Codable, Equatable, Sendable {
     let baselineExists: Bool
     let baselineRewritten: Bool
     let baselineUnavailableSince: String?  // ISO8601
-    let lastValidAnalysisID: String?       // retained analysis when baseline is unavailable
-    let degradedAt: String?                // ISO8601 when degradation started
-    let recoveredAt: String?               // ISO8601 when recovery happened
+    let lastValidAnalysisID: String?  // retained analysis when baseline is unavailable
+    let degradedAt: String?  // ISO8601 when degradation started
+    let recoveredAt: String?  // ISO8601 when recovery happened
     let degradationReason: String?
 
     var isDegraded: Bool {
@@ -354,7 +354,7 @@ struct ReadinessSignal: Codable, Equatable, Identifiable, Sendable {
     let level: ReleaseReadinessLevel
     let title: String
     let explanation: String
-    let evidence: [String]        // Drill-down: specific files, commits, or states
+    let evidence: [String]  // Drill-down: specific files, commits, or states
     let sourceRepositoryID: String?
 
     var systemImage: String { kind.systemImage }
@@ -404,7 +404,7 @@ struct ReleaseReadiness: Codable, Equatable, Sendable {
     let signals: [ReadinessSignal]
     let summary: String
     let primaryExplanation: String
-    let assessedAt: String       // ISO8601
+    let assessedAt: String  // ISO8601
     let isFromCache: Bool
 
     var blockingSignals: [ReadinessSignal] {
@@ -429,7 +429,7 @@ struct ChangeImpactSnapshot: Codable, Equatable, Sendable {
     let repositoryID: String
     let repositoryPath: String
     let analysisVersion: Int
-    let analyzedAt: String          // ISO8601
+    let analyzedAt: String  // ISO8601
     let baselineState: BaselineState
     let changes: [ChangeEntry]
     let modules: [AffectedModule]
@@ -437,7 +437,7 @@ struct ChangeImpactSnapshot: Codable, Equatable, Sendable {
     let scope: ChangeScope
     let releaseReadiness: ReleaseReadiness?
     let categoryBreakdown: [ChangeCategory: Int]
-    let repositoryHealthSnapshot: String? // JSON-serialized health at analysis time
+    let repositoryHealthSnapshot: String?  // JSON-serialized health at analysis time
     let diagnostics: AnalysisDiagnostics?
     let isFromCache: Bool
 
@@ -531,7 +531,7 @@ struct CommitLogEntry: Codable, Equatable, Sendable {
     let summary: String
     let authorName: String
     let authorEmail: String
-    let committedAt: String   // ISO8601
+    let committedAt: String  // ISO8601
     let filesChanged: [String]
     let insertions: Int
     let deletions: Int
@@ -545,13 +545,13 @@ struct AnalysisCacheMetadata: Codable, Equatable {
     let analysisID: String
     let repositoryID: String
     let analyzedAt: String
-    let changedFileHash: String   // hash of changed file paths + statuses
-    let baselineHash: String?     // hash of baseline commit + branch
-    let dependencyHash: String?   // hash of project file contents
+    let changedFileHash: String  // hash of changed file paths + statuses
+    let baselineHash: String?  // hash of baseline commit + branch
+    let dependencyHash: String?  // hash of project file contents
     let generation: UInt64
     let hitCount: Int
     let ttlSeconds: TimeInterval
-    let expiresAt: String         // ISO8601
+    let expiresAt: String  // ISO8601
     let schemaVersion: Int
 }
 
@@ -640,12 +640,12 @@ struct AnalysisRequest: Codable, Equatable, Sendable {
 struct AnalysisRunResult: Codable, Equatable, Sendable {
     let requestID: String
     let completedAt: String
-    let snapshots: [String: ChangeImpactSnapshot]       // repoID -> snapshot
+    let snapshots: [String: ChangeImpactSnapshot]  // repoID -> snapshot
     let workspaceAnalyses: [String: WorkspaceImpactAnalysis]
     let overallDiagnostics: AnalysisDiagnostics
     let wasCancelled: Bool
     let timedOut: Bool
-    let errors: [String: String]                        // repoID -> error message
+    let errors: [String: String]  // repoID -> error message
 }
 
 // MARK: - Manifest file types for dependency inference
@@ -701,21 +701,22 @@ enum ManifestFileKind: String, Codable, Equatable, Sendable {
 struct InvalidationKey: Codable, Equatable, Hashable, Sendable {
     let repositoryID: String
     let currentBranchHash: String
-    let statusHash: String          // hash of status (changed file count, etc.)
-    let modifiedFilesHash: String   // hash of modified file paths
+    let statusHash: String  // hash of status (changed file count, etc.)
+    let modifiedFilesHash: String  // hash of modified file paths
     let lastCommitHash: String?
     let baselineHash: String?
-    let manifestHash: String?       // hash of manifest file contents
+    let manifestHash: String?  // hash of manifest file contents
 
     static func compute(for repository: ChangeCollectionInput) -> InvalidationKey {
-        let statusHash = InvalidationKey.simpleHash([
-            repository.status.rawValue,
-            String(repository.modifiedFiles.count),
-            String(repository.addedFiles.count),
-            String(repository.deletedFiles.count),
-            String(repository.untrackedFiles.count),
-            String(repository.conflictedFiles.count)
-        ].joined(separator: "|"))
+        let statusHash = InvalidationKey.simpleHash(
+            [
+                repository.status.rawValue,
+                String(repository.modifiedFiles.count),
+                String(repository.addedFiles.count),
+                String(repository.deletedFiles.count),
+                String(repository.untrackedFiles.count),
+                String(repository.conflictedFiles.count),
+            ].joined(separator: "|"))
 
         let modifiedHash = InvalidationKey.simpleHash(
             repository.modifiedFiles.sorted().joined(separator: ",")

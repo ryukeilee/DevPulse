@@ -197,7 +197,7 @@ actor ChangeImpactEngine {
             repositoryPath: snapshot.path,
             branch: snapshot.branch,
             status: snapshot.status,
-            modifiedFiles: [],      // Would come from detailed git status
+            modifiedFiles: [],  // Would come from detailed git status
             addedFiles: [],
             deletedFiles: [],
             untrackedFiles: [],

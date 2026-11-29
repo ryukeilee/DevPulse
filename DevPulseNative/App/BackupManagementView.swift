@@ -466,7 +466,9 @@ struct RestorePreviewView: View {
             Button("取消", role: .cancel) {}
         } message: {
             if let result = precheckResult {
-                Text("将恢复 \(result.entriesToCreate.count + result.entriesToOverwrite.count + result.entriesToMerge.count) 项数据，跳过 \(result.entriesToSkip.count) 项。当前数据将被覆盖。")
+                Text(
+                    "将恢复 \(result.entriesToCreate.count + result.entriesToOverwrite.count + result.entriesToMerge.count) 项数据，跳过 \(result.entriesToSkip.count) 项。当前数据将被覆盖。"
+                )
             }
         }
     }
@@ -646,7 +648,8 @@ final class BackupViewModel: ObservableObject {
             guard self != nil else { return }
             let result = manager.verifyIntegrity(backupID: backupID, config: config)
             let title = result.overallIntegrity ? "完整性验证通过" : "完整性验证失败"
-            let message = result.overallIntegrity
+            let message =
+                result.overallIntegrity
                 ? "备份 \(backupID) 所有文件完整且校验一致。"
                 : result.errors.joined(separator: "\n")
             Task { @MainActor [weak self] in
@@ -775,6 +778,6 @@ final class BackupViewModel: ObservableObject {
     }
 
     private func gatherCurrentStores() -> [BackupStoreType: (data: Data, schemaVersion: Int)] {
-        [:] // Will be wired with actual store data
+        [:]  // Will be wired with actual store data
     }
 }

@@ -143,18 +143,18 @@ struct ScanConfigSanitizationTests {
     @Test("Decoded negative values are clamped")
     func decoderClampsNegatives() throws {
         let json = """
-        {
-            "enabledBuiltInPaths": [],
-            "customPaths": [],
-            "maxDepth": -2,
-            "changedPreviewLimit": -1,
-            "maxConcurrentGitOps": -5,
-            "gitCommandTimeout": -3.0,
-            "scanTimeout": -10.0,
-            "slowReposkipSeconds": 600,
-            "activeRepoThreshold": -1
-        }
-        """.data(using: .utf8)!
+            {
+                "enabledBuiltInPaths": [],
+                "customPaths": [],
+                "maxDepth": -2,
+                "changedPreviewLimit": -1,
+                "maxConcurrentGitOps": -5,
+                "gitCommandTimeout": -3.0,
+                "scanTimeout": -10.0,
+                "slowReposkipSeconds": 600,
+                "activeRepoThreshold": -1
+            }
+            """.data(using: .utf8)!
         let decoded = try JSONDecoder().decode(ScanConfig.self, from: json)
         #expect(decoded.maxDepth == 0)
         #expect(decoded.changedPreviewLimit == 0)
@@ -167,18 +167,18 @@ struct ScanConfigSanitizationTests {
     @Test("Decoded NaN/Infinity values are clamped")
     func decoderClampsNonFinite() throws {
         let json = """
-        {
-            "enabledBuiltInPaths": [],
-            "customPaths": [],
-            "maxDepth": 2,
-            "changedPreviewLimit": 5,
-            "maxConcurrentGitOps": 3,
-            "gitCommandTimeout": 0.3,
-            "scanTimeout": 0.8,
-            "slowReposkipSeconds": 600,
-            "activeRepoThreshold": 5
-        }
-        """.data(using: .utf8)!
+            {
+                "enabledBuiltInPaths": [],
+                "customPaths": [],
+                "maxDepth": 2,
+                "changedPreviewLimit": 5,
+                "maxConcurrentGitOps": 3,
+                "gitCommandTimeout": 0.3,
+                "scanTimeout": 0.8,
+                "slowReposkipSeconds": 600,
+                "activeRepoThreshold": 5
+            }
+            """.data(using: .utf8)!
         // JSONDecoder cannot represent NaN/Infinity in JSON, so this just
         // validates that a rapid-low-timeout decode roundtrip produces
         // the exact values we expect (preserving low test configuration).
@@ -190,18 +190,18 @@ struct ScanConfigSanitizationTests {
     @Test("Decoded huge values are clamped")
     func decoderClampsHuge() throws {
         let json = """
-        {
-            "enabledBuiltInPaths": [],
-            "customPaths": [],
-            "maxDepth": 9999,
-            "changedPreviewLimit": 9999,
-            "maxConcurrentGitOps": 9999,
-            "gitCommandTimeout": 9999,
-            "scanTimeout": 9999,
-            "slowReposkipSeconds": 9999,
-            "activeRepoThreshold": 9999
-        }
-        """.data(using: .utf8)!
+            {
+                "enabledBuiltInPaths": [],
+                "customPaths": [],
+                "maxDepth": 9999,
+                "changedPreviewLimit": 9999,
+                "maxConcurrentGitOps": 9999,
+                "gitCommandTimeout": 9999,
+                "scanTimeout": 9999,
+                "slowReposkipSeconds": 9999,
+                "activeRepoThreshold": 9999
+            }
+            """.data(using: .utf8)!
         let decoded = try JSONDecoder().decode(ScanConfig.self, from: json)
         #expect(decoded.maxDepth == 64)
         #expect(decoded.changedPreviewLimit == 100)
@@ -242,8 +242,9 @@ struct RepositoryIdentityCanonicalPathEmptyTests {
     @Test("non-empty paths still resolve normally")
     func normalPaths() {
         let tilde = RepositoryIdentity.canonicalPath("~")
-        #expect(tilde.hasPrefix("/"),
-                "tilde should resolve to a real home directory")
+        #expect(
+            tilde.hasPrefix("/"),
+            "tilde should resolve to a real home directory")
 
         let absolute = RepositoryIdentity.canonicalPath("/tmp")
         #expect(absolute == "/tmp", "absolute path should remain /tmp")
@@ -253,8 +254,9 @@ struct RepositoryIdentityCanonicalPathEmptyTests {
     func emptyPathID() {
         let id = RepositoryIdentity.id(for: "")
         #expect(id.hasPrefix("repo-v1-"))
-        #expect(id == RepositoryIdentity.id(for: "   "),
-                "empty and whitespace should produce the same ID via canonicalPath")
+        #expect(
+            id == RepositoryIdentity.id(for: "   "),
+            "empty and whitespace should produce the same ID via canonicalPath")
     }
 }
 

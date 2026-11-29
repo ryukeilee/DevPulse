@@ -4,7 +4,7 @@ import SwiftUI
 import IOKit.ps
 
 #if canImport(WidgetKit)
-import WidgetKit
+    import WidgetKit
 #endif
 
 // MARK: - Power state
@@ -73,16 +73,18 @@ struct ScanExecutionRequest: Sendable {
     let metrics: ScanMetricsCollector
     let progressHandler: (@Sendable (RefreshProgress) -> Void)?
 
-    init(config: ScanConfig,
-         roots: [String],
-         rootsSignature: String,
-         knownRepositoryPaths: [String],
-         ignoredRepositoryPaths: Set<String> = [],
-         forceRepositoryDiscovery: Bool,
-         previousSnapshot: AppGroupData? = nil,
-         source: ScanRefreshSource = .manual,
-         metrics: ScanMetricsCollector = ScanMetricsCollector(),
-         progressHandler: (@Sendable (RefreshProgress) -> Void)? = nil) {
+    init(
+        config: ScanConfig,
+        roots: [String],
+        rootsSignature: String,
+        knownRepositoryPaths: [String],
+        ignoredRepositoryPaths: Set<String> = [],
+        forceRepositoryDiscovery: Bool,
+        previousSnapshot: AppGroupData? = nil,
+        source: ScanRefreshSource = .manual,
+        metrics: ScanMetricsCollector = ScanMetricsCollector(),
+        progressHandler: (@Sendable (RefreshProgress) -> Void)? = nil
+    ) {
         self.config = config
         self.roots = roots
         self.rootsSignature = rootsSignature
@@ -95,11 +97,15 @@ struct ScanExecutionRequest: Sendable {
         self.progressHandler = progressHandler
     }
 }
-typealias ScanExecution = @Sendable (ScanExecutionRequest) async -> (data: AppGroupData, warnings: [String], discoveredRepositoryPaths: [String])
-typealias RepositoryRetryExecution = @Sendable (
-    _ config: ScanConfig,
-    _ previousSnapshot: RepositorySnapshot
-) async -> RepositorySnapshot?
+typealias ScanExecution =
+    @Sendable (ScanExecutionRequest) async -> (
+        data: AppGroupData, warnings: [String], discoveredRepositoryPaths: [String]
+    )
+typealias RepositoryRetryExecution =
+    @Sendable (
+        _ config: ScanConfig,
+        _ previousSnapshot: RepositorySnapshot
+    ) async -> RepositorySnapshot?
 
 protocol RefreshMeasurementSink: Sendable {
     func record(name: String, duration: TimeInterval, calls: Int)
@@ -109,15 +115,16 @@ private struct DeferredScanRefresh {
     let forceRepositoryDiscovery: Bool
     let source: ScanRefreshSource
 
-    func merging(forceRepositoryDiscovery: Bool,
-                 source: ScanRefreshSource) -> DeferredScanRefresh {
+    func merging(
+        forceRepositoryDiscovery: Bool,
+        source: ScanRefreshSource
+    ) -> DeferredScanRefresh {
         DeferredScanRefresh(
             forceRepositoryDiscovery: self.forceRepositoryDiscovery || forceRepositoryDiscovery,
             source: self.source.rawValue >= source.rawValue ? self.source : source
         )
     }
 }
-
 
 /// Coalesces scan refresh requests without retaining UI or scanner state.
 struct ScanRefreshCoordinator {
@@ -126,9 +133,11 @@ struct ScanRefreshCoordinator {
         let forceRepositoryDiscovery: Bool
         let source: ScanRefreshSource
 
-        init(signature: String,
-             forceRepositoryDiscovery: Bool,
-             source: ScanRefreshSource = .manual) {
+        init(
+            signature: String,
+            forceRepositoryDiscovery: Bool,
+            source: ScanRefreshSource = .manual
+        ) {
             self.signature = signature
             self.forceRepositoryDiscovery = forceRepositoryDiscovery
             self.source = source
@@ -152,9 +161,11 @@ struct ScanRefreshCoordinator {
     var isRunningCancelled: Bool { running != nil && runningWasCancelled }
 
     @discardableResult
-    mutating func request(signature: String,
-                          forceRepositoryDiscovery: Bool,
-                          source: ScanRefreshSource = .manual) -> Bool {
+    mutating func request(
+        signature: String,
+        forceRepositoryDiscovery: Bool,
+        source: ScanRefreshSource = .manual
+    ) -> Bool {
         let incoming = Request(
             signature: signature,
             forceRepositoryDiscovery: forceRepositoryDiscovery,
@@ -168,7 +179,8 @@ struct ScanRefreshCoordinator {
 
             if let scheduled {
                 if scheduled.signature == signature,
-                   scheduled.preservesSuccessorForMatchingRun {
+                    scheduled.preservesSuccessorForMatchingRun
+                {
                     // A normal duplicate must not erase a forced or lifecycle
                     // recovery successor that was already retained.
                     return false
@@ -211,8 +223,10 @@ struct ScanRefreshCoordinator {
     }
 
     @discardableResult
-    mutating func requestForced(signature: String,
-                                source: ScanRefreshSource = .manual) -> Bool {
+    mutating func requestForced(
+        signature: String,
+        source: ScanRefreshSource = .manual
+    ) -> Bool {
         request(
             signature: signature,
             forceRepositoryDiscovery: true,
@@ -225,8 +239,10 @@ struct ScanRefreshCoordinator {
         runningWasCancelled = true
     }
 
-    mutating func retainOnlyRecovery(signature: String,
-                                     forceRepositoryDiscovery: Bool = false) {
+    mutating func retainOnlyRecovery(
+        signature: String,
+        forceRepositoryDiscovery: Bool = false
+    ) {
         scheduled = Request(
             signature: signature,
             forceRepositoryDiscovery: forceRepositoryDiscovery,
@@ -283,17 +299,21 @@ struct ScanRefreshCoordinator {
         return true
     }
 
-    private func dominantSource(_ lhs: ScanRefreshSource,
-                                _ rhs: ScanRefreshSource) -> ScanRefreshSource {
+    private func dominantSource(
+        _ lhs: ScanRefreshSource,
+        _ rhs: ScanRefreshSource
+    ) -> ScanRefreshSource {
         lhs.rawValue >= rhs.rawValue ? lhs : rhs
     }
 }
 
 enum ScanSchedulerPolicy {
-    static func migratedBuiltInPaths(configWasLoaded: Bool,
-                                     configuredBuiltIns: Set<String>,
-                                     directoryBuiltIns: Set<String>,
-                                     defaultBuiltIns: Set<String>) -> Set<String> {
+    static func migratedBuiltInPaths(
+        configWasLoaded: Bool,
+        configuredBuiltIns: Set<String>,
+        directoryBuiltIns: Set<String>,
+        defaultBuiltIns: Set<String>
+    ) -> Set<String> {
         if configWasLoaded { return configuredBuiltIns }
         return directoryBuiltIns.isEmpty ? defaultBuiltIns : directoryBuiltIns
     }
@@ -302,9 +322,11 @@ enum ScanSchedulerPolicy {
         let forceRepositoryDiscovery: Bool
     }
 
-    static func startupRefreshDecision(snapshotIsFresh: Bool,
-                                       currentRootsSignature: String,
-                                       lastDiscoveryRootsSignature: String?) -> StartupRefreshDecision {
+    static func startupRefreshDecision(
+        snapshotIsFresh: Bool,
+        currentRootsSignature: String,
+        lastDiscoveryRootsSignature: String?
+    ) -> StartupRefreshDecision {
         let rootsChanged = currentRootsSignature != (lastDiscoveryRootsSignature ?? "")
         return StartupRefreshDecision(
             shouldRefreshImmediately: !snapshotIsFresh || rootsChanged,
@@ -312,9 +334,11 @@ enum ScanSchedulerPolicy {
         )
     }
 
-    static func shouldRefreshForLifecycle(lastSuccessfulRefreshAt: Date?,
-                                          refreshPhase: RefreshPhase,
-                                          now: Date = Date()) -> Bool {
+    static func shouldRefreshForLifecycle(
+        lastSuccessfulRefreshAt: Date?,
+        refreshPhase: RefreshPhase,
+        now: Date = Date()
+    ) -> Bool {
         if refreshPhase == .failure || refreshPhase == .degraded {
             return true
         }
@@ -337,10 +361,11 @@ enum ScanSchedulerPolicy {
         let canonicalRoot = rootPath.map(RepositoryIdentity.canonicalPath)
         return repositories.filter { repository in
             if let canonicalRoot,
-               !RepositoryIdentity.isSameOrDescendantPath(
-                   repository.path,
-                   of: canonicalRoot
-               ) {
+                !RepositoryIdentity.isSameOrDescendantPath(
+                    repository.path,
+                    of: canonicalRoot
+                )
+            {
                 return false
             }
 
@@ -458,10 +483,11 @@ enum ScanSchedulerPolicy {
         now: Date = Date()
     ) -> WakeRefreshDecision {
         if refreshPhase == .refreshing,
-           let sleepBeganAt,
-           let refreshStartedAt,
-           refreshStartedAt <= sleepBeganAt,
-           refreshCompletedAt == nil || refreshCompletedAt.map({ $0 < sleepBeganAt }) == true {
+            let sleepBeganAt,
+            let refreshStartedAt,
+            refreshStartedAt <= sleepBeganAt,
+            refreshCompletedAt == nil || refreshCompletedAt.map({ $0 < sleepBeganAt }) == true
+        {
             return WakeRefreshDecision(
                 shouldRefreshImmediately: true,
                 forceRepositoryDiscovery: false,
@@ -518,7 +544,8 @@ enum ScanSchedulerPolicy {
         nextSnapshot: AppGroupData
     ) -> Bool {
         guard previousSnapshot.scanSummary == nextSnapshot.scanSummary,
-              previousSnapshot.repositories.count == nextSnapshot.repositories.count else {
+            previousSnapshot.repositories.count == nextSnapshot.repositories.count
+        else {
             return true
         }
 
@@ -549,10 +576,8 @@ enum ScanSchedulerPolicy {
             && previous.changedFilesPreview == next.changedFilesPreview
             && previous.risk == next.risk
             && previous.resolvedDataSource == next.resolvedDataSource
-            && (
-                previous.resolvedDataSource == .current
-                    || previous.resolvedLastSuccessfulScanAt == next.resolvedLastSuccessfulScanAt
-            )
+            && (previous.resolvedDataSource == .current
+                || previous.resolvedLastSuccessfulScanAt == next.resolvedLastSuccessfulScanAt)
             && previous.lastChangedAt == next.lastChangedAt
             && previous.lastCommitID == next.lastCommitID
             && previous.lastCommitSummary == next.lastCommitSummary
@@ -586,7 +611,7 @@ struct ScanSelfCheckReport {
             "self_check.snapshot_store=\(label(for: snapshotStoreState))",
             "self_check.widget_reload=\(label(for: widgetReloadState))",
             "self_check.repository_count=\(repositoryCount)",
-            "self_check.validation=\(validationIssues.isEmpty ? "pass" : "mismatch")"
+            "self_check.validation=\(validationIssues.isEmpty ? "pass" : "mismatch")",
         ]
 
         if let generatedAt {
@@ -817,13 +842,15 @@ enum ScanRootResolver {
         let deduped = Array(Set(roots)).sorted()
         let warning: String?
         if deduped.isEmpty {
-            warning = warningContext == .settings
+            warning =
+                warningContext == .settings
                 ? "未发现可用的扫描目录。请在 Settings 启用一个默认目录或添加真实的仓库根目录后再刷新。"
                 : "没有找到可用的扫描目录。请在设置中添加一个真实的仓库根目录。"
         } else if containerCount > 0 {
             warning = "检测到沙盒容器路径，已忽略。请把扫描目录改回真实用户目录。"
         } else if inaccessibleCount > 0 {
-            warning = warningContext == .settings
+            warning =
+                warningContext == .settings
                 ? "部分目录权限失效，请在 Settings 重新授权。"
                 : "部分目录权限失效，请在设置中重新授权。"
         } else {
@@ -887,8 +914,10 @@ final class ScanScheduler: ObservableObject {
     @Published var powerState: String = "normal"
 
     /// Helper to compute a health assessment from history store data.
-    func healthAssessment(for repositoryID: String,
-                          repositoryName: String) async -> RepositoryHealthAssessment? {
+    func healthAssessment(
+        for repositoryID: String,
+        repositoryName: String
+    ) async -> RepositoryHealthAssessment? {
         guard let historyStore else { return nil }
         switch historyStore.load(for: repositoryID) {
         case .success(let entries):
@@ -1045,7 +1074,8 @@ final class ScanScheduler: ObservableObject {
         // stay first so a duplicated workspace id still resolves to its
         // unconfirmed entry for the published map, which is the precedence the
         // previous two-call merge produced.
-        let allWorkspaces = workspaces.filter(\.autoSuggestConfirmed)
+        let allWorkspaces =
+            workspaces.filter(\.autoSuggestConfirmed)
             + workspaces.filter { !$0.autoSuggestConfirmed }
         workspaceAggregationGeneration &+= 1
         let generation = workspaceAggregationGeneration
@@ -1057,8 +1087,9 @@ final class ScanScheduler: ObservableObject {
             )
             await MainActor.run { [weak self] in
                 guard let self,
-                      !self.terminating,
-                      self.workspaceAggregationGeneration == generation else { return }
+                    !self.terminating,
+                    self.workspaceAggregationGeneration == generation
+                else { return }
                 self.workspaceAggregations = round.all
             }
             return round
@@ -1213,8 +1244,9 @@ final class ScanScheduler: ObservableObject {
 
             await MainActor.run { [weak self] in
                 guard let self,
-                      !self.terminating,
-                      self.pendingItemEvaluationGeneration == generation else { return }
+                    !self.terminating,
+                    self.pendingItemEvaluationGeneration == generation
+                else { return }
                 let summaryChanged = self.pendingItemWidgetSummary != summary
                 self.pendingItems = savedArchive.items
                 self.pendingItemWidgetSummary = summary
@@ -1235,8 +1267,9 @@ final class ScanScheduler: ObservableObject {
         // add it to the ignored set before marking the item as resolved.
         if action == .cleanupStaleRepository {
             if let item = pendingItems.first(where: { $0.id == itemID }),
-               let repoID = item.repositoryID,
-               let repoPath = lastResult.repositories.first(where: { $0.id == repoID })?.path {
+                let repoID = item.repositoryID,
+                let repoPath = lastResult.repositories.first(where: { $0.id == repoID })?.path
+            {
                 ignoreRepository(path: repoPath)
             }
         }
@@ -1276,8 +1309,9 @@ final class ScanScheduler: ObservableObject {
             let candidates = WorkspaceAutoSuggestEngine.generateCandidates(context: context)
             await MainActor.run { [weak self] in
                 guard let self,
-                      !self.terminating,
-                      self.workspaceSuggestionGeneration == generation else { return }
+                    !self.terminating,
+                    self.workspaceSuggestionGeneration == generation
+                else { return }
                 self.workspaceSuggestionCandidates = candidates
             }
         }
@@ -1408,16 +1442,16 @@ final class ScanScheduler: ObservableObject {
 
     // MARK: - Adaptive interval constants
 
-    private static let baseInterval: TimeInterval = 300       // 5 min
+    private static let baseInterval: TimeInterval = 300  // 5 min
     private static let extendedInterval1: TimeInterval = 600  // 10 min
-    private static let extendedInterval2: TimeInterval = 1200 // 20 min
-    private static let maxInterval: TimeInterval = 1800       // 30 min (AC power)
-    private static let batteryMaxInterval: TimeInterval = 3600 // 60 min (battery)
-    private static let lowPowerBaseInterval: TimeInterval = 900 // 15 min
-    private static let lowPowerMaxInterval: TimeInterval = 7200 // 120 min (low-power mode)
+    private static let extendedInterval2: TimeInterval = 1200  // 20 min
+    private static let maxInterval: TimeInterval = 1800  // 30 min (AC power)
+    private static let batteryMaxInterval: TimeInterval = 3600  // 60 min (battery)
+    private static let lowPowerBaseInterval: TimeInterval = 900  // 15 min
+    private static let lowPowerMaxInterval: TimeInterval = 7200  // 120 min (low-power mode)
     private static let noChangeThreshold1 = 3  // scans w/o change → 10 min
     private static let noChangeThreshold2 = 8  // scans w/o change → 20 min
-    private static let noChangeThreshold3 = 15 // scans w/o change → maxInterval
+    private static let noChangeThreshold3 = 15  // scans w/o change → maxInterval
     private static let refreshCoalescingNanoseconds: UInt64 = 200_000_000
     /// Minimum interval between wake-triggered scan submissions.
     /// Prevents excessive full scans during rapid sleep/wake cycles.
@@ -1427,7 +1461,8 @@ final class ScanScheduler: ObservableObject {
 
     var pinnedRepoIDs: Set<String> {
         get {
-            let raw = AppGroupStore.defaults?
+            let raw =
+                AppGroupStore.defaults?
                 .stringArray(forKey: pinnedKey) ?? []
             return Set(raw)
         }
@@ -1441,42 +1476,47 @@ final class ScanScheduler: ObservableObject {
         RepositoryScope.canonicalPathSet(ignoredRepositories.map(\.path))
     }
 
-    init(commandMode: Bool = false,
-         activityEventStore: ActivityEventStore? = nil,
-         historyStore: RepositoryHistoryStore? = nil,
-         measurementObserver: RefreshMeasurementSink? = nil,
-         scanExecution: @escaping ScanExecution = { request in
-        let engine = RefreshEngine()
+    init(
+        commandMode: Bool = false,
+        activityEventStore: ActivityEventStore? = nil,
+        historyStore: RepositoryHistoryStore? = nil,
+        measurementObserver: RefreshMeasurementSink? = nil,
+        scanExecution: @escaping ScanExecution = { request in
+            let engine = RefreshEngine()
 
-        // Forward progress reports if a handler is set. The for-await loop
-        // runs in its own Task so it does not block execute(). The stream is
-        // finished by the engine on every terminal path; explicit cancellation
-        // below also covers an early scheduler shutdown.
-        var progressTask: Task<Void, Never>?
-        if let handler = request.progressHandler {
-            progressTask = Task {
-                for await progress in engine.progress {
-                    // Stop promptly if the scheduler is shutting down.
-                    guard !Task.isCancelled else { break }
-                    handler(progress)
+            // Forward progress reports if a handler is set. The for-await loop
+            // runs in its own Task so it does not block execute(). The stream is
+            // finished by the engine on every terminal path; explicit cancellation
+            // below also covers an early scheduler shutdown.
+            var progressTask: Task<Void, Never>?
+            if let handler = request.progressHandler {
+                progressTask = Task {
+                    for await progress in engine.progress {
+                        // Stop promptly if the scheduler is shutting down.
+                        guard !Task.isCancelled else { break }
+                        handler(progress)
+                    }
                 }
             }
-        }
 
-        let result = await engine.execute(
-            config: request.config,
-            scanRoots: request.roots,
-            knownRepositoryPaths: request.knownRepositoryPaths,
-            ignoredRepositoryPaths: request.ignoredRepositoryPaths,
-            forceRepositoryDiscovery: request.forceRepositoryDiscovery,
-            previousSnapshot: request.previousSnapshot,
-            source: request.source
-        )
-        // Ensure no forwarding task outlives this scan execution, including
-        // an early cancellation path where the engine may be deallocated later.
-        progressTask?.cancel()
-        return (data: result.data, warnings: result.warnings, discoveredRepositoryPaths: result.discoveredRepositoryPaths)
-    }) {
+            let result = await engine.execute(
+                config: request.config,
+                scanRoots: request.roots,
+                knownRepositoryPaths: request.knownRepositoryPaths,
+                ignoredRepositoryPaths: request.ignoredRepositoryPaths,
+                forceRepositoryDiscovery: request.forceRepositoryDiscovery,
+                previousSnapshot: request.previousSnapshot,
+                source: request.source
+            )
+            // Ensure no forwarding task outlives this scan execution, including
+            // an early cancellation path where the engine may be deallocated later.
+            progressTask?.cancel()
+            return (
+                data: result.data, warnings: result.warnings,
+                discoveredRepositoryPaths: result.discoveredRepositoryPaths
+            )
+        }
+    ) {
         self.scanExecution = scanExecution
         self.repositoryRetryExecution = { config, previousSnapshot in
             await GitRepositoryScanner.retryRepository(
@@ -1487,9 +1527,14 @@ final class ScanScheduler: ObservableObject {
         self.activityEventStore = commandMode ? nil : activityEventStore
         self.measurementObserver = measurementObserver
         self.historyStore = commandMode ? nil : (historyStore ?? RepositoryHistoryStore.live())
-        self.workspaceStore = commandMode ? WorkspaceStore(fileURL: URL(fileURLWithPath: "/dev/null")) : WorkspaceStore.live()
-        self.pendingItemStore = commandMode ? PendingItemStore(fileURL: URL(fileURLWithPath: "/dev/null")) : PendingItemStore.live()
-        self.pendingItemNotificationStore = commandMode ? PendingItemNotificationStore(fileURL: URL(fileURLWithPath: "/dev/null")) : PendingItemNotificationStore.live()
+        self.workspaceStore =
+            commandMode ? WorkspaceStore(fileURL: URL(fileURLWithPath: "/dev/null")) : WorkspaceStore.live()
+        self.pendingItemStore =
+            commandMode ? PendingItemStore(fileURL: URL(fileURLWithPath: "/dev/null")) : PendingItemStore.live()
+        self.pendingItemNotificationStore =
+            commandMode
+            ? PendingItemNotificationStore(fileURL: URL(fileURLWithPath: "/dev/null"))
+            : PendingItemNotificationStore.live()
         if commandMode {
             appGroupAvailable = AppGroupStore.isAvailable
             gitAvailable = ProcessRunner.isGitAvailable()
@@ -1697,11 +1742,13 @@ final class ScanScheduler: ObservableObject {
             if recoveredCount > 0, freshness(at: now) == .fresh {
                 return
             }
-            guard ScanSchedulerPolicy.shouldRefreshForLifecycle(
+            guard
+                ScanSchedulerPolicy.shouldRefreshForLifecycle(
                     lastSuccessfulRefreshAt: lastSuccessfulRefreshAt,
                     refreshPhase: refreshPhase,
                     now: now
-                  ) else {
+                )
+            else {
                 return
             }
             submitScanRequest(
@@ -1717,7 +1764,8 @@ final class ScanScheduler: ObservableObject {
             // suppresses scans when data is fresh, but when stale we still
             // want at most one scan per minimumWakeScanInterval.
             if let lastWakeScanSubmittedAt,
-               now.timeIntervalSince(lastWakeScanSubmittedAt) < Self.minimumWakeScanInterval {
+                now.timeIntervalSince(lastWakeScanSubmittedAt) < Self.minimumWakeScanInterval
+            {
                 return
             }
 
@@ -1758,7 +1806,8 @@ final class ScanScheduler: ObservableObject {
 
         case .pathAvailabilityChanged(let rootPath, let isAvailable):
             if isAvailable,
-               pathRecoveryRequiresDiscovery(under: rootPath) {
+                pathRecoveryRequiresDiscovery(under: rootPath)
+            {
                 submitScanRequest(
                     forceRepositoryDiscovery: true,
                     source: .pathRecovery,
@@ -1775,8 +1824,10 @@ final class ScanScheduler: ObservableObject {
 
     // MARK: - Scan (async, non-blocking)
 
-    func scanNow(forceRepositoryDiscovery: Bool = false,
-                 source: ScanRefreshSource = .manual) {
+    func scanNow(
+        forceRepositoryDiscovery: Bool = false,
+        source: ScanRefreshSource = .manual
+    ) {
         submitScanRequest(
             forceRepositoryDiscovery: forceRepositoryDiscovery,
             source: source
@@ -1853,7 +1904,8 @@ final class ScanScheduler: ObservableObject {
         // repository retries — they need a fresh full scan to supersede
         // stale retry state. All other automatic scans (timer, startup,
         // etc.) wait for in-flight retries to avoid redundant work.
-        let shouldCancelRetries = !request.source.isAutomatic
+        let shouldCancelRetries =
+            !request.source.isAutomatic
             || request.source == .wake
             || request.source == .pathRecovery
         if shouldCancelRetries {
@@ -1869,7 +1921,8 @@ final class ScanScheduler: ObservableObject {
         // the same-signature check would otherwise deduplicate them — after
         // sleep or device reconnection the filesystem state may have changed
         // and the previous in-flight scan result would be stale.
-        let mustForceRequest = request.forceRepositoryDiscovery
+        let mustForceRequest =
+            request.forceRepositoryDiscovery
             || request.source == .wake
             || request.source == .pathRecovery
         let queued: Bool
@@ -1934,7 +1987,8 @@ final class ScanScheduler: ObservableObject {
         invalidatePendingSnapshotSync()
 
         // Write an isRefreshing snapshot so Widget can distinguish a running scan from stale/degraded data.
-        let refreshingSnapshot = lastResult
+        let refreshingSnapshot =
+            lastResult
             .withWrittenAt(DateFormatting.nowISO())
             .withIsRefreshing(true)
         switch AppGroupStore.write(
@@ -1959,7 +2013,8 @@ final class ScanScheduler: ObservableObject {
             // interval is sufficient for showing the loading indicator.
             let now = Date()
             if lastWidgetReloadedAt == nil
-                || now.timeIntervalSince(lastWidgetReloadedAt!) > 5 {
+                || now.timeIntervalSince(lastWidgetReloadedAt!) > 5
+            {
                 lastWidgetReloadedAt = now
                 AppGroupStore.reloadWidgets()
             }
@@ -2050,7 +2105,8 @@ final class ScanScheduler: ObservableObject {
                     self.diagnostics.lastSnapshotStoreDetail =
                         "看门狗已清除残留的刷新标记并回写兜底快照：\(written.repositories.count) 个仓库。"
                     self.diagnostics.lastSnapshotStoreTrigger = "watchdog-timeout"
-                    let writtenAt = written.writtenAt
+                    let writtenAt =
+                        written.writtenAt
                         .flatMap(DateFormatting.date(from:)) ?? Date()
                     self.diagnostics.lastSharedWriteAt = writtenAt
                     self.diagnostics.lastGeneratedAt = written.generatedAt
@@ -2201,13 +2257,15 @@ final class ScanScheduler: ObservableObject {
                     self.recordEvent(.scanFailed, failureMessage)
                     self.lastDiscoveredRepositoryPaths = result.discoveredRepositoryPaths
                     if shouldRediscover,
-                       GitRepositoryScanner.discoveryWasIncomplete(result.warnings) {
-                        self.lastRepositoryDiscoveryAt = ScanSchedulerPolicy
-                            .shouldPreserveDiscoveryScopeAfterIncompleteRefresh(
-                                knownRepositoryPaths: knownRepositoryPaths,
-                                currentScanRootsSignature: rootsSignature,
-                                lastScanRootsSignature: self.lastRepositoryDiscoveryScanRootsSignature
-                            ) ? Date() : nil
+                        GitRepositoryScanner.discoveryWasIncomplete(result.warnings)
+                    {
+                        self.lastRepositoryDiscoveryAt =
+                            ScanSchedulerPolicy
+                                .shouldPreserveDiscoveryScopeAfterIncompleteRefresh(
+                                    knownRepositoryPaths: knownRepositoryPaths,
+                                    currentScanRootsSignature: rootsSignature,
+                                    lastScanRootsSignature: self.lastRepositoryDiscoveryScanRootsSignature
+                                ) ? Date() : nil
                     }
 
                     // 失败汇报保持不变，但本轮快照若早于一次冲突重基，就不再写出去。
@@ -2257,9 +2315,12 @@ final class ScanScheduler: ObservableObject {
                 let pinned = self.applyPins(result.data, using: derivationScope).withDiscoveryWasIncomplete(
                     discoveryWasIncomplete ? true : nil
                 )
-                self.measurementObserver?.record(name: "scheduler_apply_pins", duration: ProcessInfo.processInfo.systemUptime - applyPinsStartedAt, calls: 1)
+                self.measurementObserver?.record(
+                    name: "scheduler_apply_pins", duration: ProcessInfo.processInfo.systemUptime - applyPinsStartedAt,
+                    calls: 1)
                 let completedAt = DateFormatting.date(from: pinned.generatedAt)
-                let isDegraded = pinned.scanSummary.errorRepositories > 0
+                let isDegraded =
+                    pinned.scanSummary.errorRepositories > 0
                     || discoveryWasIncomplete
                 let trustedResult = pinned.withLastSuccessfulRefreshAt(
                     !isDegraded && completedAt != nil
@@ -2272,7 +2333,8 @@ final class ScanScheduler: ObservableObject {
                 )
                 self.warnings = combinedWarnings
                 let hadChanges = self.hadChanges(before: previous, after: trustedResult)
-                let recorded = hadChanges
+                let recorded =
+                    hadChanges
                     ? self.recordActivityEvents(
                         previous: previous,
                         current: trustedResult,
@@ -2303,12 +2365,13 @@ final class ScanScheduler: ObservableObject {
                 self.lastDiscoveredRepositoryPaths = result.discoveredRepositoryPaths
                 if shouldRediscover {
                     if GitRepositoryScanner.discoveryWasIncomplete(result.warnings) {
-                        self.lastRepositoryDiscoveryAt = ScanSchedulerPolicy
-                            .shouldPreserveDiscoveryScopeAfterIncompleteRefresh(
-                                knownRepositoryPaths: knownRepositoryPaths,
-                                currentScanRootsSignature: rootsSignature,
-                                lastScanRootsSignature: self.lastRepositoryDiscoveryScanRootsSignature
-                            ) ? Date() : nil
+                        self.lastRepositoryDiscoveryAt =
+                            ScanSchedulerPolicy
+                                .shouldPreserveDiscoveryScopeAfterIncompleteRefresh(
+                                    knownRepositoryPaths: knownRepositoryPaths,
+                                    currentScanRootsSignature: rootsSignature,
+                                    lastScanRootsSignature: self.lastRepositoryDiscoveryScanRootsSignature
+                                ) ? Date() : nil
                     } else {
                         self.lastRepositoryDiscoveryAt = Date()
                         self.lastRepositoryDiscoveryScanRootsSignature = rootsSignature
@@ -2411,13 +2474,14 @@ final class ScanScheduler: ObservableObject {
         let retryConfig = scanConfigForExecution()
         let maximumRetryCount = min(12, max(1, retryConfig.maxConcurrentGitOps))
         guard !terminating,
-              !isScanning,
-              repositoryRetryDrainTask == nil,
-              !refreshCoordinator.hasWork,
-              repositoryRetryTasks.count < maximumRetryCount,
-              !retryingRepositoryIDs.contains(repositoryID),
-              let previousRepository = lastResult.repositories.first(where: { $0.id == repositoryID }),
-              !requiresRetryState || previousRepository.needsReadRetry else {
+            !isScanning,
+            repositoryRetryDrainTask == nil,
+            !refreshCoordinator.hasWork,
+            repositoryRetryTasks.count < maximumRetryCount,
+            !retryingRepositoryIDs.contains(repositoryID),
+            let previousRepository = lastResult.repositories.first(where: { $0.id == repositoryID }),
+            !requiresRetryState || previousRepository.needsReadRetry
+        else {
             return false
         }
 
@@ -2437,7 +2501,8 @@ final class ScanScheduler: ObservableObject {
 
             await MainActor.run { [weak self] in
                 guard let self,
-                      self.repositoryRetryGeneration == generation else {
+                    self.repositoryRetryGeneration == generation
+                else {
                     return
                 }
 
@@ -2451,18 +2516,21 @@ final class ScanScheduler: ObservableObject {
                 }
 
                 guard !wasCancelled,
-                      var retriedRepository,
-                      let currentRepository = self.lastResult.repositories.first(where: {
-                          $0.id == repositoryID && $0.path == previousRepository.path
-                      }) else {
+                    var retriedRepository,
+                    let currentRepository = self.lastResult.repositories.first(where: {
+                        $0.id == repositoryID && $0.path == previousRepository.path
+                    })
+                else {
                     return
                 }
 
                 // 来源快照已被冲突重基取代时，本轮重试结果不发布；`defer` 照常收尾。
-                guard !self.discardSupersededRound(
-                    capturedSourceEpoch: capturedSourceRebaseEpoch,
-                    phase: .idle
-                ) else { return }
+                guard
+                    !self.discardSupersededRound(
+                        capturedSourceEpoch: capturedSourceRebaseEpoch,
+                        phase: .idle
+                    )
+                else { return }
 
                 retriedRepository.isPinned = currentRepository.isPinned
                 let previousSnapshot = self.lastResult
@@ -2473,10 +2541,12 @@ final class ScanScheduler: ObservableObject {
                 )
                 var unavailableSinceByPath = previousSnapshot.repositoryUnavailableSinceByPath ?? [:]
                 if retriedRepository.resolvedDataSource == .current,
-                   retriedRepository.status != .error {
+                    retriedRepository.status != .error
+                {
                     unavailableSinceByPath[retriedRepository.path] = nil
                 } else if unavailableSinceByPath[retriedRepository.path] == nil {
-                    unavailableSinceByPath[retriedRepository.path] = retriedRepository.unavailableSince
+                    unavailableSinceByPath[retriedRepository.path] =
+                        retriedRepository.unavailableSince
                         ?? retriedRepository.lastScannedAt
                 }
 
@@ -2514,10 +2584,12 @@ final class ScanScheduler: ObservableObject {
                     current: updated,
                     observedAt: retriedRepository.lastScannedAt
                 )
-                let completeWatermark = recorded.scanSummary.errorRepositories == 0
+                let completeWatermark =
+                    recorded.scanSummary.errorRepositories == 0
                     ? recorded.completeRepositorySuccessWatermark
                     : nil
-                let finalSnapshot = completeWatermark == nil
+                let finalSnapshot =
+                    completeWatermark == nil
                     ? recorded
                     : recorded.withLastSuccessfulRefreshAt(completeWatermark)
                 self.lastResult = finalSnapshot
@@ -2571,7 +2643,8 @@ final class ScanScheduler: ObservableObject {
             var candidateIDs = Set(candidates.map(\.id))
             let inFlightCandidates = lastResult.repositories.filter { repository in
                 guard retryingRepositoryIDs.contains(repository.id),
-                      isAccessibleScanRoot(repository.path) else {
+                    isAccessibleScanRoot(repository.path)
+                else {
                     return false
                 }
                 guard let canonicalRoot else { return true }
@@ -2587,9 +2660,10 @@ final class ScanScheduler: ObservableObject {
 
         for repository in candidates {
             let existingRequirement = pendingRepositoryRefreshRequirements[repository.id]
-            pendingRepositoryRefreshRequirements[repository.id] = existingRequirement.map {
-                $0 && isAvailable
-            } ?? isAvailable
+            pendingRepositoryRefreshRequirements[repository.id] =
+                existingRequirement.map {
+                    $0 && isAvailable
+                } ?? isAvailable
         }
         drainPendingRepositoryRefreshes()
         return candidates.count
@@ -2597,11 +2671,12 @@ final class ScanScheduler: ObservableObject {
 
     private func drainPendingRepositoryRefreshes() {
         guard !terminating,
-              !workSuspended,
-              !sessionInactive,
-              !isScanning,
-              !refreshCoordinator.hasWork,
-              repositoryRetryDrainTask == nil else {
+            !workSuspended,
+            !sessionInactive,
+            !isScanning,
+            !refreshCoordinator.hasWork,
+            repositoryRetryDrainTask == nil
+        else {
             return
         }
 
@@ -2613,9 +2688,10 @@ final class ScanScheduler: ObservableObject {
         for repositoryID in pendingRepositoryRefreshRequirements.keys.sorted() {
             guard repositoryRetryTasks.count < maximumRetryCount else { break }
             guard !retryingRepositoryIDs.contains(repositoryID),
-                  let requiresRetryState = pendingRepositoryRefreshRequirements.removeValue(
+                let requiresRetryState = pendingRepositoryRefreshRequirements.removeValue(
                     forKey: repositoryID
-                  ) else {
+                )
+            else {
                 continue
             }
             _ = startRepositoryRefresh(
@@ -2637,9 +2713,10 @@ final class ScanScheduler: ObservableObject {
         let affectedKnownPaths = lastDiscoveredRepositoryPaths.filter {
             RepositoryIdentity.isSameOrDescendantPath($0, of: canonicalRoot)
         }
-        let visiblePaths = Set(lastResult.repositories.map {
-            RepositoryIdentity.canonicalPath($0.path)
-        })
+        let visiblePaths = Set(
+            lastResult.repositories.map {
+                RepositoryIdentity.canonicalPath($0.path)
+            })
         if affectedKnownPaths.contains(where: { !visiblePaths.contains($0) }) {
             return true
         }
@@ -2775,17 +2852,18 @@ final class ScanScheduler: ObservableObject {
         let execution = scanExecution
         // 与 performScanNow 一致：重基代与来源快照一起捕获。
         let capturedSourceRebaseEpoch = snapshotRebaseEpoch
-        let result = await execution(ScanExecutionRequest(
-            config: currentConfig,
-            roots: currentScanRoots.roots,
-            rootsSignature: ScanSchedulerPolicy.scanRootsSignature(currentScanRoots.roots),
-            knownRepositoryPaths: [],
-            ignoredRepositoryPaths: ignoredRepositoryPaths,
-            forceRepositoryDiscovery: true,
-            previousSnapshot: lastResult,
-            source: .manual,
-            metrics: metricsCollector
-        ))
+        let result = await execution(
+            ScanExecutionRequest(
+                config: currentConfig,
+                roots: currentScanRoots.roots,
+                rootsSignature: ScanSchedulerPolicy.scanRootsSignature(currentScanRoots.roots),
+                knownRepositoryPaths: [],
+                ignoredRepositoryPaths: ignoredRepositoryPaths,
+                forceRepositoryDiscovery: true,
+                previousSnapshot: lastResult,
+                source: .manual,
+                metrics: metricsCollector
+            ))
         lastScanMetrics = metricsCollector.snapshot()
 
         if Task.isCancelled || terminating {
@@ -2844,7 +2922,8 @@ final class ScanScheduler: ObservableObject {
         let previousSnapshot = lastResult
         let pinned = applyPins(result.data)
         let completedAt = DateFormatting.date(from: pinned.generatedAt)
-        let isDegraded = pinned.scanSummary.errorRepositories > 0
+        let isDegraded =
+            pinned.scanSummary.errorRepositories > 0
             || GitRepositoryScanner.discoveryWasIncomplete(result.warnings)
         let trustedResult = pinned.withLastSuccessfulRefreshAt(
             !isDegraded && completedAt != nil
@@ -2907,9 +2986,10 @@ final class ScanScheduler: ObservableObject {
 
     private func scheduleNextTimer() {
         guard backgroundScanningEnabled,
-              !terminating,
-              !workSuspended,
-              !sessionInactive else {
+            !terminating,
+            !workSuspended,
+            !sessionInactive
+        else {
             backgroundTimer?.invalidate()
             backgroundTimer = nil
             return
@@ -2921,10 +3001,11 @@ final class ScanScheduler: ObservableObject {
         ) { [weak self] _ in
             Task { @MainActor in
                 guard let self,
-                      self.backgroundScanningEnabled,
-                      !self.terminating,
-                      !self.workSuspended,
-                      !self.sessionInactive else {
+                    self.backgroundScanningEnabled,
+                    !self.terminating,
+                    !self.workSuspended,
+                    !self.sessionInactive
+                else {
                     return
                 }
                 self.backgroundTimer = nil
@@ -3060,9 +3141,10 @@ final class ScanScheduler: ObservableObject {
             // Only claim the on-disk state when the archive exists and matches
             // what we just decided to keep. A missing archive or a failed
             // migration save leaves this nil, so the next round writes.
-            var persistedEvents: [ActivityEvent]? = FileManager.default.fileExists(
-                atPath: activityEventStore.fileURL.path
-            ) ? scopedEvents : nil
+            var persistedEvents: [ActivityEvent]? =
+                FileManager.default.fileExists(
+                    atPath: activityEventStore.fileURL.path
+                ) ? scopedEvents : nil
             if scopedEvents != result.events {
                 switch activityEventStore.save(scopedEvents) {
                 case .success:
@@ -3099,7 +3181,8 @@ final class ScanScheduler: ObservableObject {
             current: current,
             observedAt: observedAt
         )
-        let merger = activityEventStore
+        let merger =
+            activityEventStore
             ?? ActivityEventStore(fileURL: URL(fileURLWithPath: "/dev/null"))
         let repositoryIDs = Set(current.repositories.map(\.id))
         let scopedExisting = merger.pruning(
@@ -3162,7 +3245,9 @@ final class ScanScheduler: ObservableObject {
                         }
                     }
                 }
-                measurementObserver?.record(name: "activity_archive_save_queue", duration: ProcessInfo.processInfo.systemUptime - archiveSaveStartedAt, calls: 1)
+                measurementObserver?.record(
+                    name: "activity_archive_save_queue",
+                    duration: ProcessInfo.processInfo.systemUptime - archiveSaveStartedAt, calls: 1)
             }
         }
 
@@ -3200,7 +3285,9 @@ final class ScanScheduler: ObservableObject {
                 // Non-blocking background note — diagnostics available via scheduler.historyDiagnostics
                 _ = historyStore.diagnosticsSnapshot()
             }
-            measurementObserver?.record(name: "repository_history_archive_update", duration: ProcessInfo.processInfo.systemUptime - archiveSaveStartedAt, calls: 1)
+            measurementObserver?.record(
+                name: "repository_history_archive_update",
+                duration: ProcessInfo.processInfo.systemUptime - archiveSaveStartedAt, calls: 1)
             return recorded.map(\.groupedEntries)
         }
     }
@@ -3314,7 +3401,8 @@ final class ScanScheduler: ObservableObject {
             let failedStepDetail = startupWriteError.map { error in
                 "启动时\(startupWriteFailureSteps.joined(separator: "、"))失败：\(error)"
             }
-            diagnostics.lastSnapshotStoreDetail = failedStepDetail
+            diagnostics.lastSnapshotStoreDetail =
+                failedStepDetail
                 ?? clearedRefreshingDetail.map { "\($0) · \(restoreDetail)" }
                 ?? restoreDetail
             diagnostics.sharedDataSnapshot = sharedSnapshot
@@ -3360,7 +3448,8 @@ final class ScanScheduler: ObservableObject {
             setWidgetReadableSnapshot(sharedSnapshot, readAt: now)
             // 以本实例当前持有的快照（已清除残留标记并采纳写入后的版本）为
             // 比对基准：否则残留标记被清除后，启动校验会误报“快照不一致”。
-            validateConsistency(expected: lastResult, shared: sharedSnapshot, widget: diagnostics.widgetSnapshot, reason: "startup")
+            validateConsistency(
+                expected: lastResult, shared: sharedSnapshot, widget: diagnostics.widgetSnapshot, reason: "startup")
         case .failure(.snapshotMissing):
             diagnostics.snapshotDecodable = false
             diagnostics.sharedDataSnapshot = nil
@@ -3472,8 +3561,11 @@ final class ScanScheduler: ObservableObject {
         // sees a stale "refreshing" flag from a killed or crashed scan.
         let applyPinsStartedAt = ProcessInfo.processInfo.systemUptime
         let pinnedSnapshot = applyPins(snapshot, using: derivationScope)
-        measurementObserver?.record(name: "snapshot_prepare_apply_pins", duration: ProcessInfo.processInfo.systemUptime - applyPinsStartedAt, calls: 1)
-        let snapshotToWrite = pinnedSnapshot
+        measurementObserver?.record(
+            name: "snapshot_prepare_apply_pins", duration: ProcessInfo.processInfo.systemUptime - applyPinsStartedAt,
+            calls: 1)
+        let snapshotToWrite =
+            pinnedSnapshot
             .withWrittenAt(writtenAt)
             .withPendingItemWidgetSummary(
                 pendingItems.isEmpty ? nil : pendingItemWidgetSummary
@@ -3544,7 +3636,8 @@ final class ScanScheduler: ObservableObject {
                 // 代际已推进或正在终止时不发布终态：那个状态属于更新的一代。
                 await MainActor.run { [weak self] in
                     guard let self else { return }
-                    let isCurrentGeneration = !self.terminating
+                    let isCurrentGeneration =
+                        !self.terminating
                         && self.syncTaskGeneration == currentGeneration
                     self.markSnapshotSyncCompleted(currentGeneration)
                     guard isCurrentGeneration else { return }
@@ -3575,14 +3668,17 @@ final class ScanScheduler: ObservableObject {
                 snapshotToWrite,
                 observedStorageRevision: observedStorageRevision
             )
-            measurementObserver?.record(name: "snapshot_commit_and_verify", duration: ProcessInfo.processInfo.systemUptime - snapshotWriteStartedAt, calls: 1)
+            measurementObserver?.record(
+                name: "snapshot_commit_and_verify",
+                duration: ProcessInfo.processInfo.systemUptime - snapshotWriteStartedAt, calls: 1)
 
             // 冲突重基只走对账失败这一条路径：在这里（仍然不在主线程上）读一次
             // 磁盘，把本实例的基线换成磁盘现状。成功与其他错误都不读，常规写入
             // 的磁盘开销不变，任务内也不重试。
             var rebasedSnapshot: AppGroupData?
             if case .failure(.crossProcessWriteDetected(_, _)) = writeResult,
-               case .success(let onDisk) = AppGroupStore.read() {
+                case .success(let onDisk) = AppGroupStore.read()
+            {
                 rebasedSnapshot = onDisk
             }
 
@@ -3618,7 +3714,8 @@ final class ScanScheduler: ObservableObject {
                     self.diagnostics.sharedDataReadError = nil
                 }
                 guard !self.terminating,
-                      self.syncTaskGeneration == currentGeneration else { return }
+                    self.syncTaskGeneration == currentGeneration
+                else { return }
                 switch writeResult {
                 case .success(let readBack):
                     self.handleSyncSnapshotSuccess(
@@ -3653,7 +3750,8 @@ final class ScanScheduler: ObservableObject {
             readBack.storageRevision
         )
         diagnostics.lastRefreshCompletedAt = now
-        diagnostics.lastSharedWriteAt = readBack.writtenAt
+        diagnostics.lastSharedWriteAt =
+            readBack.writtenAt
             .flatMap(DateFormatting.date(from:)) ?? now
         diagnostics.lastGeneratedAt = readBack.generatedAt
         diagnostics.lastWrittenAt = readBack.writtenAt
@@ -3689,7 +3787,9 @@ final class ScanScheduler: ObservableObject {
             recordEvent(.widgetReloadRequested, "Widget reload requested (\(reason)): \(reloadDecision.detail)")
             let widgetReloadStartedAt = ProcessInfo.processInfo.systemUptime
             AppGroupStore.reloadWidgets()
-            measurementObserver?.record(name: "widget_reload_request_api", duration: ProcessInfo.processInfo.systemUptime - widgetReloadStartedAt, calls: 1)
+            measurementObserver?.record(
+                name: "widget_reload_request_api",
+                duration: ProcessInfo.processInfo.systemUptime - widgetReloadStartedAt, calls: 1)
         } else {
             recordEvent(.widgetReloadSkipped, "Widget reload skipped (\(reason)): \(reloadDecision.detail)")
         }
@@ -3794,10 +3894,12 @@ final class ScanScheduler: ObservableObject {
         diagnostics.widgetSnapshotReadError = nil
     }
 
-    private func validateConsistency(expected: AppGroupData,
-                                     shared: AppGroupData?,
-                                     widget: AppGroupData?,
-                                     reason: String) {
+    private func validateConsistency(
+        expected: AppGroupData,
+        shared: AppGroupData?,
+        widget: AppGroupData?,
+        reason: String
+    ) {
         var issues: [String] = []
 
         if !appGroupAvailable {
@@ -3875,11 +3977,14 @@ final class ScanScheduler: ObservableObject {
         return summarized
     }
 
-    private func scanFailureMessage(for data: AppGroupData,
-                                    scanRoots: (roots: [String], warning: String?),
-                                    warnings: [String]) -> String? {
+    private func scanFailureMessage(
+        for data: AppGroupData,
+        scanRoots: (roots: [String], warning: String?),
+        warnings: [String]
+    ) -> String? {
         if scanRoots.roots.isEmpty {
-            let hasConfiguredRoots = !scanLocationConfiguration.enabledBuiltInPaths.isEmpty
+            let hasConfiguredRoots =
+                !scanLocationConfiguration.enabledBuiltInPaths.isEmpty
                 || !scanLocationConfiguration.customDirectories.isEmpty
             if !hasConfiguredRoots {
                 return nil
@@ -3888,7 +3993,8 @@ final class ScanScheduler: ObservableObject {
         }
 
         if data.repositories.isEmpty,
-           GitRepositoryScanner.discoveryWasIncomplete(warnings) {
+            GitRepositoryScanner.discoveryWasIncomplete(warnings)
+        {
             return "部分扫描目录暂时不可访问，未能确认仓库范围"
         }
 
@@ -3913,13 +4019,15 @@ final class ScanScheduler: ObservableObject {
         // retained only temporarily unavailable repositories. Fall back to the
         // previous set only for failures that happened before scanning began.
         let failureBasis = fallbackSnapshot ?? previousSnapshot
-        let retained = failureBasis.repositories.isEmpty
+        let retained =
+            failureBasis.repositories.isEmpty
             ? failureBasis
             : failureBasis.retainingLastSuccessfulRepositories(
                 attemptedAt: DateFormatting.nowISO(),
                 errorMessage: message
             )
-        let previousHasRepositoryTrustState = !previousSnapshot.repositories.isEmpty
+        let previousHasRepositoryTrustState =
+            !previousSnapshot.repositories.isEmpty
             || !(previousSnapshot.repositoryUnavailableSinceByPath?.isEmpty ?? true)
         let sortedRetained = AppGroupData(
             schemaVersion: retained.schemaVersion,
@@ -4168,7 +4276,8 @@ final class ScanScheduler: ObservableObject {
         let interruptedFullScan = refreshCoordinator.hasWork || isScanning || selfCheckTask != nil
         let interruptedRetry = !repositoryRetryTasks.isEmpty
         let interruptedDeferredRefresh = refreshDebounceTask != nil
-        let interruptedForcedDiscovery = deferredScanRefresh?.forceRepositoryDiscovery == true
+        let interruptedForcedDiscovery =
+            deferredScanRefresh?.forceRepositoryDiscovery == true
             || selfCheckTask != nil
             || refreshCoordinator.runningRequest?.forceRepositoryDiscovery == true
             || refreshCoordinator.nextRequest?.forceRepositoryDiscovery == true
@@ -4221,7 +4330,8 @@ final class ScanScheduler: ObservableObject {
             // to drain while the login session is inactive.
             refreshCoordinator.markRunningCancelled()
         } else {
-            let signature = refreshCoordinator.runningRequest?.signature
+            let signature =
+                refreshCoordinator.runningRequest?.signature
                 ?? ScanSchedulerPolicy.scanRootsSignature(scanRoots().roots)
             refreshCoordinator.retainOnlyRecovery(
                 signature: signature,
@@ -4345,11 +4455,13 @@ final class ScanScheduler: ObservableObject {
         let sources = IOPSCopyPowerSourcesList(snapshot)?.takeRetainedValue() as? [Any] ?? []
         for source in sources {
             if let info = IOPSGetPowerSourceDescription(snapshot, source as CFTypeRef)?
-                .takeUnretainedValue() as? [String: Any] {
+                .takeUnretainedValue() as? [String: Any]
+            {
                 if let type = info[kIOPSTypeKey] as? String,
-                   type == kIOPSInternalBatteryType,
-                   let powerSource = info[kIOPSPowerSourceStateKey] as? String,
-                   powerSource == kIOPSBatteryPowerValue {
+                    type == kIOPSInternalBatteryType,
+                    let powerSource = info[kIOPSPowerSourceStateKey] as? String,
+                    powerSource == kIOPSBatteryPowerValue
+                {
                     return true
                 }
             }
@@ -4444,7 +4556,8 @@ final class ScanScheduler: ObservableObject {
     func ignoreRepository(path: String) {
         let canonicalPath = RepositoryIdentity.canonicalPath(path)
         guard !canonicalPath.isEmpty,
-              !ignoredRepositoryPaths.contains(canonicalPath) else { return }
+            !ignoredRepositoryPaths.contains(canonicalPath)
+        else { return }
 
         let previousSnapshot = lastResult
         ignoredRepositories = (ignoredRepositories + [IgnoredRepository(path: canonicalPath)])
@@ -4490,7 +4603,8 @@ final class ScanScheduler: ObservableObject {
         let defaults = AppGroupStore.defaults
         let archive: IgnoredRepositoryArchive
         if let data = defaults?.data(forKey: ignoredRepositoriesKey),
-           let decoded = try? JSONDecoder().decode(IgnoredRepositoryArchive.self, from: data) {
+            let decoded = try? JSONDecoder().decode(IgnoredRepositoryArchive.self, from: data)
+        {
             archive = decoded
         } else {
             archive = IgnoredRepositoryArchive(
@@ -4520,9 +4634,11 @@ final class ScanScheduler: ObservableObject {
     }
 
     private func loadConfig() {
-        guard let data = AppGroupStore.defaults?
-            .data(forKey: configKey),
-              let decoded = try? JSONDecoder().decode(ScanConfig.self, from: data) else {
+        guard
+            let data = AppGroupStore.defaults?
+                .data(forKey: configKey),
+            let decoded = try? JSONDecoder().decode(ScanConfig.self, from: data)
+        else {
             configLoadedFromPersistence = false
             config = defaultScanConfig()
             return
@@ -4532,16 +4648,20 @@ final class ScanScheduler: ObservableObject {
 
         // Load last interval
         if let saved = AppGroupStore.defaults?
-            .double(forKey: lastScanIntervalKey), saved >= 300 {
+            .double(forKey: lastScanIntervalKey), saved >= 300
+        {
             scanIntervalSeconds = saved
         }
     }
 
     private func loadScanDirectories() {
         if let data = AppGroupStore.defaults?.data(forKey: scanLocationsKey),
-           let decoded = try? JSONDecoder().decode(ScanLocationConfiguration.self, from: data) {
+            let decoded = try? JSONDecoder().decode(ScanLocationConfiguration.self, from: data)
+        {
             scanLocationConfiguration = ScanLocationConfiguration(
-                enabledBuiltInPaths: Set(decoded.enabledBuiltInPaths.map(ScanLocationProvider.normalizePersistedPath).filter(ScanLocationProvider.isBuiltInPath)),
+                enabledBuiltInPaths: Set(
+                    decoded.enabledBuiltInPaths.map(ScanLocationProvider.normalizePersistedPath).filter(
+                        ScanLocationProvider.isBuiltInPath)),
                 customDirectories: sanitizeScanDirectories(decoded.customDirectories)
             )
             scanRootAccessWarning = scanRoots().warning
@@ -4552,7 +4672,8 @@ final class ScanScheduler: ObservableObject {
         let customDirectories: [CustomScanDirectory]
         if let data = AppGroupStore.defaults?
             .data(forKey: scanDirectoriesKey),
-           let decoded = try? JSONDecoder().decode([CustomScanDirectory].self, from: data) {
+            let decoded = try? JSONDecoder().decode([CustomScanDirectory].self, from: data)
+        {
             let sanitized = sanitizeScanDirectories(decoded)
             let builtInPaths = Set(sanitized.map(\.path).filter(ScanLocationProvider.isBuiltInPath))
             customDirectories = sanitized.filter { !ScanLocationProvider.isBuiltInPath($0.path) }
@@ -4625,7 +4746,8 @@ final class ScanScheduler: ObservableObject {
         }
         if let existingIndex = scanLocationConfiguration.customDirectories.firstIndex(where: { $0.path == expanded }) {
             if scanLocationConfiguration.customDirectories[existingIndex].bookmarkData == nil,
-               let refreshed = bookmarkData(for: URL(fileURLWithPath: expanded)) {
+                let refreshed = bookmarkData(for: URL(fileURLWithPath: expanded))
+            {
                 scanLocationConfiguration.customDirectories[existingIndex] = CustomScanDirectory(
                     id: scanLocationConfiguration.customDirectories[existingIndex].id,
                     path: expanded,
@@ -4678,9 +4800,10 @@ final class ScanScheduler: ObservableObject {
         for rawPath in config.customPaths {
             let normalizedPath = ScanLocationProvider.normalizePersistedPath(rawPath)
             guard !normalizedPath.isEmpty,
-                  !isAppContainerPath(normalizedPath),
-                  !ScanLocationProvider.isBuiltInPath(normalizedPath),
-                  seenRoots.insert(normalizedPath).inserted else {
+                !isAppContainerPath(normalizedPath),
+                !ScanLocationProvider.isBuiltInPath(normalizedPath),
+                seenRoots.insert(normalizedPath).inserted
+            else {
                 continue
             }
             existingRoots.append(normalizedPath)
@@ -4712,15 +4835,18 @@ final class ScanScheduler: ObservableObject {
         var containerCount = 0
 
         for directory in directories {
-            let normalizedPath = ScanLocationProvider.canonicalExistingFilePath(resolvedURL(for: directory)?.path ?? directory.path)
+            let normalizedPath = ScanLocationProvider.canonicalExistingFilePath(
+                resolvedURL(for: directory)?.path ?? directory.path)
             if isAppContainerPath(normalizedPath) {
                 containerCount += 1
             } else {
                 let accessible = isAccessibleScanRoot(normalizedPath)
                 if !accessible { inaccessibleCount += 1 }
-                let bookmarkData = directory.bookmarkData
+                let bookmarkData =
+                    directory.bookmarkData
                     ?? (accessible ? bookmarkData(for: URL(fileURLWithPath: normalizedPath)) : nil)
-                sanitized.append(CustomScanDirectory(id: directory.id, path: normalizedPath, bookmarkData: bookmarkData))
+                sanitized.append(
+                    CustomScanDirectory(id: directory.id, path: normalizedPath, bookmarkData: bookmarkData))
             }
         }
 
@@ -4737,12 +4863,14 @@ final class ScanScheduler: ObservableObject {
     private func resolvedURL(for directory: CustomScanDirectory) -> URL? {
         if let bookmarkData = directory.bookmarkData {
             var stale = false
-            guard let url = try? URL(
-                resolvingBookmarkData: bookmarkData,
-                options: [.withSecurityScope],
-                relativeTo: nil,
-                bookmarkDataIsStale: &stale
-            ) else {
+            guard
+                let url = try? URL(
+                    resolvingBookmarkData: bookmarkData,
+                    options: [.withSecurityScope],
+                    relativeTo: nil,
+                    bookmarkDataIsStale: &stale
+                )
+            else {
                 return nil
             }
             let resolvedPath = ScanLocationProvider.canonicalExistingFilePath(url.path)
@@ -4763,12 +4891,12 @@ final class ScanScheduler: ObservableObject {
     private func isAccessibleScanRoot(_ path: String) -> Bool {
         var isDir: ObjCBool = false
         guard FileManager.default.fileExists(atPath: path, isDirectory: &isDir),
-              isDir.boolValue else {
+            isDir.boolValue
+        else {
             return false
         }
         return true
     }
-
 
     private func bookmarkData(for url: URL) -> Data? {
         try? url.bookmarkData(
@@ -4780,7 +4908,8 @@ final class ScanScheduler: ObservableObject {
 
     private func updateBookmark(for path: String, resolvedPath: String, with data: Data) {
         let normalized = ScanLocationProvider.normalizePersistedPath(path)
-        guard let index = scanLocationConfiguration.customDirectories.firstIndex(where: { $0.path == normalized }) else { return }
+        guard let index = scanLocationConfiguration.customDirectories.firstIndex(where: { $0.path == normalized })
+        else { return }
         scanLocationConfiguration.customDirectories[index] = CustomScanDirectory(
             id: scanLocationConfiguration.customDirectories[index].id,
             path: RepositoryIdentity.canonicalPath(resolvedPath),

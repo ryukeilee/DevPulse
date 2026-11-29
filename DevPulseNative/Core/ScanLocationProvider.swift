@@ -10,7 +10,7 @@ enum ScanLocationProvider {
         "~/Workspace",
         "~/GitHub",
         "~/Desktop",
-        "~/Documents"
+        "~/Documents",
     ]
 
     /// Expand a tilde-prefixed path to an absolute path.
@@ -48,7 +48,7 @@ enum ScanLocationProvider {
         let candidates = [
             passwdHomeDirectory(),
             ProcessInfo.processInfo.environment["HOME"],
-            NSHomeDirectory()
+            NSHomeDirectory(),
         ]
 
         for candidate in candidates.compactMap({ $0 }).map(normalizeHomeCandidate) where !candidate.isEmpty {
@@ -77,8 +77,9 @@ enum ScanLocationProvider {
 
         let containerHome = NSHomeDirectory()
         guard !containerHome.isEmpty,
-              containerHome != userHome,
-              RepositoryIdentity.isSameOrDescendantPath(expanded, of: containerHome) else { return expanded }
+            containerHome != userHome,
+            RepositoryIdentity.isSameOrDescendantPath(expanded, of: containerHome)
+        else { return expanded }
         return userHome + String(expanded.dropFirst(containerHome.count))
     }
 
@@ -110,8 +111,9 @@ enum ScanLocationProvider {
 
             var isDir: ObjCBool = false
             guard FileManager.default.fileExists(atPath: expanded, isDirectory: &isDir),
-                  isDir.boolValue,
-                  (try? FileManager.default.contentsOfDirectory(atPath: expanded)) != nil else {
+                isDir.boolValue,
+                (try? FileManager.default.contentsOfDirectory(atPath: expanded)) != nil
+            else {
                 continue
             }
 

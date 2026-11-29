@@ -51,9 +51,11 @@ enum RepositoryDetailPresentationBuilder {
     static func build(snapshot: RepositorySnapshot, now: Date = Date()) -> RepositoryDetailPresentation {
         let listPresentation = RepositoryListItemPresentationBuilder.build(snapshot: snapshot, now: now)
         let decision = snapshot.decision
-        let countsAreAvailable = snapshot.resolvedDataSource == .lastSuccessful
+        let countsAreAvailable =
+            snapshot.resolvedDataSource == .lastSuccessful
             || (snapshot.resolvedDataSource == .current && snapshot.status != .error)
-        let fileNames = countsAreAvailable
+        let fileNames =
+            countsAreAvailable
             ? privacySafeBasenames(snapshot.changedFilesPreview)
             : []
 
@@ -91,7 +93,7 @@ enum RepositoryDetailPresentationBuilder {
             .untracked: counts.untracked,
             .staged: counts.staged,
             .unstaged: counts.unstaged,
-            .conflicted: counts.conflicted
+            .conflicted: counts.conflicted,
         ]
 
         return RepositoryDetailChangeItem.Kind.allCases.map { kind in
@@ -178,23 +180,28 @@ enum RepositoryExternalOpener {
         repositoryPath: String,
         workspace: NSWorkspace = .shared
     ) -> Bool {
-        guard let request = RepositoryExternalOpenRequestBuilder.build(
-            action: action,
-            repositoryPath: repositoryPath
-        ) else { return false }
+        guard
+            let request = RepositoryExternalOpenRequestBuilder.build(
+                action: action,
+                repositoryPath: repositoryPath
+            )
+        else { return false }
 
         var isDirectory: ObjCBool = false
-        guard FileManager.default.fileExists(
-            atPath: request.repositoryURL.path,
-            isDirectory: &isDirectory
-        ), isDirectory.boolValue else { return false }
+        guard
+            FileManager.default.fileExists(
+                atPath: request.repositoryURL.path,
+                isDirectory: &isDirectory
+            ), isDirectory.boolValue
+        else { return false }
 
         switch request.action {
         case .finder:
             return workspace.open(request.repositoryURL)
         case .terminal:
             guard let applicationURL = request.applicationURL,
-                  FileManager.default.fileExists(atPath: applicationURL.path) else {
+                FileManager.default.fileExists(atPath: applicationURL.path)
+            else {
                 return false
             }
             workspace.open(

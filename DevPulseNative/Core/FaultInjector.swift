@@ -49,11 +49,15 @@ final class FaultInjector: @unchecked Sendable {
     private init() {}
 
     func activate(_ plans: [FaultPlan]) {
-        lock.withLock { self.plans = plans; self.counts = [:] }
+        lock.withLock {
+            self.plans = plans; self.counts = [:]
+        }
     }
 
     func deactivate() {
-        lock.withLock { plans = []; counts = [:] }
+        lock.withLock {
+            plans = []; counts = [:]
+        }
     }
 
     func fault(for stage: String) -> FaultCommand? {

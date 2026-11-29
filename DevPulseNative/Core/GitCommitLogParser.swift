@@ -94,7 +94,7 @@ enum GitCommitLogParser {
             "--pretty=format:%H||%s||%an||%ae||%ai",
             "--name-only",
             "-n", String(limitedCount),
-            "--skip", "1"  // skip the most recent commit (HEAD is already in snapshot)
+            "--skip", "1",  // skip the most recent commit (HEAD is already in snapshot)
         ]
     }
 

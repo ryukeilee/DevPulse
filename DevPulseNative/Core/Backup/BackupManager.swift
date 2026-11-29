@@ -31,8 +31,9 @@ enum BackupCompression {
 
     static func decompress(_ data: Data, expectedSize: Int64) -> Data? {
         guard expectedSize >= 0,
-              expectedSize <= maximumDecodedSize,
-              expectedSize <= Int64(Int.max) else { return nil }
+            expectedSize <= maximumDecodedSize,
+            expectedSize <= Int64(Int.max)
+        else { return nil }
         let targetSize = Int(expectedSize)
         if targetSize == 0 {
             return data.isEmpty ? Data() : nil
@@ -120,9 +121,11 @@ final class BackupManager: @unchecked Sendable {
         let dir = backupDirectoryURL(config: config)
         let contents: [URL]
         do {
-            contents = try fileManager.contentsOfDirectory(at: dir, includingPropertiesForKeys: [
-                .isDirectoryKey, .fileSizeKey, .creationDateKey
-            ], options: [.skipsHiddenFiles])
+            contents = try fileManager.contentsOfDirectory(
+                at: dir,
+                includingPropertiesForKeys: [
+                    .isDirectoryKey, .fileSizeKey, .creationDateKey,
+                ], options: [.skipsHiddenFiles])
         } catch {
             logger.warning("Failed to list backup directory: \(error.localizedDescription)")
             contents = []
@@ -131,7 +134,8 @@ final class BackupManager: @unchecked Sendable {
         var summaries: [BackupSummary] = []
         for url in contents {
             guard url.hasDirectoryPath,
-                  url.lastPathComponent.hasPrefix(BackupFileLayout.backupPrefix) else { continue }
+                url.lastPathComponent.hasPrefix(BackupFileLayout.backupPrefix)
+            else { continue }
             if let summary = loadSummary(from: url) {
                 summaries.append(summary)
             }
@@ -204,11 +208,13 @@ final class BackupManager: @unchecked Sendable {
 
         // Check free space
         let estimatedSize = estimateBackupSize(stores: stores)
-        guard retentionPolicy.hasFreeSpace(
-            backupDirectory: backupDir,
-            estimatedSizeBytes: estimatedSize,
-            minimumFreeSpaceBytes: config.retention.minimumFreeSpaceBytes
-        ) else {
+        guard
+            retentionPolicy.hasFreeSpace(
+                backupDirectory: backupDir,
+                estimatedSizeBytes: estimatedSize,
+                minimumFreeSpaceBytes: config.retention.minimumFreeSpaceBytes
+            )
+        else {
             let free = BackupFreeSpace.availableBytes(at: backupDir) ?? 0
             throw BackupManagerError.storageFull(available: free, needed: estimatedSize)
         }
@@ -243,7 +249,8 @@ final class BackupManager: @unchecked Sendable {
             let privacyConfig = config.privacyMode.configuration
             let sanitized: Data
             if config.privacyMode != .full,
-               let jsonString = String(data: storeData.data, encoding: .utf8) {
+                let jsonString = String(data: storeData.data, encoding: .utf8)
+            {
                 let cleaned = BackupPrivacyFilter.sanitizePayload(
                     jsonString,
                     storeType: storeType,
@@ -262,35 +269,37 @@ final class BackupManager: @unchecked Sendable {
             // instead of writing a zero-byte reference that retention could
             // orphan.
             if createsIncremental,
-               let previousBackup,
-               let prevEntry = previousManifest?.content.entries.values.first(where: {
-                   $0.storeType == storeType
-               }),
-               prevEntry.dataHash == dataHash,
-               let sourceURL = resolveEntryURL(
-                   storeType: storeType,
-                   backupURL: previousBackup.url,
-                   manifest: previousBackup.manifest,
-                   backupRoot: backupDir
-               ),
-               let previousPayload = try? Data(contentsOf: sourceURL),
-               BackupCompression.decompress(
-                   previousPayload,
-                   expectedSize: Int64(sanitized.count)
-               ) == sanitized {
+                let previousBackup,
+                let prevEntry = previousManifest?.content.entries.values.first(where: {
+                    $0.storeType == storeType
+                }),
+                prevEntry.dataHash == dataHash,
+                let sourceURL = resolveEntryURL(
+                    storeType: storeType,
+                    backupURL: previousBackup.url,
+                    manifest: previousBackup.manifest,
+                    backupRoot: backupDir
+                ),
+                let previousPayload = try? Data(contentsOf: sourceURL),
+                BackupCompression.decompress(
+                    previousPayload,
+                    expectedSize: Int64(sanitized.count)
+                ) == sanitized
+            {
                 let entryFileName = storeType.entryFileName
                 try previousPayload.write(
                     to: entriesDir.appendingPathComponent(entryFileName),
                     options: .atomic
                 )
-                entries.append(BackupEntryInfo(
-                    storeType: storeType,
-                    schemaVersion: storeData.schemaVersion,
-                    dataHash: dataHash,
-                    compressedSizeBytes: Int64(previousPayload.count),
-                    uncompressedSizeBytes: Int64(sanitized.count),
-                    entryCreatedAt: prevEntry.entryCreatedAt
-                ))
+                entries.append(
+                    BackupEntryInfo(
+                        storeType: storeType,
+                        schemaVersion: storeData.schemaVersion,
+                        dataHash: dataHash,
+                        compressedSizeBytes: Int64(previousPayload.count),
+                        uncompressedSizeBytes: Int64(sanitized.count),
+                        entryCreatedAt: prevEntry.entryCreatedAt
+                    ))
                 checksums[entryFileName] = dataHash
                 continue
             }
@@ -390,21 +399,22 @@ final class BackupManager: @unchecked Sendable {
         progress?(1.0)
 
         // Return summary for the new backup
-        return loadSummary(from: finalBackupURL) ?? BackupSummary(
-            id: backupName,
-            createdAt: now,
-            appVersion: appVersion,
-            backupVersion: BackupSchema.currentVersion,
-            isIncremental: createsIncremental,
-            parentBackupID: createsIncremental ? previousBackup?.id : nil,
-            entryCount: entries.count,
-            totalSizeBytes: estimateDirectorySize(finalBackupURL),
-            contentHash: contentHash,
-            integrityVerified: true,
-            integrityError: nil,
-            isCompatible: true,
-            storedAt: finalBackupURL.path
-        )
+        return loadSummary(from: finalBackupURL)
+            ?? BackupSummary(
+                id: backupName,
+                createdAt: now,
+                appVersion: appVersion,
+                backupVersion: BackupSchema.currentVersion,
+                isIncremental: createsIncremental,
+                parentBackupID: createsIncremental ? previousBackup?.id : nil,
+                entryCount: entries.count,
+                totalSizeBytes: estimateDirectorySize(finalBackupURL),
+                contentHash: contentHash,
+                integrityVerified: true,
+                integrityError: nil,
+                isCompatible: true,
+                storedAt: finalBackupURL.path
+            )
     }
 
     // MARK: - Verify integrity
@@ -440,7 +450,8 @@ final class BackupManager: @unchecked Sendable {
         var errors: [String] = []
         let manifestURL = backupURL.appendingPathComponent(BackupFileLayout.manifestFileName)
         guard let manifestData = try? Data(contentsOf: manifestURL),
-              let manifest = try? JSONDecoder().decode(BackupManifest.self, from: manifestData) else {
+            let manifest = try? JSONDecoder().decode(BackupManifest.self, from: manifestData)
+        else {
             return BackupIntegrityResult(
                 backupID: backupID,
                 manifestValid: false,
@@ -467,7 +478,8 @@ final class BackupManager: @unchecked Sendable {
         var fileChecksums: [String: String] = [:]
         let checksumsURL = backupURL.appendingPathComponent(BackupFileLayout.checksumsFileName)
         if let checksumsData = try? Data(contentsOf: checksumsURL),
-           let checksumsString = String(data: checksumsData, encoding: .utf8) {
+            let checksumsString = String(data: checksumsData, encoding: .utf8)
+        {
             for line in checksumsString.split(separator: "\n") {
                 let parts = line.split(separator: " ", maxSplits: 1, omittingEmptySubsequences: true)
                 if parts.count == 2 {
@@ -477,7 +489,8 @@ final class BackupManager: @unchecked Sendable {
         } else {
             errors.append("校验和文件缺失或不可读")
         }
-        let checksumsValid = !hasDuplicateStoreEntries
+        let checksumsValid =
+            !hasDuplicateStoreEntries
             && !manifestChecksums.isEmpty
             && fileChecksums == manifestChecksums
         if !checksumsValid, !fileChecksums.isEmpty {
@@ -488,22 +501,25 @@ final class BackupManager: @unchecked Sendable {
         var entryChecksumsMatch = true
         for entry in manifest.content.entries.values {
             let entryFileName = entry.storeType.entryFileName
-            guard let entryURL = resolveEntryURL(
-                storeType: entry.storeType,
-                backupURL: backupURL,
-                manifest: manifest,
-                backupRoot: backupRoot
-            ) else {
+            guard
+                let entryURL = resolveEntryURL(
+                    storeType: entry.storeType,
+                    backupURL: backupURL,
+                    manifest: manifest,
+                    backupRoot: backupRoot
+                )
+            else {
                 allEntriesPresent = false
                 entryChecksumsMatch = false
                 errors.append("缺少条目文件：\(entryFileName)")
                 continue
             }
             guard let storedData = try? Data(contentsOf: entryURL),
-                  let logicalData = BackupCompression.decompress(
+                let logicalData = BackupCompression.decompress(
                     storedData,
                     expectedSize: entry.uncompressedSizeBytes
-                  ) else {
+                )
+            else {
                 entryChecksumsMatch = false
                 errors.append("无法解压条目文件：\(entryFileName)")
                 continue
@@ -522,7 +538,8 @@ final class BackupManager: @unchecked Sendable {
             errors.append("内容哈希不匹配")
         }
 
-        let overall = checksumsValid
+        let overall =
+            checksumsValid
             && allEntriesPresent
             && entryChecksumsMatch
             && contentHashValid
@@ -549,23 +566,28 @@ final class BackupManager: @unchecked Sendable {
         let backupURL = backupRoot.appendingPathComponent(backupID, isDirectory: true)
         let manifestURL = backupURL.appendingPathComponent(BackupFileLayout.manifestFileName)
         guard let manifestData = try? Data(contentsOf: manifestURL),
-              let manifest = try? JSONDecoder().decode(BackupManifest.self, from: manifestData),
-              manifest.content.entries[entry.id] == entry else {
+            let manifest = try? JSONDecoder().decode(BackupManifest.self, from: manifestData),
+            manifest.content.entries[entry.id] == entry
+        else {
             throw BackupManagerError.manifestMissing(backupID)
         }
-        guard let entryURL = resolveEntryURL(
-            storeType: entry.storeType,
-            backupURL: backupURL,
-            manifest: manifest,
-            backupRoot: backupRoot
-        ) else {
+        guard
+            let entryURL = resolveEntryURL(
+                storeType: entry.storeType,
+                backupURL: backupURL,
+                manifest: manifest,
+                backupRoot: backupRoot
+            )
+        else {
             throw BackupManagerError.entryMissing(entry.storeType.entryFileName)
         }
         let storedData = try Data(contentsOf: entryURL)
-        guard let logicalData = BackupCompression.decompress(
-            storedData,
-            expectedSize: entry.uncompressedSizeBytes
-        ) else {
+        guard
+            let logicalData = BackupCompression.decompress(
+                storedData,
+                expectedSize: entry.uncompressedSizeBytes
+            )
+        else {
             throw BackupManagerError.deserializationFailed(
                 "无法解压：\(entry.storeType.entryFileName)"
             )
@@ -682,7 +704,8 @@ final class BackupManager: @unchecked Sendable {
     private func loadSummary(from backupURL: URL) -> BackupSummary? {
         let manifestURL = backupURL.appendingPathComponent(BackupFileLayout.manifestFileName)
         guard let data = try? Data(contentsOf: manifestURL),
-              let manifest = try? JSONDecoder().decode(BackupManifest.self, from: data) else {
+            let manifest = try? JSONDecoder().decode(BackupManifest.self, from: data)
+        else {
             return nil
         }
 
@@ -708,18 +731,21 @@ final class BackupManager: @unchecked Sendable {
     }
 
     private func estimateDirectorySize(_ url: URL) -> Int64 {
-        guard let enumerator = fileManager.enumerator(
-            at: url,
-            includingPropertiesForKeys: [.fileSizeKey],
-            options: [.skipsHiddenFiles]
-        ) else {
+        guard
+            let enumerator = fileManager.enumerator(
+                at: url,
+                includingPropertiesForKeys: [.fileSizeKey],
+                options: [.skipsHiddenFiles]
+            )
+        else {
             logger.warning("Failed to enumerate backup directory for size estimate at \(url.path)")
             return 0
         }
         var total: Int64 = 0
         for case let fileURL as URL in enumerator {
             guard let values = try? fileURL.resourceValues(forKeys: [.fileSizeKey]),
-                  let size = values.fileSize else { continue }
+                let size = values.fileSize
+            else { continue }
             total += Int64(size)
         }
         return total
@@ -728,7 +754,7 @@ final class BackupManager: @unchecked Sendable {
     private func estimateBackupSize(stores: [BackupStoreType: (data: Data, schemaVersion: Int)]) -> Int64 {
         // Rough estimate: compressed data is ~30% of original
         let totalUncompressed = stores.values.reduce(0) { $0 + Int64($1.data.count) }
-        return Int64(Double(totalUncompressed) * 0.3) + 4096 // overhead
+        return Int64(Double(totalUncompressed) * 0.3) + 4096  // overhead
     }
 
     private func findLatestBackup(
@@ -757,7 +783,8 @@ final class BackupManager: @unchecked Sendable {
         for backupURL in backups {
             let manifestURL = backupURL.appendingPathComponent(BackupFileLayout.manifestFileName)
             if let data = try? Data(contentsOf: manifestURL),
-               let manifest = try? JSONDecoder().decode(BackupManifest.self, from: data) {
+                let manifest = try? JSONDecoder().decode(BackupManifest.self, from: data)
+            {
                 return (backupURL.lastPathComponent, backupURL, manifest)
             }
         }
@@ -779,7 +806,8 @@ final class BackupManager: @unchecked Sendable {
         var nextVisited = visited
         nextVisited.insert(identity)
 
-        let candidate = backupURL
+        let candidate =
+            backupURL
             .appendingPathComponent(BackupFileLayout.entriesDirectoryName)
             .appendingPathComponent(storeType.entryFileName)
         if fileManager.fileExists(atPath: candidate.path) {
@@ -787,13 +815,15 @@ final class BackupManager: @unchecked Sendable {
         }
 
         guard manifest.isIncremental,
-              let parentID = manifest.parentBackupID,
-              parentID == (parentID as NSString).lastPathComponent,
-              parentID.hasPrefix(BackupFileLayout.backupPrefix) else { return nil }
+            let parentID = manifest.parentBackupID,
+            parentID == (parentID as NSString).lastPathComponent,
+            parentID.hasPrefix(BackupFileLayout.backupPrefix)
+        else { return nil }
         let parentURL = backupRoot.appendingPathComponent(parentID, isDirectory: true)
         let parentManifestURL = parentURL.appendingPathComponent(BackupFileLayout.manifestFileName)
         guard let data = try? Data(contentsOf: parentManifestURL),
-              let parentManifest = try? JSONDecoder().decode(BackupManifest.self, from: data) else {
+            let parentManifest = try? JSONDecoder().decode(BackupManifest.self, from: data)
+        else {
             return nil
         }
         return resolveEntryURL(

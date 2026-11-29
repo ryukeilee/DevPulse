@@ -25,11 +25,14 @@ struct DateFormattingTests {
         return String(format: "%.9f", date.timeIntervalSince1970)
     }
 
-    private static func expectMatchesReference(_ string: String,
-                                               sourceLocation: SourceLocation = #_sourceLocation) {
-        #expect(epoch(DateFormatting.date(from: string)) == epoch(referenceDate(from: string)),
-                "\(string) 的解析结果与 formatter 基准不一致",
-                sourceLocation: sourceLocation)
+    private static func expectMatchesReference(
+        _ string: String,
+        sourceLocation: SourceLocation = #_sourceLocation
+    ) {
+        #expect(
+            epoch(DateFormatting.date(from: string)) == epoch(referenceDate(from: string)),
+            "\(string) 的解析结果与 formatter 基准不一致",
+            sourceLocation: sourceLocation)
     }
 
     // MARK: - 基准等价的规范形状
@@ -40,8 +43,10 @@ struct DateFormattingTests {
             for month in ["01", "02", "04", "06", "12"] {
                 for day in ["01", "15", "28", "29", "30", "31"] {
                     for time in ["00:00:00", "12:34:56", "23:59:59"] {
-                        for offset in ["Z", "+00:00", "-00:00", "+14:00", "-14:00",
-                                       "+05:30", "-08:00", "+13:45"] {
+                        for offset in [
+                            "Z", "+00:00", "-00:00", "+14:00", "-14:00",
+                            "+05:30", "-08:00", "+13:45",
+                        ] {
                             inputs.append("\(year)-\(month)-\(day)T\(time)\(offset)")
                         }
                     }
@@ -84,8 +89,9 @@ struct DateFormattingTests {
 
         let fast = elapsed { timestamps.reduce(0) { $0 + (DateFormatting.date(from: $1) == nil ? 0 : 1) } }
         let baseline = elapsed { timestamps.reduce(0) { $0 + (Self.referenceDate(from: $1) == nil ? 0 : 1) } }
-        #expect(fast * 4 < baseline,
-                "规范时间戳解析未体现快速路径：fast=\(fast) baseline=\(baseline)")
+        #expect(
+            fast * 4 < baseline,
+            "规范时间戳解析未体现快速路径：fast=\(fast) baseline=\(baseline)")
     }
 
     // MARK: - 分歧形状继续走 formatter
@@ -155,16 +161,20 @@ struct DateFormattingTests {
     @Test func canonicalFastPathStopsAtPlusMinus14Hours() {
         for offset in ["Z", "+00:00", "-00:00", "+13:59", "-13:59", "+14:00", "-14:00"] {
             let input = "2026-01-15T12:00:00\(offset)"
-            #expect(DateFormatting.canonicalDate(input) != nil,
-                    "\(input) 在 ±14:00 内，应留在快速路径")
+            #expect(
+                DateFormatting.canonicalDate(input) != nil,
+                "\(input) 在 ±14:00 内，应留在快速路径")
             Self.expectMatchesReference(input)
         }
 
-        for offset in ["+14:01", "-14:01", "+14:30", "-14:30", "+14:59", "-14:59",
-                       "+15:00", "-15:00", "+23:59", "-23:59", "+99:99", "-99:99"] {
+        for offset in [
+            "+14:01", "-14:01", "+14:30", "-14:30", "+14:59", "-14:59",
+            "+15:00", "-15:00", "+23:59", "-23:59", "+99:99", "-99:99",
+        ] {
             let input = "2026-01-15T12:00:00\(offset)"
-            #expect(DateFormatting.canonicalDate(input) == nil,
-                    "\(input) 超出 ±14:00，必须回落到 formatter")
+            #expect(
+                DateFormatting.canonicalDate(input) == nil,
+                "\(input) 超出 ±14:00，必须回落到 formatter")
             Self.expectMatchesReference(input)
             // 日期边界处的偏移溢出与日期边界组合也不得进入快速路径。
             Self.expectMatchesReference("1582-10-15T00:00:00\(offset)")
@@ -191,7 +201,8 @@ struct DateFormattingTests {
         }
         // 切分点本身必须与 formatter 一致，且确实是切分点。
         Self.expectMatchesReference("1582-10-15T00:00:00Z")
-        #expect(DateFormatting.date(from: "1582-10-15T00:00:00Z")
+        #expect(
+            DateFormatting.date(from: "1582-10-15T00:00:00Z")
                 != DateFormatting.date(from: "1582-10-14T00:00:00Z"))
     }
 
@@ -224,12 +235,13 @@ struct DateFormattingTests {
     // MARK: - 输出与派生
 
     @Test func isoStringMatchesTheFormatterBaseline() {
-        var instant = -62_135_769_600.0   // 0001-01-01
+        var instant = -62_135_769_600.0  // 0001-01-01
         while instant < 253_402_300_800.0 {  // 9999-12-31
             for fraction in [0.0, 0.4, 0.5, 0.999] {
                 let date = Date(timeIntervalSince1970: instant + fraction)
-                #expect(DateFormatting.isoString(from: date) == Self.referenceISOString(from: date),
-                        "isoString 在 \(instant + fraction) 处与 formatter 基准不一致")
+                #expect(
+                    DateFormatting.isoString(from: date) == Self.referenceISOString(from: date),
+                    "isoString 在 \(instant + fraction) 处与 formatter 基准不一致")
             }
             instant += 43_200.0 * 1_201
         }

@@ -111,21 +111,23 @@ struct HistoryStatePoint: Codable, Equatable, Sendable {
 struct RepositoryHistoryEntry: Codable, Identifiable, Equatable, Sendable {
     let id: String
     let repositoryID: String
-    let recordedAt: String      // ISO8601
+    let recordedAt: String  // ISO8601
     let kind: HistoryEntryKind
     let state: HistoryStatePoint
 
-    init(repositoryID: String,
-         recordedAt: String,
-         kind: HistoryEntryKind,
-         state: HistoryStatePoint) {
+    init(
+        repositoryID: String,
+        recordedAt: String,
+        kind: HistoryEntryKind,
+        state: HistoryStatePoint
+    ) {
         let identity = [
             repositoryID,
             recordedAt,
             kind.rawValue,
             state.branch,
             state.lastCommitID ?? "nil",
-            "\(state.changedFileCount)"
+            "\(state.changedFileCount)",
         ].joined(separator: "\u{1F}")
         let digest = DigestHex.encode(SHA256.hash(data: Data(identity.utf8)))
         id = "history-v1-\(digest)"
@@ -152,15 +154,18 @@ struct RepositoryHistoryArchive: Codable, Equatable {
     let schemaVersion: Int
     var entries: [RepositoryHistoryEntry]
 
-    init(schemaVersion: Int = Self.currentSchemaVersion,
-         entries: [RepositoryHistoryEntry]) {
+    init(
+        schemaVersion: Int = Self.currentSchemaVersion,
+        entries: [RepositoryHistoryEntry]
+    ) {
         self.schemaVersion = schemaVersion
         self.entries = entries
     }
 
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        let schemaVersion = try container.decodeIfPresent(Int.self, forKey: .schemaVersion)
+        let schemaVersion =
+            try container.decodeIfPresent(Int.self, forKey: .schemaVersion)
             ?? 0
         let entries = try container.decode([RepositoryHistoryEntry].self, forKey: .entries)
         self.init(schemaVersion: schemaVersion, entries: entries)
@@ -210,10 +215,10 @@ enum HistoryEntryKindClassifier {
 // MARK: - History diagnostics
 
 struct HistoryDiagnosticsSnapshot: Codable, Equatable, Sendable {
-    var totalEntriesWritten: Int         // Cumulative
-    var totalDedupSkipped: Int           // Cumulative
-    var totalCompactionRuns: Int         // Cumulative
-    var totalEntriesPurged: Int          // Cumulative
+    var totalEntriesWritten: Int  // Cumulative
+    var totalDedupSkipped: Int  // Cumulative
+    var totalCompactionRuns: Int  // Cumulative
+    var totalEntriesPurged: Int  // Cumulative
     var lastCompactionDurationMs: Double
     var currentEntryCount: Int
     var storageFileSizeBytes: Int

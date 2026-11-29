@@ -88,7 +88,7 @@ struct WorkspaceModelTests {
         let repos = [
             RepositorySnapshot.mock(id: "repo-1", name: "RepoA", path: "/Users/test/RepoA"),
             RepositorySnapshot.mock(id: "repo-2", name: "RepoB", path: "/Users/test/RepoB"),
-            RepositorySnapshot.mock(id: "repo-3", name: "RepoC", path: "/Users/test/RepoC")
+            RepositorySnapshot.mock(id: "repo-3", name: "RepoC", path: "/Users/test/RepoC"),
         ]
 
         let result = WorkspaceMigrationEngine.migrateFromExistingData(
@@ -113,7 +113,7 @@ struct WorkspaceModelTests {
             pinnedRepositoryIDs: ["repo-1", "repo-2"],
             allRepositories: [
                 .mock(id: "repo-1", name: "RepoA", path: "/test/RepoA"),
-                .mock(id: "repo-2", name: "RepoB", path: "/test/RepoB")
+                .mock(id: "repo-2", name: "RepoB", path: "/test/RepoB"),
             ],
             existingWorkspaces: [existingWS]
         )
@@ -128,7 +128,7 @@ struct WorkspaceModelTests {
             workspaces: [
                 Workspace(name: "Valid", repositoryIDs: ["repo-1", "repo-2"]),
                 Workspace(name: "Invalid", repositoryIDs: ["repo-nonexistent"]),
-                Workspace(name: "Partial", repositoryIDs: ["repo-1", "repo-nonexistent"])
+                Workspace(name: "Partial", repositoryIDs: ["repo-1", "repo-nonexistent"]),
             ]
         )
 
@@ -136,11 +136,11 @@ struct WorkspaceModelTests {
             corruptedArchive: archive,
             allRepositories: [
                 .mock(id: "repo-1", name: "R1", path: "/test/R1"),
-                .mock(id: "repo-2", name: "R2", path: "/test/R2")
+                .mock(id: "repo-2", name: "R2", path: "/test/R2"),
             ]
         )
 
-        #expect(recovered.workspaces.count == 2) // "Invalid" should be removed
+        #expect(recovered.workspaces.count == 2)  // "Invalid" should be removed
         #expect(recovered.workspaces.contains { $0.name == "Valid" })
         #expect(!recovered.workspaces.contains { $0.name == "Invalid" })
         #expect(recovered.workspaces.contains { $0.name == "Partial" })
@@ -195,11 +195,11 @@ struct WorkspaceIdentityTests {
             previousIDs: [
                 "old-1": "/Users/test/A",
                 "old-2": "/Users/test/B",
-                "old-3": "/Users/test/C"
+                "old-3": "/Users/test/C",
             ],
             currentSnapshots: [
                 .mock(id: "new-1", name: "A", path: "/Users/test/A"),
-                .mock(id: "new-2", name: "B", path: "/Users/test/B")
+                .mock(id: "new-2", name: "B", path: "/Users/test/B"),
             ]
         )
 
@@ -218,7 +218,7 @@ struct WorkspaceAutoSuggestTests {
         let repos = [
             RepositorySnapshot.mock(id: "r1", name: "Frontend", path: "/Users/test/Project/web"),
             RepositorySnapshot.mock(id: "r2", name: "Backend", path: "/Users/test/Project/api"),
-            RepositorySnapshot.mock(id: "r3", name: "Other", path: "/Users/test/Other/lib")
+            RepositorySnapshot.mock(id: "r3", name: "Other", path: "/Users/test/Other/lib"),
         ]
 
         let context = WorkspaceAutoSuggestEngine.SuggestionContext(
@@ -252,13 +252,13 @@ struct WorkspaceAutoSuggestTests {
             minGroupSize: 2
         )
         let candidates = WorkspaceAutoSuggestEngine.generateCandidates(context: context)
-        #expect(candidates.isEmpty) // No groups of 2+
+        #expect(candidates.isEmpty)  // No groups of 2+
     }
 
     @Test func testDismissedSuggestions() {
         let repos = [
             RepositorySnapshot.mock(id: "r1", name: "A", path: "/Users/test/Project/A"),
-            RepositorySnapshot.mock(id: "r2", name: "B", path: "/Users/test/Project/B")
+            RepositorySnapshot.mock(id: "r2", name: "B", path: "/Users/test/Project/B"),
         ]
 
         // First, get the candidate ID
@@ -286,7 +286,7 @@ struct WorkspaceAutoSuggestTests {
         let repos = [
             RepositorySnapshot.mock(id: "r1", name: "my-service-api", path: "/test/my-service-api"),
             RepositorySnapshot.mock(id: "r2", name: "my-service-web", path: "/test/my-service-web"),
-            RepositorySnapshot.mock(id: "r3", name: "other-tool", path: "/test/other-tool")
+            RepositorySnapshot.mock(id: "r3", name: "other-tool", path: "/test/other-tool"),
         ]
 
         let context = WorkspaceAutoSuggestEngine.SuggestionContext(
@@ -311,7 +311,7 @@ struct WorkspaceAutoSuggestTests {
         let repos = [
             RepositorySnapshot.mock(id: "r1", name: "A", path: "/Users/test/Dir/A"),
             RepositorySnapshot.mock(id: "r2", name: "B", path: "/Users/test/Dir/B"),
-            RepositorySnapshot.mock(id: "r3", name: "C", path: "/Users/test/Dir/C")
+            RepositorySnapshot.mock(id: "r3", name: "C", path: "/Users/test/Dir/C"),
         ]
 
         let context = WorkspaceAutoSuggestEngine.SuggestionContext(
@@ -334,12 +334,15 @@ struct WorkspaceLinkedWorktreeTests {
 
     @Test func testMainAndLinkedWorktrees() {
         let repos = [
-            RepositorySnapshot.mock(id: "main", name: "Project", path: "/Users/test/Project",
-                                   workspaceKind: .mainWorktree),
-            RepositorySnapshot.mock(id: "linked1", name: "Project-feature", path: "/Users/test/Project/feature",
-                                   workspaceKind: .linkedWorktree),
-            RepositorySnapshot.mock(id: "linked2", name: "Project-hotfix", path: "/Users/test/Project/hotfix",
-                                   workspaceKind: .linkedWorktree)
+            RepositorySnapshot.mock(
+                id: "main", name: "Project", path: "/Users/test/Project",
+                workspaceKind: .mainWorktree),
+            RepositorySnapshot.mock(
+                id: "linked1", name: "Project-feature", path: "/Users/test/Project/feature",
+                workspaceKind: .linkedWorktree),
+            RepositorySnapshot.mock(
+                id: "linked2", name: "Project-hotfix", path: "/Users/test/Project/hotfix",
+                workspaceKind: .linkedWorktree),
         ]
 
         let context = WorkspaceAutoSuggestEngine.SuggestionContext(
@@ -354,10 +357,12 @@ struct WorkspaceLinkedWorktreeTests {
 
     @Test func testStandaloneReposNotGroupedWithWorktrees() {
         let repos = [
-            RepositorySnapshot.mock(id: "r1", name: "Project", path: "/Users/test/Project",
-                                   workspaceKind: .mainWorktree),
-            RepositorySnapshot.mock(id: "r2", name: "Standalone", path: "/Users/test/Standalone",
-                                   workspaceKind: .standalone)
+            RepositorySnapshot.mock(
+                id: "r1", name: "Project", path: "/Users/test/Project",
+                workspaceKind: .mainWorktree),
+            RepositorySnapshot.mock(
+                id: "r2", name: "Standalone", path: "/Users/test/Standalone",
+                workspaceKind: .standalone),
         ]
 
         let context = WorkspaceAutoSuggestEngine.SuggestionContext(
@@ -369,8 +374,9 @@ struct WorkspaceLinkedWorktreeTests {
         // Standalone should not be grouped with the main worktree
         let gitCommon = candidates.filter { $0.groupingBasis == .gitCommonDir }
         for candidate in gitCommon {
-            #expect(!candidate.repositoryIDs.contains("r2"),
-                    "Standalone repo should not be in git common dir group")
+            #expect(
+                !candidate.repositoryIDs.contains("r2"),
+                "Standalone repo should not be in git common dir group")
         }
     }
 }
@@ -382,10 +388,12 @@ struct WorkspaceAggregationTests {
     @Test func testCleanWorkspace() {
         let ws = Workspace(name: "Clean", repositoryIDs: ["r1", "r2"])
         let repos = [
-            RepositorySnapshot.mock(id: "r1", name: "A", path: "/test/A", status: .clean,
-                                   modified: 0, added: 0, deleted: 0, risk: .low),
-            RepositorySnapshot.mock(id: "r2", name: "B", path: "/test/B", status: .clean,
-                                   modified: 0, added: 0, deleted: 0, risk: .low)
+            RepositorySnapshot.mock(
+                id: "r1", name: "A", path: "/test/A", status: .clean,
+                modified: 0, added: 0, deleted: 0, risk: .low),
+            RepositorySnapshot.mock(
+                id: "r2", name: "B", path: "/test/B", status: .clean,
+                modified: 0, added: 0, deleted: 0, risk: .low),
         ]
 
         let agg = WorkspaceAggregationEngine.aggregate(workspace: ws, allRepositories: repos)
@@ -402,9 +410,10 @@ struct WorkspaceAggregationTests {
     @Test func testDirtyWorkspace() {
         let ws = Workspace(name: "Dirty", repositoryIDs: ["r1"])
         let repos = [
-            RepositorySnapshot.mock(id: "r1", name: "Repo", path: "/test/Repo",
-                                   status: .changed, modified: 5, added: 2, deleted: 1,
-                                   changed: 8, ahead: 3, risk: .medium)
+            RepositorySnapshot.mock(
+                id: "r1", name: "Repo", path: "/test/Repo",
+                status: .changed, modified: 5, added: 2, deleted: 1,
+                changed: 8, ahead: 3, risk: .medium)
         ]
 
         let agg = WorkspaceAggregationEngine.aggregate(workspace: ws, allRepositories: repos)
@@ -418,8 +427,9 @@ struct WorkspaceAggregationTests {
     @Test func testConflictedWorkspace() {
         let ws = Workspace(name: "Conflict", repositoryIDs: ["r1"])
         let repos = [
-            RepositorySnapshot.mock(id: "r1", name: "Conflicting", path: "/test/Conflicting",
-                                   conflicted: 3, risk: .high)
+            RepositorySnapshot.mock(
+                id: "r1", name: "Conflicting", path: "/test/Conflicting",
+                conflicted: 3, risk: .high)
         ]
 
         let agg = WorkspaceAggregationEngine.aggregate(workspace: ws, allRepositories: repos)
@@ -432,10 +442,12 @@ struct WorkspaceAggregationTests {
     @Test func testWorkspaceWithErrors() {
         let ws = Workspace(name: "Errors", repositoryIDs: ["r1", "r2"])
         let repos = [
-            RepositorySnapshot.mock(id: "r1", name: "OK", path: "/test/OK",
-                                   status: .clean, modified: 0, dataSource: .current),
-            RepositorySnapshot.mock(id: "r2", name: "Broken", path: "/test/Broken",
-                                   status: .error, modified: 0, dataSource: .unknown)
+            RepositorySnapshot.mock(
+                id: "r1", name: "OK", path: "/test/OK",
+                status: .clean, modified: 0, dataSource: .current),
+            RepositorySnapshot.mock(
+                id: "r2", name: "Broken", path: "/test/Broken",
+                status: .error, modified: 0, dataSource: .unknown),
         ]
 
         let agg = WorkspaceAggregationEngine.aggregate(workspace: ws, allRepositories: repos)
@@ -449,10 +461,12 @@ struct WorkspaceAggregationTests {
         let ws = Workspace(name: "Stale", repositoryIDs: ["r1", "r2"])
         let longAgo = ISO8601DateFormatter().string(from: Date().addingTimeInterval(-30 * 24 * 3600))
         let repos = [
-            RepositorySnapshot.mock(id: "r1", name: "Active", path: "/test/Active",
-                                   lastActivityAt: ISO8601DateFormatter().string(from: Date())),
-            RepositorySnapshot.mock(id: "r2", name: "Inactive", path: "/test/Inactive",
-                                   lastActivityAt: longAgo)
+            RepositorySnapshot.mock(
+                id: "r1", name: "Active", path: "/test/Active",
+                lastActivityAt: ISO8601DateFormatter().string(from: Date())),
+            RepositorySnapshot.mock(
+                id: "r2", name: "Inactive", path: "/test/Inactive",
+                lastActivityAt: longAgo),
         ]
 
         let agg = WorkspaceAggregationEngine.aggregate(workspace: ws, allRepositories: repos)
@@ -469,15 +483,19 @@ struct WorkspaceAggregationTests {
         let ws = Workspace(name: "StaleRules", repositoryIDs: ["activity", "changed", "scanned", "fresh"])
         let longAgo = ISO8601DateFormatter().string(from: Date().addingTimeInterval(-30 * 24 * 3600))
         let repos = [
-            RepositorySnapshot.mock(id: "activity", name: "Activity", path: "/test/Activity",
-                                   lastActivityAt: longAgo),
-            RepositorySnapshot.mock(id: "changed", name: "Changed", path: "/test/Changed",
-                                   lastActivityAt: nil, lastScannedAt: nil,
-                                   lastChangedAt: longAgo),
-            RepositorySnapshot.mock(id: "scanned", name: "Scanned", path: "/test/Scanned",
-                                   lastActivityAt: nil, lastScannedAt: longAgo),
-            RepositorySnapshot.mock(id: "fresh", name: "Fresh", path: "/test/Fresh",
-                                   lastActivityAt: ISO8601DateFormatter().string(from: Date()))
+            RepositorySnapshot.mock(
+                id: "activity", name: "Activity", path: "/test/Activity",
+                lastActivityAt: longAgo),
+            RepositorySnapshot.mock(
+                id: "changed", name: "Changed", path: "/test/Changed",
+                lastActivityAt: nil, lastScannedAt: nil,
+                lastChangedAt: longAgo),
+            RepositorySnapshot.mock(
+                id: "scanned", name: "Scanned", path: "/test/Scanned",
+                lastActivityAt: nil, lastScannedAt: longAgo),
+            RepositorySnapshot.mock(
+                id: "fresh", name: "Fresh", path: "/test/Fresh",
+                lastActivityAt: ISO8601DateFormatter().string(from: Date())),
         ]
 
         let agg = WorkspaceAggregationEngine.aggregate(workspace: ws, allRepositories: repos)
@@ -501,11 +519,11 @@ struct WorkspaceAggregationTests {
     @Test func testAggregateAll() {
         let workspaces = [
             Workspace(name: "WS1", repositoryIDs: ["r1"]),
-            Workspace(name: "WS2", repositoryIDs: ["r2"])
+            Workspace(name: "WS2", repositoryIDs: ["r2"]),
         ]
         let repos = [
             RepositorySnapshot.mock(id: "r1", name: "R1", path: "/test/R1"),
-            RepositorySnapshot.mock(id: "r2", name: "R2", path: "/test/R2")
+            RepositorySnapshot.mock(id: "r2", name: "R2", path: "/test/R2"),
         ]
 
         let aggs = WorkspaceAggregationEngine.aggregateAll(
@@ -528,18 +546,21 @@ struct WorkspaceAggregationTests {
             Workspace(name: "Alpha", repositoryIDs: [shared, "a1", "missing"]),
             Workspace(name: "Beta", repositoryIDs: [shared, "b1"]),
             Workspace(name: "Empty", repositoryIDs: []),
-            Workspace(name: "OrphanFree", repositoryIDs: ["o1"])
+            Workspace(name: "OrphanFree", repositoryIDs: ["o1"]),
         ]
         let repositories = [
-            RepositorySnapshot.mock(id: shared, name: "Shared", path: "/test/Shared",
-                                   status: .changed, modified: 4, changed: 4, conflicted: 1,
-                                   ahead: 2, behind: 1, hasUpstream: false, risk: .high),
+            RepositorySnapshot.mock(
+                id: shared, name: "Shared", path: "/test/Shared",
+                status: .changed, modified: 4, changed: 4, conflicted: 1,
+                ahead: 2, behind: 1, hasUpstream: false, risk: .high),
             RepositorySnapshot.mock(id: "a1", name: "A1", path: "/test/A1"),
-            RepositorySnapshot.mock(id: "b1", name: "B1", path: "/test/B1",
-                                   status: .changed, modified: 2, risk: .medium),
+            RepositorySnapshot.mock(
+                id: "b1", name: "B1", path: "/test/B1",
+                status: .changed, modified: 2, risk: .medium),
             RepositorySnapshot.mock(id: "o1", name: "O1", path: "/test/O1"),
-            RepositorySnapshot.mock(id: "unowned", name: "Unowned", path: "/test/Unowned",
-                                   status: .error, dataSource: .unknown)
+            RepositorySnapshot.mock(
+                id: "unowned", name: "Unowned", path: "/test/Unowned",
+                status: .error, dataSource: .unknown),
         ]
 
         let combined = WorkspaceAggregationEngine.aggregateAll(
@@ -567,7 +588,7 @@ struct WorkspaceAggregationTests {
         let repositories = [
             RepositorySnapshot.mock(id: "r1", name: "First", path: "/test/First", conflicted: 1),
             RepositorySnapshot.mock(id: "r2", name: "Second", path: "/test/Second", conflicted: 1),
-            RepositorySnapshot.mock(id: "r3", name: "Unowned", path: "/test/Unowned")
+            RepositorySnapshot.mock(id: "r3", name: "Unowned", path: "/test/Unowned"),
         ]
 
         let aggregations = WorkspaceAggregationEngine.aggregateAll(
@@ -602,19 +623,22 @@ struct WorkspaceAggregationTests {
         let confirmedWorkspaces = [
             Workspace(id: duplicatedID, name: "DuplicatedConfirmed", repositoryIDs: ["r1"]),
             Workspace(name: "Confirmed", repositoryIDs: ["r1", "r2"]),
-            Workspace(name: "Empty", repositoryIDs: [])
+            Workspace(name: "Empty", repositoryIDs: []),
         ]
         let unconfirmedWorkspaces = [
-            Workspace(id: duplicatedID, name: "DuplicatedUnconfirmed", repositoryIDs: ["r2"],
-                      autoSuggestConfirmed: false),
-            Workspace(name: "Unconfirmed", repositoryIDs: ["r2", "r3"], autoSuggestConfirmed: false)
+            Workspace(
+                id: duplicatedID, name: "DuplicatedUnconfirmed", repositoryIDs: ["r2"],
+                autoSuggestConfirmed: false),
+            Workspace(name: "Unconfirmed", repositoryIDs: ["r2", "r3"], autoSuggestConfirmed: false),
         ]
         let repositories = [
-            RepositorySnapshot.mock(id: "r1", name: "R1", path: "/test/R1",
-                                   status: .changed, modified: 3, risk: .high),
+            RepositorySnapshot.mock(
+                id: "r1", name: "R1", path: "/test/R1",
+                status: .changed, modified: 3, risk: .high),
             RepositorySnapshot.mock(id: "r2", name: "R2", path: "/test/R2", conflicted: 1),
-            RepositorySnapshot.mock(id: "r3", name: "R3", path: "/test/R3",
-                                   status: .error, dataSource: .unknown)
+            RepositorySnapshot.mock(
+                id: "r3", name: "R3", path: "/test/R3",
+                status: .error, dataSource: .unknown),
         ]
 
         // The scheduler aggregates confirmed workspaces first and unconfirmed
@@ -653,19 +677,22 @@ struct WorkspaceAggregationTests {
         let duplicatedID = "duplicated-workspace"
         let confirmedWorkspaces = [
             Workspace(id: duplicatedID, name: "DuplicatedConfirmed", repositoryIDs: ["r1"]),
-            Workspace(name: "Confirmed", repositoryIDs: ["r1", "r2"])
+            Workspace(name: "Confirmed", repositoryIDs: ["r1", "r2"]),
         ]
         let unconfirmedWorkspaces = [
-            Workspace(id: duplicatedID, name: "DuplicatedUnconfirmed", repositoryIDs: ["r2"],
-                      autoSuggestConfirmed: false),
-            Workspace(name: "Unconfirmed", repositoryIDs: ["r3"], autoSuggestConfirmed: false)
+            Workspace(
+                id: duplicatedID, name: "DuplicatedUnconfirmed", repositoryIDs: ["r2"],
+                autoSuggestConfirmed: false),
+            Workspace(name: "Unconfirmed", repositoryIDs: ["r3"], autoSuggestConfirmed: false),
         ]
         let repositories = [
-            RepositorySnapshot.mock(id: "r1", name: "R1", path: "/test/R1",
-                                   status: .changed, modified: 3, risk: .high),
+            RepositorySnapshot.mock(
+                id: "r1", name: "R1", path: "/test/R1",
+                status: .changed, modified: 3, risk: .high),
             RepositorySnapshot.mock(id: "r2", name: "R2", path: "/test/R2", conflicted: 1),
-            RepositorySnapshot.mock(id: "r3", name: "R3", path: "/test/R3",
-                                   status: .error, dataSource: .unknown)
+            RepositorySnapshot.mock(
+                id: "r3", name: "R3", path: "/test/R3",
+                status: .error, dataSource: .unknown),
         ]
 
         // The scheduler passes confirmed workspaces first, then unconfirmed ones.
@@ -711,9 +738,10 @@ struct WorkspaceAggregationTests {
     /// workspace without repositories still reports an empty `.unknown` result.
     @Test func testAggregateAllHandlesEmptyInputs() throws {
         let unclaimed = RepositorySnapshot.mock(id: "r1", name: "R1", path: "/test/R1")
-        #expect(WorkspaceAggregationEngine.aggregateAll(
-            workspaces: [], allRepositories: [unclaimed]
-        ).isEmpty)
+        #expect(
+            WorkspaceAggregationEngine.aggregateAll(
+                workspaces: [], allRepositories: [unclaimed]
+            ).isEmpty)
 
         let workspace = Workspace(name: "Empty", repositoryIDs: ["r1"])
         let aggregations = WorkspaceAggregationEngine.aggregateAll(
@@ -740,7 +768,7 @@ struct WorkspaceAggregationTests {
         let ws = Workspace(name: "WS", repositoryIDs: ["r1"])
         let repos = [
             RepositorySnapshot.mock(id: "r1", name: "Grouped", path: "/test/G"),
-            RepositorySnapshot.mock(id: "r2", name: "Orphan", path: "/test/O")
+            RepositorySnapshot.mock(id: "r2", name: "Orphan", path: "/test/O"),
         ]
 
         let orphans = WorkspaceAggregationEngine.orphanRepositories(
@@ -997,7 +1025,7 @@ struct WorkspaceCacheTests {
     }
 
     @Test func testCacheTTL() async {
-        let cache = WorkspaceAggregationCache(cacheTTL: 0) // Immediate expiry
+        let cache = WorkspaceAggregationCache(cacheTTL: 0)  // Immediate expiry
         let ws = Workspace(name: "Test", repositoryIDs: ["r1"])
         let agg = WorkspaceAggregationEngine.aggregate(
             workspace: ws,
@@ -1061,7 +1089,8 @@ extension RepositorySnapshot {
             risk: risk,
             lastScannedAt: lastScannedAt ?? ISO8601DateFormatter().string(from: Date()),
             dataSource: dataSource,
-            lastSuccessfulScanAt: dataSource == .current ? (lastScannedAt ?? ISO8601DateFormatter().string(from: Date())) : nil,
+            lastSuccessfulScanAt: dataSource == .current
+                ? (lastScannedAt ?? ISO8601DateFormatter().string(from: Date())) : nil,
             lastChangedAt: lastChangedAt,
             lastCommitID: nil,
             lastCommitSummary: nil,

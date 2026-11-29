@@ -24,7 +24,9 @@ struct ImpactPropagationEngineTests {
         )
     }
 
-    private func makeEdge(from: String, to: String, kind: DependencyKind = .targetDependency, weight: Double = 1.0) -> ImpactEdge {
+    private func makeEdge(from: String, to: String, kind: DependencyKind = .targetDependency, weight: Double = 1.0)
+        -> ImpactEdge
+    {
         ImpactEdge(
             id: "\(from)->\(to)",
             fromModuleID: from,

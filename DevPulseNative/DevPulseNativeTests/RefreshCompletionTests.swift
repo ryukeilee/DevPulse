@@ -257,7 +257,8 @@ struct RefreshCompletionTests {
             schemaVersion: RepositorySnapshotSchema.version,
             generatedAt: DateFormatting.nowISO(),
             writtenAt: DateFormatting.nowISO(),
-            scanSummary: ScanSummary(totalRepositories: 0, changedRepositories: 0, totalChangedFiles: 0, errorRepositories: 0),
+            scanSummary: ScanSummary(
+                totalRepositories: 0, changedRepositories: 0, totalChangedFiles: 0, errorRepositories: 0),
             repositories: [],
             storageRevision: 1,
             persistenceState: .committed,
@@ -326,8 +327,10 @@ private func fixture(label: String, timestamp: String, directory: URL) -> AppGro
 
 // MARK: - Test Utilities
 
-private func requireSuccess<T>(_ result: Result<T, some Error>,
-                               sourceLocation: SourceLocation = #_sourceLocation) throws -> T {
+private func requireSuccess<T>(
+    _ result: Result<T, some Error>,
+    sourceLocation: SourceLocation = #_sourceLocation
+) throws -> T {
     switch result {
     case .success(let value):
         return value
@@ -358,7 +361,10 @@ private func makeScheduler() -> ScanScheduler {
                 source: request.source,
                 gitCommandRunner: runner
             )
-            return (data: result.data, warnings: result.warnings, discoveredRepositoryPaths: result.discoveredRepositoryPaths)
+            return (
+                data: result.data, warnings: result.warnings,
+                discoveredRepositoryPaths: result.discoveredRepositoryPaths
+            )
         }
     )
     return scheduler
@@ -406,7 +412,8 @@ private final class MockGitCommandRunner: @unchecked Sendable {
             mock._activeCount += 1
             mock._peakActive = max(mock._peakActive, mock._activeCount)
             let delay = mock._delay
-            let result: ProcessRunResult = isStatus
+            let result: ProcessRunResult =
+                isStatus
                 ? (mock._statusResults[workingDirectory] ?? mock._defaultStatusResult)
                 : mock._defaultLogResult
             mock.lock.unlock()

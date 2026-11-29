@@ -140,7 +140,9 @@ final class ImpactPropagationEngine: @unchecked Sendable {
         }
 
         let elapsed = (ProcessInfo.processInfo.systemUptime - startTime) * 1000
-        logger.debug("Propagation completed in \(elapsed, format: .fixed(precision: 1))ms, impacted \(impactedModules.count) modules")
+        logger.debug(
+            "Propagation completed in \(elapsed, format: .fixed(precision: 1))ms, impacted \(impactedModules.count) modules"
+        )
 
         // Merge propagation results back into module objects
         return modules.map { module in

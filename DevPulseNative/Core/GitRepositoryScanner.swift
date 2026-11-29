@@ -80,15 +80,17 @@ struct ScanConfig: Codable, Sendable, Equatable {
         return value
     }
 
-    init(enabledBuiltInPaths: Set<String>,
-         customPaths: [String],
-         maxDepth: Int,
-         changedPreviewLimit: Int,
-         maxConcurrentGitOps: Int,
-         gitCommandTimeout: TimeInterval,
-         scanTimeout: TimeInterval,
-         slowReposkipSeconds: TimeInterval,
-         activeRepoThreshold: Int) {
+    init(
+        enabledBuiltInPaths: Set<String>,
+        customPaths: [String],
+        maxDepth: Int,
+        changedPreviewLimit: Int,
+        maxConcurrentGitOps: Int,
+        gitCommandTimeout: TimeInterval,
+        scanTimeout: TimeInterval,
+        slowReposkipSeconds: TimeInterval,
+        activeRepoThreshold: Int
+    ) {
         self.enabledBuiltInPaths = enabledBuiltInPaths
         self.customPaths = customPaths
         self.maxDepth = Self.clampMaxDepth(maxDepth)
@@ -103,19 +105,25 @@ struct ScanConfig: Codable, Sendable, Equatable {
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         let defaults = ScanConfig.default
-        enabledBuiltInPaths = try container.decodeIfPresent(Set<String>.self, forKey: .enabledBuiltInPaths)
+        enabledBuiltInPaths =
+            try container.decodeIfPresent(Set<String>.self, forKey: .enabledBuiltInPaths)
             ?? defaults.enabledBuiltInPaths
-        customPaths = try container.decodeIfPresent([String].self, forKey: .customPaths)
+        customPaths =
+            try container.decodeIfPresent([String].self, forKey: .customPaths)
             ?? defaults.customPaths
         maxDepth = Self.clampMaxDepth(try container.decodeIfPresent(Int.self, forKey: .maxDepth) ?? defaults.maxDepth)
-        changedPreviewLimit = Self.clampChangedPreviewLimit(try container.decodeIfPresent(Int.self, forKey: .changedPreviewLimit)
-            ?? defaults.changedPreviewLimit)
-        maxConcurrentGitOps = Self.clampMaxConcurrentGitOps(try container.decodeIfPresent(Int.self, forKey: .maxConcurrentGitOps)
-            ?? defaults.maxConcurrentGitOps)
-        gitCommandTimeout = Self.clampGitCommandTimeout(try container.decodeIfPresent(TimeInterval.self, forKey: .gitCommandTimeout)
-            ?? defaults.gitCommandTimeout)
-        scanTimeout = Self.clampScanTimeout(try container.decodeIfPresent(TimeInterval.self, forKey: .scanTimeout)
-            ?? defaults.scanTimeout)
+        changedPreviewLimit = Self.clampChangedPreviewLimit(
+            try container.decodeIfPresent(Int.self, forKey: .changedPreviewLimit)
+                ?? defaults.changedPreviewLimit)
+        maxConcurrentGitOps = Self.clampMaxConcurrentGitOps(
+            try container.decodeIfPresent(Int.self, forKey: .maxConcurrentGitOps)
+                ?? defaults.maxConcurrentGitOps)
+        gitCommandTimeout = Self.clampGitCommandTimeout(
+            try container.decodeIfPresent(TimeInterval.self, forKey: .gitCommandTimeout)
+                ?? defaults.gitCommandTimeout)
+        scanTimeout = Self.clampScanTimeout(
+            try container.decodeIfPresent(TimeInterval.self, forKey: .scanTimeout)
+                ?? defaults.scanTimeout)
         slowReposkipSeconds = Self.clampSlowRepoSkipSeconds(
             try container.decodeIfPresent(TimeInterval.self, forKey: .slowReposkipSeconds)
                 ?? defaults.slowReposkipSeconds
@@ -267,11 +275,13 @@ private struct RepositoryDiscoveryResult {
     let isComplete: Bool
     let workspaceKindsByPath: [String: RepositoryWorkspaceKind]
 
-    init(readablePaths: [String],
-         unavailablePaths: [String],
-         mode: DiscoveryMode = .walked,
-         isComplete: Bool = true,
-         workspaceKindsByPath: [String: RepositoryWorkspaceKind] = [:]) {
+    init(
+        readablePaths: [String],
+        unavailablePaths: [String],
+        mode: DiscoveryMode = .walked,
+        isComplete: Bool = true,
+        workspaceKindsByPath: [String: RepositoryWorkspaceKind] = [:]
+    ) {
         self.readablePaths = readablePaths
         self.unavailablePaths = unavailablePaths
         self.mode = mode
@@ -376,13 +386,14 @@ final class TimeoutResultBox<Value: Sendable>: @unchecked Sendable {
 // MARK: - Scanner
 
 enum GitRepositoryScanner {
-    typealias GitCommandRunner = @Sendable (
-        _ arguments: [String],
-        _ workingDirectory: String,
-        _ timeout: TimeInterval,
-        _ outputLimit: Int,
-        _ isCancelled: @escaping @Sendable () -> Bool
-    ) -> ProcessRunResult
+    typealias GitCommandRunner =
+        @Sendable (
+            _ arguments: [String],
+            _ workingDirectory: String,
+            _ timeout: TimeInterval,
+            _ outputLimit: Int,
+            _ isCancelled: @escaping @Sendable () -> Bool
+        ) -> ProcessRunResult
 
     private static let discoveryCache = RepositoryDiscoveryCache()
     private static let worktreeTopologyCache = GitWorktreeTopologyCache()
@@ -404,8 +415,10 @@ enum GitRepositoryScanner {
             isCancelled: isCancelled
         )
     }
-    static let incompleteDiscoveryWarning = "Repository discovery incomplete: one or more configured paths could not be read."
-    static let incompleteWorktreeDiscoveryWarning = "Linked worktree discovery was incomplete; affected worktrees will be retried."
+    static let incompleteDiscoveryWarning =
+        "Repository discovery incomplete: one or more configured paths could not be read."
+    static let incompleteWorktreeDiscoveryWarning =
+        "Linked worktree discovery was incomplete; affected worktrees will be retried."
 
     static func discoveryWasIncomplete(_ warnings: [String]) -> Bool {
         warnings.contains(incompleteDiscoveryWarning)
@@ -445,7 +458,8 @@ enum GitRepositoryScanner {
         }
         var warnings: [String] = []
         let previous = previousSnapshot ?? (try? AppGroupStore.read().get())
-        let previousRepositoryPaths = (previous?.repositories.map(\.path) ?? [])
+        let previousRepositoryPaths =
+            (previous?.repositories.map(\.path) ?? [])
             + ((previous?.repositoryUnavailableSinceByPath?.keys).map { Array($0) } ?? [])
         var previousWorkspaceKindsByPath: [String: RepositoryWorkspaceKind] = [:]
         for repository in previous?.repositories ?? [] {
@@ -487,14 +501,16 @@ enum GitRepositoryScanner {
 
     /// Run a full scan with all low-power safeguards.
     /// Returns the scan result and an array of warning strings.
-    static func scan(config: ScanConfig = .default,
-                     scanRoots: [String]? = nil,
-                     knownRepositoryPaths: [String]? = nil,
-                     ignoredRepositoryPaths: Set<String> = [],
-                     forceRepositoryDiscovery: Bool = false,
-                     previousSnapshot: AppGroupData? = nil,
-                     metrics: ScanMetricsCollector? = nil,
-                     gitCommandRunner: @escaping GitCommandRunner = defaultGitCommandRunner) async -> (data: AppGroupData, warnings: [String], discoveredRepositoryPaths: [String]) {
+    static func scan(
+        config: ScanConfig = .default,
+        scanRoots: [String]? = nil,
+        knownRepositoryPaths: [String]? = nil,
+        ignoredRepositoryPaths: Set<String> = [],
+        forceRepositoryDiscovery: Bool = false,
+        previousSnapshot: AppGroupData? = nil,
+        metrics: ScanMetricsCollector? = nil,
+        gitCommandRunner: @escaping GitCommandRunner = defaultGitCommandRunner
+    ) async -> (data: AppGroupData, warnings: [String], discoveredRepositoryPaths: [String]) {
         let startTime = Date()
         let collector = metrics ?? ScanMetricsCollector()
         let scanToken = collector.beginScan()
@@ -505,7 +521,8 @@ enum GitRepositoryScanner {
         var warnings: [String] = []
         let previous = previousSnapshot ?? (try? AppGroupStore.read().get())
         let previousUnavailableSinceByPath = previous?.repositoryUnavailableSinceByPath ?? [:]
-        let previousRepositoryPaths = (previous?.repositories.map(\.path) ?? [])
+        let previousRepositoryPaths =
+            (previous?.repositories.map(\.path) ?? [])
             + Array(previousUnavailableSinceByPath.keys)
         var previousWorkspaceKindsByPath: [String: RepositoryWorkspaceKind] = [:]
         for repository in previous?.repositories ?? [] {
@@ -608,9 +625,11 @@ enum GitRepositoryScanner {
             storageFormatVersion: previous?.storageFormatVersion ?? RepositorySnapshotSchema.storageFormatVersion
         )
 
-        let retainedDiscoveryPaths = Array(Set(
-            sorted.map(\.path) + Array(mergeResult.unavailableSinceByPath.keys)
-        )).sorted()
+        let retainedDiscoveryPaths = Array(
+            Set(
+                sorted.map(\.path) + Array(mergeResult.unavailableSinceByPath.keys)
+            )
+        ).sorted()
         return (result, warnings, retainedDiscoveryPaths)
     }
 
@@ -689,35 +708,43 @@ enum GitRepositoryScanner {
                 isRefreshing: previousSnapshot?.isRefreshing,
                 discoveryWasIncomplete: previousSnapshot?.discoveryWasIncomplete,
                 appVersion: previousSnapshot?.appVersion ?? RepositorySnapshotSchema.currentAppVersion,
-                storageFormatVersion: previousSnapshot?.storageFormatVersion ?? RepositorySnapshotSchema.storageFormatVersion
+                storageFormatVersion: previousSnapshot?.storageFormatVersion
+                    ?? RepositorySnapshotSchema.storageFormatVersion
             ),
             warnings,
-            Array(Set(
-                sorted.map(\.path) + Array(mergeResult.unavailableSinceByPath.keys)
-            )).sorted()
+            Array(
+                Set(
+                    sorted.map(\.path) + Array(mergeResult.unavailableSinceByPath.keys)
+                )
+            ).sorted()
         )
     }
 
     // MARK: - Repository discovery
 
-    private static func discoverRepositories(config: ScanConfig,
-                                             scanRoots: [String]?,
-                                             knownRepositoryPaths: [String]?,
-                                             previousRepositoryPaths: [String],
-                                             previousWorkspaceKindsByPath: [String: RepositoryWorkspaceKind],
-                                             ignoredRepositoryPaths: Set<String>,
-                                             forceRefresh: Bool,
-                                             overallDeadline: Date,
-                                             metrics: ScanMetricsCollector,
-                                             gitCommandRunner: @escaping GitCommandRunner,
-                                             warnings: inout [String]) async -> RepositoryDiscoveryResult {
+    private static func discoverRepositories(
+        config: ScanConfig,
+        scanRoots: [String]?,
+        knownRepositoryPaths: [String]?,
+        previousRepositoryPaths: [String],
+        previousWorkspaceKindsByPath: [String: RepositoryWorkspaceKind],
+        ignoredRepositoryPaths: Set<String>,
+        forceRefresh: Bool,
+        overallDeadline: Date,
+        metrics: ScanMetricsCollector,
+        gitCommandRunner: @escaping GitCommandRunner,
+        warnings: inout [String]
+    ) async -> RepositoryDiscoveryResult {
         var discovered = Set<String>()
         var unavailablePrefixes = Set<String>()
         var traversalState = DiscoveryTraversalState()
         let allPaths = scanRoots ?? Array(config.enabledBuiltInPaths) + config.customPaths
-        let normalizedRoots = Array(Set(allPaths.map {
-            ScanLocationProvider.canonicalExistingFilePath($0, resolveBuiltIn: true)
-        })).sorted()
+        let normalizedRoots = Array(
+            Set(
+                allPaths.map {
+                    ScanLocationProvider.canonicalExistingFilePath($0, resolveBuiltIn: true)
+                })
+        ).sorted()
         let ignoredPaths = RepositoryScope.canonicalPathSet(ignoredRepositoryPaths)
         let cacheKey = discoveryCacheKey(for: normalizedRoots, maxDepth: config.maxDepth)
         let knownCandidates = Array(Set((knownRepositoryPaths ?? []) + previousRepositoryPaths))
@@ -840,7 +867,8 @@ enum GitRepositoryScanner {
         }
         _ = traversalState.shouldStop(deadline: overallDeadline)
 
-        let unavailablePaths = knownCandidates
+        let unavailablePaths =
+            knownCandidates
             .map(RepositoryIdentity.canonicalPath)
             .filter { path in
                 !RepositoryScope.contains(path, in: ignoredPaths)
@@ -880,9 +908,10 @@ enum GitRepositoryScanner {
         }
 
         if enriched.readablePaths.isEmpty,
-           !allPaths.isEmpty,
-           enriched.isComplete,
-           unavailablePrefixes.isEmpty {
+            !allPaths.isEmpty,
+            enriched.isComplete,
+            unavailablePrefixes.isEmpty
+        {
             warnings.append("No Git repositories discovered in the configured scan roots.")
         }
 
@@ -1037,10 +1066,11 @@ enum GitRepositoryScanner {
             )
             var topology: (kindsByPath: [String: RepositoryWorkspaceKind], mainPath: String?)?
             if let cacheLocation,
-               let cachedOutput = await worktreeTopologyCache.cachedOutput(
+                let cachedOutput = await worktreeTopologyCache.cachedOutput(
                     for: cacheLocation.key,
                     fingerprint: cacheLocation.fingerprint
-               ) {
+                )
+            {
                 topology = parsedWorktreeTopology(cachedOutput, containing: seed)
                 if topology == nil {
                     await worktreeTopologyCache.removeValue(for: cacheLocation.key)
@@ -1066,7 +1096,8 @@ enum GitRepositoryScanner {
                     isCancelled: { Task.isCancelled }
                 )
                 guard case .success(let output) = result,
-                      let parsed = parsedWorktreeTopology(output, containing: seed) else {
+                    let parsed = parsedWorktreeTopology(output, containing: seed)
+                else {
                     topologyIncomplete = true
                     continue
                 }
@@ -1087,11 +1118,13 @@ enum GitRepositoryScanner {
             coveredPaths.formUnion(topology.kindsByPath.keys)
             let worktreeCheckTimeout = min(config.gitCommandTimeout, max(0, topologyDeadline.timeIntervalSinceNow))
             for (path, kind) in topology.kindsByPath {
-                guard scanRoots.contains(where: {
-                    RepositoryIdentity.isSameOrDescendantPath(path, of: $0)
-                }),
-                !RepositoryScope.contains(path, in: ignoredPaths),
-                await checkedAvailability(at: path, timeout: worktreeCheckTimeout) == .repository else { continue }
+                guard
+                    scanRoots.contains(where: {
+                        RepositoryIdentity.isSameOrDescendantPath(path, of: $0)
+                    }),
+                    !RepositoryScope.contains(path, in: ignoredPaths),
+                    await checkedAvailability(at: path, timeout: worktreeCheckTimeout) == .repository
+                else { continue }
 
                 readablePaths.insert(path)
                 unavailablePaths.remove(path)
@@ -1100,7 +1133,8 @@ enum GitRepositoryScanner {
         }
 
         if topologyIncomplete,
-           !warnings.contains(incompleteWorktreeDiscoveryWarning) {
+            !warnings.contains(incompleteWorktreeDiscoveryWarning)
+        {
             warnings.append(incompleteWorktreeDiscoveryWarning)
         }
 
@@ -1164,7 +1198,8 @@ enum GitRepositoryScanner {
             gitDirectoryPointer = nil
         case .typeRegular:
             guard let pointer = readGitMetadataFile(at: gitPath),
-                  pointer.hasPrefix("gitdir: ") else { return nil }
+                pointer.hasPrefix("gitdir: ")
+            else { return nil }
             gitDirectoryPointer = pointer
             gitDirectoryPath = resolveGitMetadataPath(
                 String(pointer.dropFirst("gitdir: ".count)),
@@ -1176,13 +1211,16 @@ enum GitRepositoryScanner {
 
         let commonDirectoryFile = (gitDirectoryPath as NSString).appendingPathComponent("commondir")
         guard let commonDirectory = optionalGitMetadataFile(at: commonDirectoryFile) else { return nil }
-        let commonGitDirectoryPath = commonDirectory.exists
+        let commonGitDirectoryPath =
+            commonDirectory.exists
             ? resolveGitMetadataPath(commonDirectory.contents, relativeTo: gitDirectoryPath)
             : gitDirectoryPath
         let commonGitDirectory = RepositoryIdentity.canonicalPath(commonGitDirectoryPath)
-        guard let commonConfigMetadata = metadataFileSignature(
-            at: (commonGitDirectory as NSString).appendingPathComponent("config")
-        ) else { return nil }
+        guard
+            let commonConfigMetadata = metadataFileSignature(
+                at: (commonGitDirectory as NSString).appendingPathComponent("config")
+            )
+        else { return nil }
 
         let registrationsPath = (commonGitDirectory as NSString).appendingPathComponent("worktrees")
         let registrationState: (directoryExists: Bool, names: [String])
@@ -1205,13 +1243,15 @@ enum GitRepositoryScanner {
             do {
                 let attributes = try fileManager.attributesOfItem(atPath: worktreeGitDirectory)
                 guard attributes[.type] as? FileAttributeType == .typeDirectory,
-                      let pointer = readGitMetadataFile(
+                    let pointer = readGitMetadataFile(
                         at: (worktreeGitDirectory as NSString).appendingPathComponent("gitdir")
-                      ) else { return nil }
-                registrations.append(WorktreeRegistrationFingerprint(
-                    name: name,
-                    gitDirectoryPointer: pointer
-                ))
+                    )
+                else { return nil }
+                registrations.append(
+                    WorktreeRegistrationFingerprint(
+                        name: name,
+                        gitDirectoryPointer: pointer
+                    ))
             } catch {
                 return nil
             }
@@ -1245,7 +1285,8 @@ enum GitRepositoryScanner {
     }
 
     private static func resolveGitMetadataPath(_ path: String, relativeTo directory: String) -> String {
-        let resolvedPath = (path as NSString).isAbsolutePath
+        let resolvedPath =
+            (path as NSString).isAbsolutePath
             ? path
             : (directory as NSString).appendingPathComponent(path)
         return RepositoryIdentity.canonicalPath(resolvedPath)
@@ -1255,10 +1296,12 @@ enum GitRepositoryScanner {
         do {
             let attributes = try FileManager.default.attributesOfItem(atPath: path)
             guard attributes[.type] as? FileAttributeType == .typeRegular,
-                  let modificationDate = attributes[.modificationDate] as? Date,
-                  let fileSize = attributes[.size] as? NSNumber,
-                  let fileNumber = attributes[.systemFileNumber] as? NSNumber else { return nil }
-            return "\(modificationDate.timeIntervalSince1970.bitPattern):\(fileSize.uint64Value):\(fileNumber.uint64Value)"
+                let modificationDate = attributes[.modificationDate] as? Date,
+                let fileSize = attributes[.size] as? NSNumber,
+                let fileNumber = attributes[.systemFileNumber] as? NSNumber
+            else { return nil }
+            return
+                "\(modificationDate.timeIntervalSince1970.bitPattern):\(fileSize.uint64Value):\(fileNumber.uint64Value)"
         } catch {
             return isMissingFileError(error) ? "missing" : nil
         }
@@ -1309,11 +1352,12 @@ enum GitRepositoryScanner {
             ScanLocationProvider.canonicalExistingFilePath($0, resolveBuiltIn: true)
         }
         guard !normalizedRoots.isEmpty else {
-            return .reusable(RepositoryDiscoveryResult(
-                readablePaths: [],
-                unavailablePaths: [],
-                mode: .empty
-            ))
+            return .reusable(
+                RepositoryDiscoveryResult(
+                    readablePaths: [],
+                    unavailablePaths: [],
+                    mode: .empty
+                ))
         }
 
         let candidates = Array(Set(knownRepositoryPaths.map(RepositoryIdentity.canonicalPath)))
@@ -1364,33 +1408,37 @@ enum GitRepositoryScanner {
         }
 
         if Task.isCancelled || Date() >= overallDeadline {
-            return .reusable(RepositoryDiscoveryResult(
-                readablePaths: Array(Set(readable)).sorted(),
-                unavailablePaths: Array(Set(unavailable)).sorted(),
-                mode: .incomplete,
-                isComplete: false
-            ))
+            return .reusable(
+                RepositoryDiscoveryResult(
+                    readablePaths: Array(Set(readable)).sorted(),
+                    unavailablePaths: Array(Set(unavailable)).sorted(),
+                    mode: .incomplete,
+                    isComplete: false
+                ))
         }
 
         guard !readable.isEmpty || !unavailable.isEmpty else { return .invalidated }
         let complete = unavailable.isEmpty
-        return .reusable(RepositoryDiscoveryResult(
-            readablePaths: Array(Set(readable)).sorted(),
-            unavailablePaths: Array(Set(unavailable)).sorted(),
-            mode: complete ? successMode : .incomplete,
-            isComplete: complete
-        ))
+        return .reusable(
+            RepositoryDiscoveryResult(
+                readablePaths: Array(Set(readable)).sorted(),
+                unavailablePaths: Array(Set(unavailable)).sorted(),
+                mode: complete ? successMode : .incomplete,
+                isComplete: complete
+            ))
     }
 
-    private static func walkDirectory(_ directory: String,
-                                      config: ScanConfig,
-                                      depth: Int = 0,
-                                      ignoredPaths: Set<String>,
-                                      discovered: inout Set<String>,
-                                      unavailablePrefixes: inout Set<String>,
-                                      overallDeadline: Date,
-                                      traversalState: inout DiscoveryTraversalState,
-                                      warnings: inout [String]) async {
+    private static func walkDirectory(
+        _ directory: String,
+        config: ScanConfig,
+        depth: Int = 0,
+        ignoredPaths: Set<String>,
+        discovered: inout Set<String>,
+        unavailablePrefixes: inout Set<String>,
+        overallDeadline: Date,
+        traversalState: inout DiscoveryTraversalState,
+        warnings: inout [String]
+    ) async {
         guard !traversalState.shouldStop(deadline: overallDeadline) else { return }
         guard depth <= config.maxDepth else { return }
 
@@ -1478,15 +1526,16 @@ enum GitRepositoryScanner {
                         var localWarnings: [String] = []
                         var localTraversal = DiscoveryTraversalState()
 
-                        await walkDirectory(subdir,
-                                            config: config,
-                                            depth: depth + 1,
-                                            ignoredPaths: ignoredPaths,
-                                            discovered: &localDiscovered,
-                                            unavailablePrefixes: &localUnavailable,
-                                            overallDeadline: overallDeadline,
-                                            traversalState: &localTraversal,
-                                            warnings: &localWarnings)
+                        await walkDirectory(
+                            subdir,
+                            config: config,
+                            depth: depth + 1,
+                            ignoredPaths: ignoredPaths,
+                            discovered: &localDiscovered,
+                            unavailablePrefixes: &localUnavailable,
+                            overallDeadline: overallDeadline,
+                            traversalState: &localTraversal,
+                            warnings: &localWarnings)
 
                         return WalkResult(
                             discovered: localDiscovered,
@@ -1644,15 +1693,17 @@ enum GitRepositoryScanner {
 
     /// Read git status in batches to limit concurrent git processes.
     /// Uses filesystem-level fast checks to skip unchanged repositories.
-    private static func readSnapshotsBatched(paths: [String],
-                                             config: ScanConfig,
-                                             warnings: inout [String],
-                                             overallDeadline: Date,
-                                             previousSnapshots: [RepositorySnapshot],
-                                             previousUnavailableSinceByPath: [String: String],
-                                             workspaceKindsByPath: [String: RepositoryWorkspaceKind],
-                                             metrics: ScanMetricsCollector,
-                                             gitCommandRunner: @escaping GitCommandRunner) async -> [RepositorySnapshot] {
+    private static func readSnapshotsBatched(
+        paths: [String],
+        config: ScanConfig,
+        warnings: inout [String],
+        overallDeadline: Date,
+        previousSnapshots: [RepositorySnapshot],
+        previousUnavailableSinceByPath: [String: String],
+        workspaceKindsByPath: [String: RepositoryWorkspaceKind],
+        metrics: ScanMetricsCollector,
+        gitCommandRunner: @escaping GitCommandRunner
+    ) async -> [RepositorySnapshot] {
         guard !paths.isEmpty else { return [] }
 
         var previousByPath: [String: RepositorySnapshot] = [:]
@@ -1698,7 +1749,8 @@ enum GitRepositoryScanner {
                 let canonicalPath = RepositoryIdentity.canonicalPath(path)
                 let previousSnapshot = previousByPath[canonicalPath]
                 let unavailableSince = previousUnavailableSinceByPath[canonicalPath]
-                let workspaceKind = workspaceKindsByPath[canonicalPath]
+                let workspaceKind =
+                    workspaceKindsByPath[canonicalPath]
                     ?? previousSnapshot?.workspaceKind
                 nextIndex += 1
 
@@ -1707,16 +1759,18 @@ enum GitRepositoryScanner {
                     let remaining = overallDeadline.timeIntervalSinceNow
                     guard remaining > 0 else { return nil }
                     let startedAt = Date()
-                    guard let snapshot = readSingleSnapshot(
-                        repoPath: path,
-                        config: config,
-                        overallDeadline: overallDeadline,
-                        previousSnapshot: previousSnapshot,
-                        unavailableSince: unavailableSince,
-                        workspaceKind: workspaceKind,
-                        metrics: metrics,
-                        gitCommandRunner: gitCommandRunner
-                    ) else {
+                    guard
+                        let snapshot = readSingleSnapshot(
+                            repoPath: path,
+                            config: config,
+                            overallDeadline: overallDeadline,
+                            previousSnapshot: previousSnapshot,
+                            unavailableSince: unavailableSince,
+                            workspaceKind: workspaceKind,
+                            metrics: metrics,
+                            gitCommandRunner: gitCommandRunner
+                        )
+                    else {
                         return nil
                     }
                     return SnapshotReadResult(
@@ -1765,7 +1819,8 @@ enum GitRepositoryScanner {
         }
 
         if timedOut {
-            warnings.append("Scan timeout reached; preserving completed results and prior snapshots for unfinished repositories.")
+            warnings.append(
+                "Scan timeout reached; preserving completed results and prior snapshots for unfinished repositories.")
         } else if cancelled {
             warnings.append("Scan cancelled; preserving completed results and prior snapshots.")
         }
@@ -1781,7 +1836,8 @@ enum GitRepositoryScanner {
                 continue
             }
 
-            let message = timedOut || Date() >= overallDeadline
+            let message =
+                timedOut || Date() >= overallDeadline
                 ? "扫描超时"
                 : (cancelled ? "扫描已取消" : "读取失败")
             results.append(
@@ -1809,14 +1865,16 @@ enum GitRepositoryScanner {
 
     // MARK: - Single snapshot
 
-    private static func readSingleSnapshot(repoPath: String,
-                                           config: ScanConfig,
-                                           overallDeadline: Date? = nil,
-                                           previousSnapshot: RepositorySnapshot? = nil,
-                                           unavailableSince: String? = nil,
-                                           workspaceKind: RepositoryWorkspaceKind? = nil,
-                                           metrics: ScanMetricsCollector,
-                                           gitCommandRunner: GitCommandRunner) -> RepositorySnapshot? {
+    private static func readSingleSnapshot(
+        repoPath: String,
+        config: ScanConfig,
+        overallDeadline: Date? = nil,
+        previousSnapshot: RepositorySnapshot? = nil,
+        unavailableSince: String? = nil,
+        workspaceKind: RepositoryWorkspaceKind? = nil,
+        metrics: ScanMetricsCollector,
+        gitCommandRunner: GitCommandRunner
+    ) -> RepositorySnapshot? {
         let repoPath = RepositoryIdentity.canonicalPath(repoPath)
         let name = (repoPath as NSString).lastPathComponent
         let id = RepositoryIdentity.id(for: repoPath)
@@ -1863,10 +1921,12 @@ enum GitRepositoryScanner {
         let status: RepositoryStatus = changedCount > 0 ? .changed : .clean
         let risk = RiskHintEngine.assess(changedFiles: changedFiles)
 
-        let hasNoCommits = branchMetadata.hasNoCommits
+        let hasNoCommits =
+            branchMetadata.hasNoCommits
             || statusOutput.contains("No commits yet on ")
             || statusOutput.contains("Initial commit on ")
-        let canReuseCommitMetadata = branchMetadata.headOID != nil
+        let canReuseCommitMetadata =
+            branchMetadata.headOID != nil
             && branchMetadata.headOID == previousSnapshot?.lastCommitID
             && previousSnapshot?.lastCommitMetadataAvailable == true
 
@@ -1974,11 +2034,13 @@ enum GitRepositoryScanner {
         return snapshot
     }
 
-    private static func failedSnapshot(for path: String,
-                                       previousSnapshot: RepositorySnapshot?,
-                                       unavailableSince: String? = nil,
-                                       workspaceKind: RepositoryWorkspaceKind? = nil,
-                                       errorMessage: String) -> RepositorySnapshot {
+    private static func failedSnapshot(
+        for path: String,
+        previousSnapshot: RepositorySnapshot?,
+        unavailableSince: String? = nil,
+        workspaceKind: RepositoryWorkspaceKind? = nil,
+        errorMessage: String
+    ) -> RepositorySnapshot {
         let path = RepositoryIdentity.canonicalPath(path)
         let previous = previousSnapshot.map(RepositoryIdentity.normalize)
         let attemptedAt = DateFormatting.nowISO()
@@ -2035,9 +2097,11 @@ enum GitRepositoryScanner {
                 : currentSnapshot.lastChangedAt
         }
 
-        let statusChanged = previousSnapshot.status != .error
+        let statusChanged =
+            previousSnapshot.status != .error
             && previousSnapshot.status != currentSnapshot.status
-        let stateChanged = previousSnapshot.branch != currentSnapshot.branch
+        let stateChanged =
+            previousSnapshot.branch != currentSnapshot.branch
             || statusChanged
             || previousSnapshot.modifiedFileCount != currentSnapshot.modifiedFileCount
             || previousSnapshot.addedFileCount != currentSnapshot.addedFileCount
@@ -2129,7 +2193,8 @@ enum GitRepositoryScanner {
         for path in discovery.retainedPaths {
             let normalizedPath = RepositoryIdentity.canonicalPath(path)
             guard seen.insert(normalizedPath).inserted,
-                  let snapshot = byPath[normalizedPath] else { continue }
+                let snapshot = byPath[normalizedPath]
+            else { continue }
 
             if snapshot.resolvedDataSource == .current && snapshot.status != .error {
                 retainedSnapshots.append(snapshot)
@@ -2137,7 +2202,8 @@ enum GitRepositoryScanner {
             }
 
             if RepositoryRetentionPolicy.shouldRetain(snapshot) {
-                let firstUnavailableAt = snapshot.unavailableSince
+                let firstUnavailableAt =
+                    snapshot.unavailableSince
                     ?? unavailableSinceByPath[normalizedPath]
                     ?? snapshot.lastScannedAt
                 retainedUnavailability[normalizedPath] = firstUnavailableAt
@@ -2230,7 +2296,8 @@ enum GitRepositoryScanner {
                 - metrics.gitFailureCount
         )
         let summary = String(
-            format: "scan kind=%@ elapsed_ms=%.0f discovery=%@ discovery_ms=%.0f repos=%d reads=%d skipped=%d reused=%d git_total=%d git_status=%d git_log=%d git_success=%d git_timeout=%d git_cancelled=%d git_failure=%d git_peak=%d full_scan_peak=%d",
+            format:
+                "scan kind=%@ elapsed_ms=%.0f discovery=%@ discovery_ms=%.0f repos=%d reads=%d skipped=%d reused=%d git_total=%d git_status=%d git_log=%d git_success=%d git_timeout=%d git_cancelled=%d git_failure=%d git_peak=%d full_scan_peak=%d",
             kind,
             metrics.elapsed * 1_000,
             discoveryModeName(metrics.discoveryMode),

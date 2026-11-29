@@ -42,7 +42,7 @@ final class PendingItemStore: @unchecked Sendable {
     private static let fileName = "pending-items.json"
     private static let lockFileName = ".pending-items.lock"
     /// How long the in-memory cache is considered valid before a reload.
-    private static let cacheTTL: TimeInterval = 30 // seconds
+    private static let cacheTTL: TimeInterval = 30  // seconds
 
     private let fileURL: URL
     private let lockURL: URL
@@ -57,13 +57,15 @@ final class PendingItemStore: @unchecked Sendable {
     private var cacheTimestamp: Date?
 
     init(fileURL: URL? = nil) {
-        let url = fileURL ?? (SharedSnapshotLocation.containerURL?.appendingPathComponent(Self.fileName))
-        ?? {
-            let fallback = FileManager.default.temporaryDirectory.appendingPathComponent(Self.fileName)
-            Logger(subsystem: "local.devpulse.app", category: "PendingItemStore")
-                .warning("App Group container unavailable; falling back to /tmp. Data will not persist across reboots.")
-            return fallback
-        }()
+        let url =
+            fileURL ?? (SharedSnapshotLocation.containerURL?.appendingPathComponent(Self.fileName))
+            ?? {
+                let fallback = FileManager.default.temporaryDirectory.appendingPathComponent(Self.fileName)
+                Logger(subsystem: "local.devpulse.app", category: "PendingItemStore")
+                    .warning(
+                        "App Group container unavailable; falling back to /tmp. Data will not persist across reboots.")
+                return fallback
+            }()
 
         self.fileURL = url
         self.lockURL = url.deletingLastPathComponent().appendingPathComponent(Self.lockFileName)
@@ -156,10 +158,11 @@ final class PendingItemStore: @unchecked Sendable {
         }
 
         guard archive.schemaVersion <= PendingItemArchive.currentSchemaVersion else {
-            return .failure(.schemaMismatch(
-                expected: PendingItemArchive.currentSchemaVersion,
-                actual: archive.schemaVersion
-            ))
+            return .failure(
+                .schemaMismatch(
+                    expected: PendingItemArchive.currentSchemaVersion,
+                    actual: archive.schemaVersion
+                ))
         }
 
         if archive.schemaVersion < PendingItemArchive.currentSchemaVersion {
@@ -201,7 +204,8 @@ final class PendingItemStore: @unchecked Sendable {
 
     /// Write the archive to disk without acquiring any lock.
     /// Caller must already hold `withFileLock` (processLock + POSIX lock).
-    private func saveUnsafeUnlocked(_ archive: PendingItemArchive) -> Result<PendingItemArchive, PendingItemStoreError> {
+    private func saveUnsafeUnlocked(_ archive: PendingItemArchive) -> Result<PendingItemArchive, PendingItemStoreError>
+    {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         let data: Data
@@ -305,7 +309,8 @@ final class PendingItemStore: @unchecked Sendable {
                             preservedStatus = existing.status
                         case .snoozed:
                             if let until = existing.snoozedUntil.flatMap(DateFormatting.date(from:)),
-                               until <= Date() {
+                                until <= Date()
+                            {
                                 preservedStatus = .restored
                             } else {
                                 preservedStatus = .snoozed

@@ -16,7 +16,8 @@ public enum RegressionGate {
         try? process.run()
         process.waitUntilExit()
         guard let data = try? out.fileHandleForReading.readToEnd() else { return true }
-        let count = String(data: data, encoding: .utf8)?
+        let count =
+            String(data: data, encoding: .utf8)?
             .trimmingCharacters(in: .whitespacesAndNewlines)
             .split(separator: "\n").count ?? 0
         return count <= 2
@@ -40,7 +41,7 @@ public enum RegressionGate {
             semaphore.signal()
         }
 
-        _ = semaphore.wait(timeout: .now() + 0.05) // 50ms timeout
+        _ = semaphore.wait(timeout: .now() + 0.05)  // 50ms timeout
         let elapsed = ProcessInfo.processInfo.systemUptime - start
         // Subtract the intrinsic dispatch overhead (~1ms)
         let stall = elapsed - 0.001
@@ -81,7 +82,7 @@ public enum RegressionGate {
                 "observed: \(String(format: "%.3f", current.totalElapsed))",
                 "baseline: \(String(format: "%.3f", baseline.meanElapsed))",
                 "threshold: \(String(format: "%.3f", threshold))",
-                "delta: \(String(format: "%.1f", dp))%"
+                "delta: \(String(format: "%.1f", dp))%",
             ],
             exceedsBudget: current.totalElapsed > baseline.meanElapsed * 1.5
         )
@@ -100,43 +101,48 @@ public enum RegressionGate {
 
         // Zombie git check
         if !checkNoZombieGitProcesses() {
-            findings.append(RegressionResult(
-                scenario: "gate-zombie-git", isRegression: true, deltaPercent: 0,
-                degradedStage: "processManagement", relevantCodePath: "RegressionGate.checkNoZombieGitProcesses",
-                evidence: ["Zombie git processes detected"], exceedsBudget: true
-            ))
+            findings.append(
+                RegressionResult(
+                    scenario: "gate-zombie-git", isRegression: true, deltaPercent: 0,
+                    degradedStage: "processManagement", relevantCodePath: "RegressionGate.checkNoZombieGitProcesses",
+                    evidence: ["Zombie git processes detected"], exceedsBudget: true
+                ))
         }
 
         // Main thread stall check
         if let stall = checkNoMainThreadStall() {
-            findings.append(RegressionResult(
-                scenario: "gate-main-stall", isRegression: true, deltaPercent: stall * 100,
-                degradedStage: "mainThread", relevantCodePath: "RegressionGate.checkNoMainThreadStall",
-                evidence: ["Main thread stalled for \(String(format: "%.1f", stall * 1000))ms"], exceedsBudget: true
-            ))
+            findings.append(
+                RegressionResult(
+                    scenario: "gate-main-stall", isRegression: true, deltaPercent: stall * 100,
+                    degradedStage: "mainThread", relevantCodePath: "RegressionGate.checkNoMainThreadStall",
+                    evidence: ["Main thread stalled for \(String(format: "%.1f", stall * 1000))ms"], exceedsBudget: true
+                ))
         }
 
         // Infinite retries
         if let result = result, !checkNoInfiniteRetries(result: result) {
-            findings.append(RegressionResult(
-                scenario: "gate-infinite-retry", isRegression: true, deltaPercent: 0,
-                degradedStage: "retry", relevantCodePath: "RegressionGate.checkNoInfiniteRetries",
-                evidence: ["Excessive retries in refresh result"], exceedsBudget: true
-            ))
+            findings.append(
+                RegressionResult(
+                    scenario: "gate-infinite-retry", isRegression: true, deltaPercent: 0,
+                    degradedStage: "retry", relevantCodePath: "RegressionGate.checkNoInfiniteRetries",
+                    evidence: ["Excessive retries in refresh result"], exceedsBudget: true
+                ))
         }
 
         // Duplicate snapshots
         if let store = store, !checkNoDuplicateSnapshotWrite(store: store) {
-            findings.append(RegressionResult(
-                scenario: "gate-duplicate-snapshot", isRegression: true, deltaPercent: 0,
-                degradedStage: "persistence", relevantCodePath: "RegressionGate.checkNoDuplicateSnapshotWrite",
-                evidence: ["Duplicate runIDs found in observation store"], exceedsBudget: true
-            ))
+            findings.append(
+                RegressionResult(
+                    scenario: "gate-duplicate-snapshot", isRegression: true, deltaPercent: 0,
+                    degradedStage: "persistence", relevantCodePath: "RegressionGate.checkNoDuplicateSnapshotWrite",
+                    evidence: ["Duplicate runIDs found in observation store"], exceedsBudget: true
+                ))
         }
 
         // Resource growth
         if let baseline = baseline, let current = current,
-           let growth = checkNoResourceGrowth(baseline: baseline, current: current) {
+            let growth = checkNoResourceGrowth(baseline: baseline, current: current)
+        {
             findings.append(growth)
         }
 
@@ -144,12 +150,13 @@ public enum RegressionGate {
         if let before = beforeTasks, let after = afterTasks {
             let leaked = checkNoTaskLeak(before: before, after: after)
             if !leaked.isEmpty {
-                findings.append(RegressionResult(
-                    scenario: "gate-task-leak", isRegression: true, deltaPercent: Double(leaked.count),
-                    degradedStage: "taskManagement", relevantCodePath: "RegressionGate.checkNoTaskLeak",
-                    evidence: ["\(leaked.count) leaked tasks: \(leaked.joined(separator: ", "))"],
-                    exceedsBudget: Double(leaked.count) > 3
-                ))
+                findings.append(
+                    RegressionResult(
+                        scenario: "gate-task-leak", isRegression: true, deltaPercent: Double(leaked.count),
+                        degradedStage: "taskManagement", relevantCodePath: "RegressionGate.checkNoTaskLeak",
+                        evidence: ["\(leaked.count) leaked tasks: \(leaked.joined(separator: ", "))"],
+                        exceedsBudget: Double(leaked.count) > 3
+                    ))
             }
         }
 

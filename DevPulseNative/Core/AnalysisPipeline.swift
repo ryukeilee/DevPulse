@@ -105,7 +105,10 @@ actor AnalysisPipeline {
                 generation: currentGen
             ) {
                 logger.debug("Cache hit for \(input.repositoryPath)")
-                return .success(value: cached, diagnostics: StageTiming(elapsedMs: 0, itemCount: 1, isCompleted: true, isCancelled: false, errorCount: 0))
+                return .success(
+                    value: cached,
+                    diagnostics: StageTiming(
+                        elapsedMs: 0, itemCount: 1, isCompleted: true, isCancelled: false, errorCount: 0))
             }
         }
 
@@ -233,51 +236,56 @@ actor AnalysisPipeline {
 
         for file in input.modifiedFiles {
             let category = FileCategoryClassifier.classify(filePath: file)
-            changes.append(ChangeEntry(
-                filePath: file, relativePath: file, changeKind: .modified,
-                category: category, isStaged: input.stagedFiles.contains(file),
-                commitID: nil, commitSummary: nil
-            ))
+            changes.append(
+                ChangeEntry(
+                    filePath: file, relativePath: file, changeKind: .modified,
+                    category: category, isStaged: input.stagedFiles.contains(file),
+                    commitID: nil, commitSummary: nil
+                ))
             timing.recordItem()
         }
 
         for file in input.addedFiles {
             let category = FileCategoryClassifier.classify(filePath: file)
-            changes.append(ChangeEntry(
-                filePath: file, relativePath: file, changeKind: .added,
-                category: category, isStaged: input.stagedFiles.contains(file),
-                commitID: nil, commitSummary: nil
-            ))
+            changes.append(
+                ChangeEntry(
+                    filePath: file, relativePath: file, changeKind: .added,
+                    category: category, isStaged: input.stagedFiles.contains(file),
+                    commitID: nil, commitSummary: nil
+                ))
             timing.recordItem()
         }
 
         for file in input.deletedFiles {
             let category = FileCategoryClassifier.classify(filePath: file)
-            changes.append(ChangeEntry(
-                filePath: file, relativePath: file, changeKind: .deleted,
-                category: category, isStaged: false,
-                commitID: nil, commitSummary: nil
-            ))
+            changes.append(
+                ChangeEntry(
+                    filePath: file, relativePath: file, changeKind: .deleted,
+                    category: category, isStaged: false,
+                    commitID: nil, commitSummary: nil
+                ))
             timing.recordItem()
         }
 
         for file in input.untrackedFiles {
             let category = FileCategoryClassifier.classify(filePath: file)
-            changes.append(ChangeEntry(
-                filePath: file, relativePath: file, changeKind: .untracked,
-                category: category, isStaged: false,
-                commitID: nil, commitSummary: nil
-            ))
+            changes.append(
+                ChangeEntry(
+                    filePath: file, relativePath: file, changeKind: .untracked,
+                    category: category, isStaged: false,
+                    commitID: nil, commitSummary: nil
+                ))
             timing.recordItem()
         }
 
         for file in input.conflictedFiles {
             let category = FileCategoryClassifier.classify(filePath: file)
-            changes.append(ChangeEntry(
-                filePath: file, relativePath: file, changeKind: .conflicted,
-                category: category, isStaged: false,
-                commitID: nil, commitSummary: nil
-            ))
+            changes.append(
+                ChangeEntry(
+                    filePath: file, relativePath: file, changeKind: .conflicted,
+                    category: category, isStaged: false,
+                    commitID: nil, commitSummary: nil
+                ))
             timing.recordItem()
         }
 
@@ -285,11 +293,12 @@ actor AnalysisPipeline {
             for commit in recentCommits {
                 for file in commit.filesChanged {
                     let category = FileCategoryClassifier.classify(filePath: file)
-                    changes.append(ChangeEntry(
-                        filePath: file, relativePath: file, changeKind: .modified,
-                        category: category, isStaged: false,
-                        commitID: commit.commitID, commitSummary: commit.summary
-                    ))
+                    changes.append(
+                        ChangeEntry(
+                            filePath: file, relativePath: file, changeKind: .modified,
+                            category: category, isStaged: false,
+                            commitID: commit.commitID, commitSummary: commit.summary
+                        ))
                     timing.recordItem()
                 }
             }

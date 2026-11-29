@@ -114,12 +114,14 @@ struct PersistenceRecoveryTests {
 
         let fileURL = directory.appendingPathComponent("pending-item-notifications.json")
         let archive = PendingItemNotificationArchive(
-            notificationStates: ["item-1": PendingItemNotificationState(
-                lastNotifiedAt: ISO8601DateFormatter().string(from: Date()),
-                notificationCount: 1,
-                lastSeverityNotified: .medium,
-                coolDownUntil: nil
-            )],
+            notificationStates: [
+                "item-1": PendingItemNotificationState(
+                    lastNotifiedAt: ISO8601DateFormatter().string(from: Date()),
+                    notificationCount: 1,
+                    lastSeverityNotified: .medium,
+                    coolDownUntil: nil
+                )
+            ],
             suppressionEnabled: false
         )
         let encoder = JSONEncoder()

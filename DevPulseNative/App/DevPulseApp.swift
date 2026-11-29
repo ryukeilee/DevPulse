@@ -13,7 +13,8 @@ struct DevPulseApp: App {
 
     init() {
         let startupCommand = AppCommand(arguments: ProcessInfo.processInfo.arguments)
-        let eventStore = startupCommand == nil && !Self.isRunningTests
+        let eventStore =
+            startupCommand == nil && !Self.isRunningTests
             ? ActivityEventStore.live()
             : nil
         let scheduler = ScanScheduler(

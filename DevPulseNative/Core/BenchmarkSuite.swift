@@ -41,10 +41,12 @@ public struct BenchmarkResult: Equatable, Sendable, Codable {
     public let gitSubprocessCount: Int
     public let metadata: [String: String]
 
-    public init(scenario: BenchmarkScenario, runID: String, startedAt: String,
-                totalElapsed: Double, firstResultElapsed: Double, completeElapsed: Double,
-                peakCPU: Double, averageCPU: Double, peakMemoryMB: Int, totalDiskWritesKB: Int,
-                gitSubprocessCount: Int, metadata: [String: String]) {
+    public init(
+        scenario: BenchmarkScenario, runID: String, startedAt: String,
+        totalElapsed: Double, firstResultElapsed: Double, completeElapsed: Double,
+        peakCPU: Double, averageCPU: Double, peakMemoryMB: Int, totalDiskWritesKB: Int,
+        gitSubprocessCount: Int, metadata: [String: String]
+    ) {
         self.scenario = scenario
         self.runID = runID
         self.startedAt = startedAt
@@ -63,45 +65,45 @@ public struct BenchmarkResult: Equatable, Sendable, Codable {
 // MARK: - Mach / resource helpers
 
 #if canImport(Darwin)
-@preconcurrency import Darwin
-import MachO
+    @preconcurrency import Darwin
+    import MachO
 
-/// Read resident memory via task_info (TASK_VM_INFO).
-private func readResidentMemory() -> UInt64 {
-    let flavor = task_flavor_t(TASK_VM_INFO)
-    var info = task_vm_info_data_t()
-    var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<integer_t>.size)
-    let kr = withUnsafeMutablePointer(to: &info) { ptr in
-        ptr.withMemoryRebound(to: integer_t.self, capacity: Int(count)) { intPtr in
-            task_info(mach_task_self_, flavor, intPtr, &count)
+    /// Read resident memory via task_info (TASK_VM_INFO).
+    private func readResidentMemory() -> UInt64 {
+        let flavor = task_flavor_t(TASK_VM_INFO)
+        var info = task_vm_info_data_t()
+        var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<integer_t>.size)
+        let kr = withUnsafeMutablePointer(to: &info) { ptr in
+            ptr.withMemoryRebound(to: integer_t.self, capacity: Int(count)) { intPtr in
+                task_info(mach_task_self_, flavor, intPtr, &count)
+            }
         }
+        guard kr == KERN_SUCCESS else { return 0 }
+        return info.resident_size
     }
-    guard kr == KERN_SUCCESS else { return 0 }
-    return info.resident_size
-}
 
-/// Read CPU load delta via host_cpu_load_info.
-private func readCPULoad() -> (user: UInt32, system: UInt32, idle: UInt32) {
-    var info = host_cpu_load_info_data_t()
-    var count = mach_msg_type_number_t(MemoryLayout<host_cpu_load_info_data_t>.size / MemoryLayout<integer_t>.size)
-    let kr = withUnsafeMutablePointer(to: &info) { ptr in
-        ptr.withMemoryRebound(to: integer_t.self, capacity: Int(count)) { intPtr in
-            host_statistics(mach_host_self(), HOST_CPU_LOAD_INFO, intPtr, &count)
+    /// Read CPU load delta via host_cpu_load_info.
+    private func readCPULoad() -> (user: UInt32, system: UInt32, idle: UInt32) {
+        var info = host_cpu_load_info_data_t()
+        var count = mach_msg_type_number_t(MemoryLayout<host_cpu_load_info_data_t>.size / MemoryLayout<integer_t>.size)
+        let kr = withUnsafeMutablePointer(to: &info) { ptr in
+            ptr.withMemoryRebound(to: integer_t.self, capacity: Int(count)) { intPtr in
+                host_statistics(mach_host_self(), HOST_CPU_LOAD_INFO, intPtr, &count)
+            }
         }
+        guard kr == KERN_SUCCESS else { return (0, 0, 0) }
+        return (info.cpu_ticks.0, info.cpu_ticks.1, info.cpu_ticks.2)
     }
-    guard kr == KERN_SUCCESS else { return (0, 0, 0) }
-    return (info.cpu_ticks.0, info.cpu_ticks.1, info.cpu_ticks.2)
-}
 
-/// Read disk-write blocks via getrusage.
-private func readDiskWriteBlocks() -> Int {
-    var usage = rusage()
-    let ret = withUnsafeMutablePointer(to: &usage) { ptr in
-        getrusage(RUSAGE_SELF, ptr)
+    /// Read disk-write blocks via getrusage.
+    private func readDiskWriteBlocks() -> Int {
+        var usage = rusage()
+        let ret = withUnsafeMutablePointer(to: &usage) { ptr in
+            getrusage(RUSAGE_SELF, ptr)
+        }
+        guard ret == 0 else { return 0 }
+        return Int(usage.ru_oublock)
     }
-    guard ret == 0 else { return 0 }
-    return Int(usage.ru_oublock)
-}
 #endif
 
 public actor BenchmarkRunner {
@@ -148,10 +150,12 @@ public actor BenchmarkRunner {
 
         // Compute CPU delta
         let cpuAfter = readCPULoad()
-        let totalTicks = (cpuAfter.user - cpuBefore.user)
+        let totalTicks =
+            (cpuAfter.user - cpuBefore.user)
             + (cpuAfter.system - cpuBefore.system)
             + (cpuAfter.idle - cpuBefore.idle)
-        let busyTicks = (cpuAfter.user - cpuBefore.user)
+        let busyTicks =
+            (cpuAfter.user - cpuBefore.user)
             + (cpuAfter.system - cpuBefore.system)
         let cpuFraction = totalTicks > 0 ? Double(busyTicks) / Double(totalTicks) : 0.0
 
@@ -184,10 +188,10 @@ public actor BenchmarkRunner {
     /// Current resident memory in MB.
     private func memoryUsageMB() -> Int {
         #if canImport(Darwin)
-        let bytes = readResidentMemory()
-        return Int(bytes / 1024 / 1024)
+            let bytes = readResidentMemory()
+            return Int(bytes / 1024 / 1024)
         #else
-        return 0
+            return 0
         #endif
     }
 
@@ -202,7 +206,8 @@ public actor BenchmarkRunner {
         try? process.run()
         process.waitUntilExit()
         guard let data = try? out.fileHandleForReading.readToEnd() else { return 0 }
-        let count = String(data: data, encoding: .utf8)?
+        let count =
+            String(data: data, encoding: .utf8)?
             .trimmingCharacters(in: .whitespacesAndNewlines)
             .split(separator: "\n").count ?? 0
         return count

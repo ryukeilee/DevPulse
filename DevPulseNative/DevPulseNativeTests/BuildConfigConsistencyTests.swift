@@ -55,18 +55,23 @@ struct BuildConfigConsistencyTests {
 
     @Test("Schema versions are consistent across RepositorySnapshotSchema and UnifiedLifecycleSchema")
     func schemaVersionConsistency() {
-        #expect(UnifiedLifecycleSchema.schemaVersion == RepositorySnapshotSchema.version,
-                "UnifiedLifecycleSchema.schemaVersion (\(UnifiedLifecycleSchema.schemaVersion)) must match RepositorySnapshotSchema.version (\(RepositorySnapshotSchema.version))")
-        #expect(UnifiedLifecycleSchema.oldestMigratableSchemaVersion == RepositorySnapshotSchema.oldestMigratableVersion,
-                "oldestMigratable versions must match")
+        #expect(
+            UnifiedLifecycleSchema.schemaVersion == RepositorySnapshotSchema.version,
+            "UnifiedLifecycleSchema.schemaVersion (\(UnifiedLifecycleSchema.schemaVersion)) must match RepositorySnapshotSchema.version (\(RepositorySnapshotSchema.version))"
+        )
+        #expect(
+            UnifiedLifecycleSchema.oldestMigratableSchemaVersion == RepositorySnapshotSchema.oldestMigratableVersion,
+            "oldestMigratable versions must match")
     }
 
     @Test("Storage format versions are consistent")
     func storageFormatConsistency() {
-        #expect(UnifiedLifecycleSchema.supportedStorageFormatVersion >= 1,
-                "Must support at least storage format v1")
-        #expect(UnifiedLifecycleSchema.storageFormatVersion == 1,
-                "Current storage format should be v1")
+        #expect(
+            UnifiedLifecycleSchema.supportedStorageFormatVersion >= 1,
+            "Must support at least storage format v1")
+        #expect(
+            UnifiedLifecycleSchema.storageFormatVersion == 1,
+            "Current storage format should be v1")
     }
 
     // ────────────────────────────────────────────────────────────────
@@ -179,8 +184,9 @@ struct BuildConfigConsistencyTests {
     func crossTargetSchemaConsistency() {
         // The snapshot schema version compiled into Core/Models.swift
         // must be used by both the app and Widget extension.
-        #expect(RepositorySnapshotSchema.version == 3,
-                "Current schema version is 3 — update this test when bumping")
+        #expect(
+            RepositorySnapshotSchema.version == 3,
+            "Current schema version is 3 — update this test when bumping")
         #expect(UnifiedLifecycleSchema.schemaVersion == RepositorySnapshotSchema.version)
     }
 }

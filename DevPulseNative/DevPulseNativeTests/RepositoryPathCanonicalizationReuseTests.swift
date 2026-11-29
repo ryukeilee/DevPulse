@@ -113,7 +113,7 @@ struct RepositoryPathCanonicalizationReuseTests {
             home + "/Library/Containers/local.devpulse.app/Data/Repos",
             home + "/Library/Containers/local.devpulse.app/DataX",
             NSHomeDirectory(),
-            NSHomeDirectory() + "/devpulse-canonicalization-missing"
+            NSHomeDirectory() + "/devpulse-canonicalization-missing",
         ]
         if NSHomeDirectory() != home {
             inputs.append(NSHomeDirectory() + "/Repos")
@@ -131,11 +131,12 @@ struct RepositoryPathCanonicalizationReuseTests {
     /// home still matches a fresh process lookup.
     @Test func cachedScanLocationExpansionAgreesWithDocumentedRule() {
         let home = ScanLocationProvider.resolvedUserHomeDirectory()
-        let liveExpansion = Set(ScanLocationProvider.builtInLocations.map { raw -> String in
-            if raw == "~" { return home }
-            if raw.hasPrefix("~/") { return home + String(raw.dropFirst(1)) }
-            return raw
-        })
+        let liveExpansion = Set(
+            ScanLocationProvider.builtInLocations.map { raw -> String in
+                if raw == "~" { return home }
+                if raw.hasPrefix("~/") { return home + String(raw.dropFirst(1)) }
+                return raw
+            })
 
         #expect(ScanLocationProvider.builtInAbsoluteSet == liveExpansion)
         #expect(Set(ScanLocationProvider.builtInAbsolute) == liveExpansion)
@@ -167,13 +168,15 @@ struct RepositoryPathCanonicalizationReuseTests {
             let scope = RepositoryIdentity.CanonicalizationScope()
             let scoped = await RepositoryIdentity.withCanonicalizationScope(scope) {
                 // First call computes, second call reuses. Both must agree.
-                (RepositoryIdentity.canonicalPath(input),
-                 RepositoryIdentity.canonicalPath(input))
+                (
+                    RepositoryIdentity.canonicalPath(input),
+                    RepositoryIdentity.canonicalPath(input)
+                )
             }
 
             comparisons.append(
                 "input=\(input.debugDescription) unscoped=\(unscoped.debugDescription) "
-                + "scoped1=\(scoped.0.debugDescription) scoped2=\(scoped.1.debugDescription)"
+                    + "scoped1=\(scoped.0.debugDescription) scoped2=\(scoped.1.debugDescription)"
             )
 
             #expect(scoped.0 == unscoped, "canonicalPath changed under a scope: \(comparisons.last!)")
@@ -184,14 +187,18 @@ struct RepositoryPathCanonicalizationReuseTests {
         // result for every input, and `id(for:)` must be unchanged as well.
         let sharedScope = RepositoryIdentity.CanonicalizationScope()
         let (repeatedPaths, repeatedIDs) = await RepositoryIdentity.withCanonicalizationScope(sharedScope) {
-            (inputs.map { RepositoryIdentity.canonicalPath($0) },
-             inputs.map { RepositoryIdentity.id(for: $0) })
+            (
+                inputs.map { RepositoryIdentity.canonicalPath($0) },
+                inputs.map { RepositoryIdentity.id(for: $0) }
+            )
         }
         for (index, input) in inputs.enumerated() {
-            #expect(repeatedPaths[index] == RepositoryIdentity.canonicalPath(input),
-                    "single-scope run differs for input \(input.debugDescription)")
-            #expect(repeatedIDs[index] == RepositoryIdentity.id(for: input),
-                    "single-scope id differs for input \(input.debugDescription)")
+            #expect(
+                repeatedPaths[index] == RepositoryIdentity.canonicalPath(input),
+                "single-scope run differs for input \(input.debugDescription)")
+            #expect(
+                repeatedIDs[index] == RepositoryIdentity.id(for: input),
+                "single-scope id differs for input \(input.debugDescription)")
         }
         let metrics = sharedScope.metrics
         // Two lookups per input: `canonicalPath` and the `canonicalPath` inside `id(for:)`.
@@ -199,9 +206,10 @@ struct RepositoryPathCanonicalizationReuseTests {
         #expect(metrics.computations == metrics.distinctInputs)
         #expect(metrics.computations + metrics.reuses == metrics.lookups)
 
-        print("canonicalization_equivalence inputs=\(inputs.count) "
-              + "lookups=\(metrics.lookups) computations=\(metrics.computations) "
-              + "reuses=\(metrics.reuses) distinct=\(metrics.distinctInputs)")
+        print(
+            "canonicalization_equivalence inputs=\(inputs.count) "
+                + "lookups=\(metrics.lookups) computations=\(metrics.computations) "
+                + "reuses=\(metrics.reuses) distinct=\(metrics.distinctInputs)")
     }
 
     /// A per-process unique scratch layout. The input forms and table structure
@@ -232,7 +240,7 @@ struct RepositoryPathCanonicalizationReuseTests {
         "~/",
         "~/devpulse-canonicalization-missing",
         "nonexistent-sibling",
-        "nonexistent-sibling/child"
+        "nonexistent-sibling/child",
     ]
 
     /// Create the deterministic scratch layout used by `tableInputs`.
@@ -264,9 +272,11 @@ struct RepositoryPathCanonicalizationReuseTests {
         let scope = RepositoryIdentity.CanonicalizationScope()
         let rows = await RepositoryIdentity.withCanonicalizationScope(scope) {
             Self.tableInputs.map { input in
-                (input,
-                 RepositoryIdentity.canonicalPath(input),
-                 RepositoryIdentity.id(for: input))
+                (
+                    input,
+                    RepositoryIdentity.canonicalPath(input),
+                    RepositoryIdentity.id(for: input)
+                )
             }
         }
 
@@ -392,7 +402,8 @@ struct RepositoryPathCanonicalizationReuseTests {
                 root: root, repoPaths: repoPaths, previous: previous, reuseEnabled: true
             )
 
-            let line = "canonicalization repos=\(repoCount) "
+            let line =
+                "canonicalization repos=\(repoCount) "
                 + "before{lookups=\(before.metrics.lookups),computations=\(before.metrics.computations),"
                 + "reuses=\(before.metrics.reuses),distinct=\(before.metrics.distinctInputs)} "
                 + "after{lookups=\(after.metrics.lookups),computations=\(after.metrics.computations),"
@@ -440,16 +451,18 @@ struct RepositoryPathCanonicalizationReuseTests {
         let whileMissing = await RepositoryIdentity.withRefreshCanonicalizationScope {
             RepositoryIdentity.canonicalPath(throughLink.path)
         }
-        #expect(whileMissing.hasSuffix("/link/created-later"),
-                "a missing path must keep the unresolved form, got \(whileMissing)")
+        #expect(
+            whileMissing.hasSuffix("/link/created-later"),
+            "a missing path must keep the unresolved form, got \(whileMissing)")
 
         try FileManager.default.createDirectory(at: throughBase, withIntermediateDirectories: true)
 
         let afterCreation = await RepositoryIdentity.withRefreshCanonicalizationScope {
             RepositoryIdentity.canonicalPath(throughLink.path)
         }
-        #expect(afterCreation.hasSuffix("/base/created-later"),
-                "the next refresh must resolve the symlink, got \(afterCreation)")
+        #expect(
+            afterCreation.hasSuffix("/base/created-later"),
+            "the next refresh must resolve the symlink, got \(afterCreation)")
         #expect(afterCreation != whileMissing)
         #expect(afterCreation == RepositoryIdentity.canonicalPath(throughLink.path))
     }
@@ -521,9 +534,11 @@ struct RepositoryPathCanonicalizationReuseTests {
 
         let before = process(reuseEnabled: false)
         let after = process(reuseEnabled: true)
-        print("canonicalization_scheduler_remainder repos=\(repoCount) "
-              + "before{lookups=\(before.0.lookups),computations=\(before.0.computations),distinctInputs=\(before.0.distinctInputs)} "
-              + "after{lookups=\(after.0.lookups),computations=\(after.0.computations),distinctInputs=\(after.0.distinctInputs)}")
+        print(
+            "canonicalization_scheduler_remainder repos=\(repoCount) "
+                + "before{lookups=\(before.0.lookups),computations=\(before.0.computations),distinctInputs=\(before.0.distinctInputs)} "
+                + "after{lookups=\(after.0.lookups),computations=\(after.0.computations),distinctInputs=\(after.0.distinctInputs)}"
+        )
 
         #expect(after.0.lookups == before.0.lookups)
         #expect(before.0.computations == before.0.lookups)
@@ -588,10 +603,11 @@ struct RepositoryPathCanonicalizationReuseTests {
 
         let before = ledger(ignoreSetInsideFilter)
         let after = ledger(ignoreSetResolvedOnce)
-        print("canonicalization_discovered_path_normalization "
-              + "discovered=\(discoveredCount) ignored=\(ignoredCount) "
-              + "before{lookups=\(before.metrics.lookups),computations=\(before.metrics.computations)} "
-              + "after{lookups=\(after.metrics.lookups),computations=\(after.metrics.computations)}")
+        print(
+            "canonicalization_discovered_path_normalization "
+                + "discovered=\(discoveredCount) ignored=\(ignoredCount) "
+                + "before{lookups=\(before.metrics.lookups),computations=\(before.metrics.computations)} "
+                + "after{lookups=\(after.metrics.lookups),computations=\(after.metrics.computations)}")
 
         #expect(after.result == before.result)
         #expect(after.result.count == discoveredCount - ignoredCount)
@@ -633,7 +649,8 @@ struct RepositoryPathCanonicalizationReuseTests {
             }
             for _ in 0..<3 { run { applyPinsLike($0, pinnedIDs: []) } }
             run { RepositoryScope.filtering($0, excluding: []) }
-            let metrics = sharedScope?.metrics
+            let metrics =
+                sharedScope?.metrics
                 ?? RepositoryIdentity.CanonicalizationScope.Metrics(
                     lookups: lookups,
                     computations: computed,
@@ -645,9 +662,11 @@ struct RepositoryPathCanonicalizationReuseTests {
 
         let perPass = sequence(sharingOneMap: false)
         let shared = sequence(sharingOneMap: true)
-        print("canonicalization_post_scan_sequence repos=\(repoCount) "
-              + "perPass{lookups=\(perPass.metrics.lookups),computations=\(perPass.metrics.computations),reuses=\(perPass.metrics.reuses)} "
-              + "shared{lookups=\(shared.metrics.lookups),computations=\(shared.metrics.computations),reuses=\(shared.metrics.reuses)}")
+        print(
+            "canonicalization_post_scan_sequence repos=\(repoCount) "
+                + "perPass{lookups=\(perPass.metrics.lookups),computations=\(perPass.metrics.computations),reuses=\(perPass.metrics.reuses)} "
+                + "shared{lookups=\(shared.metrics.lookups),computations=\(shared.metrics.computations),reuses=\(shared.metrics.reuses)}"
+        )
 
         #expect(
             shared.metrics.lookups == perPass.metrics.lookups,
@@ -697,9 +716,11 @@ struct RepositoryPathCanonicalizationReuseTests {
 
         let withoutReuse = filter(reuseEnabled: false)
         let withReuse = filter(reuseEnabled: true)
-        print("canonicalization_widget_snapshot_filter repos=\(repoCount) "
-              + "before{lookups=\(withoutReuse.0.lookups),computations=\(withoutReuse.0.computations),distinctInputs=\(withoutReuse.0.distinctInputs)} "
-              + "after{lookups=\(withReuse.0.lookups),computations=\(withReuse.0.computations),reuses=\(withReuse.0.reuses),distinctInputs=\(withReuse.0.distinctInputs)}")
+        print(
+            "canonicalization_widget_snapshot_filter repos=\(repoCount) "
+                + "before{lookups=\(withoutReuse.0.lookups),computations=\(withoutReuse.0.computations),distinctInputs=\(withoutReuse.0.distinctInputs)} "
+                + "after{lookups=\(withReuse.0.lookups),computations=\(withReuse.0.computations),reuses=\(withReuse.0.reuses),distinctInputs=\(withReuse.0.distinctInputs)}"
+        )
 
         #expect(withoutReuse.0.lookups == withReuse.0.lookups)
         #expect(withoutReuse.0.computations == withoutReuse.0.lookups)
@@ -724,9 +745,11 @@ struct RepositoryPathCanonicalizationReuseTests {
         try FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
         try FileManager.default.createSymbolicLink(at: link, withDestinationURL: base)
 
-        let inputs = [base.path, link.path + "/",
-                      scratch.appendingPathComponent("missing").path,
-                      "~/devpulse-cost-missing", "~"]
+        let inputs = [
+            base.path, link.path + "/",
+            scratch.appendingPathComponent("missing").path,
+            "~/devpulse-cost-missing", "~",
+        ]
         let iterations = 200
 
         for _ in 0..<20 { for input in inputs { _ = RepositoryIdentity.canonicalPath(input) } }
@@ -741,12 +764,15 @@ struct RepositoryPathCanonicalizationReuseTests {
 
         var loads = [Double](repeating: 0, count: 3)
         let loadCount = Int(getloadavg(&loads, 3))
-        let loadText = loadCount > 0
+        let loadText =
+            loadCount > 0
             ? loads.prefix(loadCount).map { String(format: "%.2f", $0) }.joined(separator: "/")
             : "n/a"
 
-        print(String(format: "canonicalization_cost per_call_us=%.2f samples=%d total_ms=%.1f loadavg=%@",
-                     perCallMicroseconds, samples, elapsed * 1000, loadText))
+        print(
+            String(
+                format: "canonicalization_cost per_call_us=%.2f samples=%d total_ms=%.1f loadavg=%@",
+                perCallMicroseconds, samples, elapsed * 1000, loadText))
     }
 
     // MARK: - 6. Repository identity digest encoding
@@ -788,8 +814,9 @@ struct RepositoryPathCanonicalizationReuseTests {
             }
         }
 
-        print("canonicalization_identity_encoding inputs=\(inputs.count) "
-              + "distinct_digest_bytes=\(observedDigestBytes.count) mismatches=\(mismatches.count)")
+        print(
+            "canonicalization_identity_encoding inputs=\(inputs.count) "
+                + "distinct_digest_bytes=\(observedDigestBytes.count) mismatches=\(mismatches.count)")
         #expect(mismatches.isEmpty, "digest encoding changed: \(mismatches.prefix(3))")
         // Every byte value must be exercised, otherwise the comparison above
         // could pass while leaving part of the digit table unverified.
@@ -820,8 +847,9 @@ struct RepositoryPathCanonicalizationReuseTests {
             // directly so it stays covered even if the forwarder changes.
             if DigestHex.encode(digest) != reference { mismatches += 1 }
         }
-        print("canonicalization_identity_byte_table digests=\(candidates.count) "
-              + "distinct_digest_bytes=\(covered.count) mismatches=\(mismatches)")
+        print(
+            "canonicalization_identity_byte_table digests=\(candidates.count) "
+                + "distinct_digest_bytes=\(covered.count) mismatches=\(mismatches)")
         #expect(covered.count == 256, "digest byte coverage=\(covered.count)/256")
         #expect(mismatches == 0)
         #expect(RepositoryIdentity.hexDigest(SHA256.hash(data: Data())).count == 64)

@@ -77,10 +77,11 @@ struct SnapshotRevisionSyncTests {
             )
             #expect(seeded.isRefreshing == true)
 
-            let scheduler = harness.track(ScanScheduler(commandMode: false) { _ in
-                await gate.enterAndWait()
-                return (.empty(), [], [])
-            })
+            let scheduler = harness.track(
+                ScanScheduler(commandMode: false) { _ in
+                    await gate.enterAndWait()
+                    return (.empty(), [], [])
+                })
             try await waitUntilIdle(scheduler)
 
             let restoredRevision = try readSnapshot().storageRevision
@@ -151,10 +152,11 @@ struct SnapshotRevisionSyncTests {
 
             _ = try requireSuccess(AppGroupStore.write(AppGroupData.empty()))
 
-            let scheduler = harness.track(ScanScheduler(commandMode: false) { _ in
-                await gate.enterAndWait()
-                return (.empty(), [], [])
-            })
+            let scheduler = harness.track(
+                ScanScheduler(commandMode: false) { _ in
+                    await gate.enterAndWait()
+                    return (.empty(), [], [])
+                })
             try await waitUntilIdle(scheduler)
 
             scheduler.scanNow(forceRepositoryDiscovery: true)
@@ -195,10 +197,11 @@ struct SnapshotRevisionSyncTests {
 
             _ = try requireSuccess(AppGroupStore.write(AppGroupData.empty()))
 
-            let scheduler = harness.track(ScanScheduler(commandMode: false) { _ in
-                await gate.enterAndWait()
-                return (.empty(), [], [])
-            })
+            let scheduler = harness.track(
+                ScanScheduler(commandMode: false) { _ in
+                    await gate.enterAndWait()
+                    return (.empty(), [], [])
+                })
             try await waitUntilIdle(scheduler)
             let baselineRevision = try readSnapshot().storageRevision
 
@@ -247,10 +250,11 @@ struct SnapshotRevisionSyncTests {
 
             _ = try requireSuccess(AppGroupStore.write(AppGroupData.empty()))
 
-            let scheduler = harness.track(ScanScheduler(commandMode: false) { _ in
-                await gate.enterAndWait()
-                return (.empty(), [], [])
-            })
+            let scheduler = harness.track(
+                ScanScheduler(commandMode: false) { _ in
+                    await gate.enterAndWait()
+                    return (.empty(), [], [])
+                })
             try await waitUntilIdle(scheduler)
 
             var adoptedRevision: UInt64 = 0
@@ -314,10 +318,11 @@ struct SnapshotRevisionSyncTests {
 
             _ = try requireSuccess(AppGroupStore.write(AppGroupData.empty()))
 
-            let scheduler = harness.track(ScanScheduler(commandMode: false) { _ in
-                await gate.enterAndWait()
-                return (.empty(), [], [])
-            })
+            let scheduler = harness.track(
+                ScanScheduler(commandMode: false) { _ in
+                    await gate.enterAndWait()
+                    return (.empty(), [], [])
+                })
             try await waitUntilIdle(scheduler)
 
             scheduler.scanNow(forceRepositoryDiscovery: true)
@@ -364,10 +369,11 @@ struct SnapshotRevisionSyncTests {
 
             _ = try requireSuccess(AppGroupStore.write(AppGroupData.empty()))
 
-            let scheduler = harness.track(ScanScheduler(commandMode: false) { _ in
-                await gate.enterAndWait()
-                return (.empty(), [], [])
-            })
+            let scheduler = harness.track(
+                ScanScheduler(commandMode: false) { _ in
+                    await gate.enterAndWait()
+                    return (.empty(), [], [])
+                })
             try await waitUntilIdle(scheduler)
 
             scheduler.scanNow(forceRepositoryDiscovery: true)
@@ -422,10 +428,11 @@ struct SnapshotRevisionSyncTests {
 
             _ = try requireSuccess(AppGroupStore.write(AppGroupData.empty()))
 
-            let scheduler = harness.track(ScanScheduler(commandMode: false) { _ in
-                await gate.enterAndWait()
-                return (.empty(), [], [])
-            })
+            let scheduler = harness.track(
+                ScanScheduler(commandMode: false) { _ in
+                    await gate.enterAndWait()
+                    return (.empty(), [], [])
+                })
             try await waitUntilIdle(scheduler)
 
             scheduler.scanNow(forceRepositoryDiscovery: true)
@@ -592,10 +599,11 @@ struct SnapshotRevisionSyncTests {
 
             _ = try requireSuccess(AppGroupStore.write(AppGroupData.empty()))
 
-            let scheduler = harness.track(ScanScheduler(commandMode: false) { _ in
-                await gate.enterAndWait()
-                return (.empty(), [], [])
-            })
+            let scheduler = harness.track(
+                ScanScheduler(commandMode: false) { _ in
+                    await gate.enterAndWait()
+                    return (.empty(), [], [])
+                })
             try await waitUntilIdle(scheduler)
 
             scheduler.scanNow(forceRepositoryDiscovery: true)
@@ -798,7 +806,8 @@ private final class SnapshotTestHarness {
             Issue.record("App Group 容器不可用，无法注入写入失败")
             return false
         }
-        let original = try FileManager.default
+        let original =
+            try FileManager.default
             .attributesOfItem(atPath: containerURL.path)[.posixPermissions] as? NSNumber
         permissionRestores.append((containerURL, original))
         try FileManager.default.setAttributes(

@@ -8,11 +8,17 @@ struct DailyDevelopmentSummaryTests {
         let now = date("2026-07-20T12:00:00Z")
         let events = [
             event(id: "a-commit", repositoryID: "repo-a", name: "Alpha", kind: .newCommit, at: "2026-07-20T09:00:00Z"),
-            event(id: "a-work", repositoryID: "repo-a", name: "Alpha", kind: .workingTreeChanged, at: "2026-07-20T09:10:00Z"),
-            event(id: "b-branch", repositoryID: "repo-b", name: "Beta", kind: .branchChanged, at: "2026-07-20T10:00:00Z"),
+            event(
+                id: "a-work", repositoryID: "repo-a", name: "Alpha", kind: .workingTreeChanged,
+                at: "2026-07-20T09:10:00Z"),
+            event(
+                id: "b-branch", repositoryID: "repo-b", name: "Beta", kind: .branchChanged, at: "2026-07-20T10:00:00Z"),
             event(id: "b-read", repositoryID: "repo-b", name: "Beta", kind: .readFailed, at: "2026-07-20T10:30:00Z"),
-            event(id: "old-commit", repositoryID: "repo-c", name: "Gamma", kind: .newCommit, at: "2026-07-19T09:00:00Z"),
-            event(id: "old-work", repositoryID: "repo-c", name: "Gamma", kind: .workingTreeChanged, at: "2026-07-19T09:10:00Z")
+            event(
+                id: "old-commit", repositoryID: "repo-c", name: "Gamma", kind: .newCommit, at: "2026-07-19T09:00:00Z"),
+            event(
+                id: "old-work", repositoryID: "repo-c", name: "Gamma", kind: .workingTreeChanged,
+                at: "2026-07-19T09:10:00Z"),
         ]
 
         let summary = DailyDevelopmentSummaryBuilder.build(
@@ -38,9 +44,12 @@ struct DailyDevelopmentSummaryTests {
         let calendar = utcCalendar()
         let now = date("2026-07-20T12:00:00Z")
         let events = [
-            event(id: "first", repositoryID: "repo-a", name: "Alpha", kind: .workingTreeChanged, at: "2026-07-20T09:00:00Z"),
-            event(id: "second", repositoryID: "repo-a", name: "Alpha", kind: .stagingChanged, at: "2026-07-20T09:30:00Z"),
-            event(id: "third", repositoryID: "repo-a", name: "Alpha", kind: .branchChanged, at: "2026-07-20T11:00:00Z")
+            event(
+                id: "first", repositoryID: "repo-a", name: "Alpha", kind: .workingTreeChanged,
+                at: "2026-07-20T09:00:00Z"),
+            event(
+                id: "second", repositoryID: "repo-a", name: "Alpha", kind: .stagingChanged, at: "2026-07-20T09:30:00Z"),
+            event(id: "third", repositoryID: "repo-a", name: "Alpha", kind: .branchChanged, at: "2026-07-20T11:00:00Z"),
         ]
 
         let summary = DailyDevelopmentSummaryBuilder.build(
@@ -66,13 +75,14 @@ struct DailyDevelopmentSummaryTests {
                 value: -offset,
                 to: calendar.startOfDay(for: now)
             )!
-            events.append(event(
-                id: "previous-\(offset)",
-                repositoryID: "repo-a",
-                name: "Alpha",
-                kind: .newCommit,
-                at: DateFormatting.isoString(from: day.addingTimeInterval(9 * 60 * 60))
-            ))
+            events.append(
+                event(
+                    id: "previous-\(offset)",
+                    repositoryID: "repo-a",
+                    name: "Alpha",
+                    kind: .newCommit,
+                    at: DateFormatting.isoString(from: day.addingTimeInterval(9 * 60 * 60))
+                ))
         }
 
         let summary = DailyDevelopmentSummaryBuilder.build(
@@ -92,7 +102,7 @@ struct DailyDevelopmentSummaryTests {
         let now = date("2026-07-20T12:00:00Z")
         let events = [
             event(id: "today", repositoryID: "repo-a", name: "Alpha", kind: .newCommit, at: "2026-07-20T09:00:00Z"),
-            event(id: "previous", repositoryID: "repo-a", name: "Alpha", kind: .newCommit, at: "2026-07-18T09:00:00Z")
+            event(id: "previous", repositoryID: "repo-a", name: "Alpha", kind: .newCommit, at: "2026-07-18T09:00:00Z"),
         ]
 
         let summary = DailyDevelopmentSummaryBuilder.build(
@@ -111,8 +121,10 @@ struct DailyDevelopmentSummaryTests {
         let now = date("2026-07-20T00:30:00Z")
         let events = [
             event(id: "yesterday", repositoryID: "repo-a", name: "Alpha", kind: .newCommit, at: "2026-07-19T23:59:00Z"),
-            event(id: "today-read", repositoryID: "repo-b", name: "Beta", kind: .readRecovered, at: "2026-07-20T00:10:00Z"),
-            event(id: "future", repositoryID: "repo-c", name: "Gamma", kind: .newCommit, at: "2026-07-20T01:00:00Z")
+            event(
+                id: "today-read", repositoryID: "repo-b", name: "Beta", kind: .readRecovered, at: "2026-07-20T00:10:00Z"
+            ),
+            event(id: "future", repositoryID: "repo-c", name: "Gamma", kind: .newCommit, at: "2026-07-20T01:00:00Z"),
         ]
 
         let summary = DailyDevelopmentSummaryBuilder.build(
@@ -134,8 +146,11 @@ struct DailyDevelopmentSummaryTests {
         let calendar = utcCalendar()
         let summary = DailyDevelopmentSummaryBuilder.build(
             events: [
-                event(id: "failed", repositoryID: "repo-a", name: "Alpha", kind: .readFailed, at: "2026-07-20T09:00:00Z"),
-                event(id: "work", repositoryID: "repo-b", name: "Beta", kind: .workingTreeChanged, at: "2026-07-20T10:00:00Z")
+                event(
+                    id: "failed", repositoryID: "repo-a", name: "Alpha", kind: .readFailed, at: "2026-07-20T09:00:00Z"),
+                event(
+                    id: "work", repositoryID: "repo-b", name: "Beta", kind: .workingTreeChanged,
+                    at: "2026-07-20T10:00:00Z"),
             ],
             now: date("2026-07-20T12:00:00Z"),
             calendar: calendar
@@ -153,7 +168,9 @@ struct DailyDevelopmentSummaryTests {
         let calendar = utcCalendar()
         let summary = DailyDevelopmentSummaryBuilder.build(
             events: [
-                event(id: "failed-yesterday", repositoryID: "repo-a", name: "Alpha", kind: .readFailed, at: "2026-07-19T09:00:00Z")
+                event(
+                    id: "failed-yesterday", repositoryID: "repo-a", name: "Alpha", kind: .readFailed,
+                    at: "2026-07-19T09:00:00Z")
             ],
             now: date("2026-07-20T12:00:00Z"),
             calendar: calendar
@@ -169,8 +186,11 @@ struct DailyDevelopmentSummaryTests {
         let calendar = utcCalendar()
         let summary = DailyDevelopmentSummaryBuilder.build(
             events: [
-                event(id: "failed", repositoryID: "repo-a", name: "Alpha", kind: .readFailed, at: "2026-07-19T09:00:00Z"),
-                event(id: "recovered", repositoryID: "repo-a", name: "Alpha", kind: .readRecovered, at: "2026-07-20T08:00:00Z")
+                event(
+                    id: "failed", repositoryID: "repo-a", name: "Alpha", kind: .readFailed, at: "2026-07-19T09:00:00Z"),
+                event(
+                    id: "recovered", repositoryID: "repo-a", name: "Alpha", kind: .readRecovered,
+                    at: "2026-07-20T08:00:00Z"),
             ],
             now: date("2026-07-20T12:00:00Z"),
             calendar: calendar
@@ -185,9 +205,15 @@ struct DailyDevelopmentSummaryTests {
         let calendar = utcCalendar()
         let summary = DailyDevelopmentSummaryBuilder.build(
             events: [
-                event(id: "failed-1", repositoryID: "repo-a", name: "Alpha", kind: .readFailed, at: "2026-07-18T09:00:00Z"),
-                event(id: "recovered", repositoryID: "repo-a", name: "Alpha", kind: .readRecovered, at: "2026-07-19T09:00:00Z"),
-                event(id: "failed-2", repositoryID: "repo-a", name: "Alpha", kind: .readFailed, at: "2026-07-20T09:00:00Z")
+                event(
+                    id: "failed-1", repositoryID: "repo-a", name: "Alpha", kind: .readFailed, at: "2026-07-18T09:00:00Z"
+                ),
+                event(
+                    id: "recovered", repositoryID: "repo-a", name: "Alpha", kind: .readRecovered,
+                    at: "2026-07-19T09:00:00Z"),
+                event(
+                    id: "failed-2", repositoryID: "repo-a", name: "Alpha", kind: .readFailed, at: "2026-07-20T09:00:00Z"
+                ),
             ],
             now: date("2026-07-20T12:00:00Z"),
             calendar: calendar
@@ -203,7 +229,9 @@ struct DailyDevelopmentSummaryTests {
         let calendar = utcCalendar()
         let summary = DailyDevelopmentSummaryBuilder.build(
             events: [
-                event(id: "failed-old", repositoryID: "repo-a", name: "Alpha", kind: .readFailed, at: "2026-07-10T09:00:00Z")
+                event(
+                    id: "failed-old", repositoryID: "repo-a", name: "Alpha", kind: .readFailed,
+                    at: "2026-07-10T09:00:00Z")
             ],
             now: date("2026-07-20T12:00:00Z"),
             calendar: calendar
@@ -219,8 +247,12 @@ struct DailyDevelopmentSummaryTests {
         let calendar = utcCalendar()
         let summary = DailyDevelopmentSummaryBuilder.build(
             events: [
-                event(id: "failed-old", repositoryID: "repo-a", name: "Alpha", kind: .readFailed, at: "2026-07-08T09:00:00Z"),
-                event(id: "recovered-old", repositoryID: "repo-a", name: "Alpha", kind: .readRecovered, at: "2026-07-12T09:00:00Z")
+                event(
+                    id: "failed-old", repositoryID: "repo-a", name: "Alpha", kind: .readFailed,
+                    at: "2026-07-08T09:00:00Z"),
+                event(
+                    id: "recovered-old", repositoryID: "repo-a", name: "Alpha", kind: .readRecovered,
+                    at: "2026-07-12T09:00:00Z"),
             ],
             now: date("2026-07-20T12:00:00Z"),
             calendar: calendar
@@ -253,28 +285,32 @@ struct DailyDevelopmentSummaryTests {
         let now = date("2026-07-20T12:00:00Z")
 
         // 首次运行（从未成功扫描）：今天没有观察，计数必须视为未知。
-        #expect(!DailyDevelopmentSummaryPresentationBuilder.hasReliableTodayCounts(
-            lastSuccessfulScanAt: nil,
-            now: now,
-            calendar: calendar
-        ))
+        #expect(
+            !DailyDevelopmentSummaryPresentationBuilder.hasReliableTodayCounts(
+                lastSuccessfulScanAt: nil,
+                now: now,
+                calendar: calendar
+            ))
         // 上次成功扫描在昨天：今天尚未观察，不能把 0 当作真实统计。
-        #expect(!DailyDevelopmentSummaryPresentationBuilder.hasReliableTodayCounts(
-            lastSuccessfulScanAt: date("2026-07-19T12:00:00Z"),
-            now: now,
-            calendar: calendar
-        ))
+        #expect(
+            !DailyDevelopmentSummaryPresentationBuilder.hasReliableTodayCounts(
+                lastSuccessfulScanAt: date("2026-07-19T12:00:00Z"),
+                now: now,
+                calendar: calendar
+            ))
         // 今天任意时刻成功扫描过：今天计数可信（覆盖当日跨日边界两端）。
-        #expect(DailyDevelopmentSummaryPresentationBuilder.hasReliableTodayCounts(
-            lastSuccessfulScanAt: date("2026-07-20T00:00:01Z"),
-            now: now,
-            calendar: calendar
-        ))
-        #expect(DailyDevelopmentSummaryPresentationBuilder.hasReliableTodayCounts(
-            lastSuccessfulScanAt: date("2026-07-20T23:59:59Z"),
-            now: now,
-            calendar: calendar
-        ))
+        #expect(
+            DailyDevelopmentSummaryPresentationBuilder.hasReliableTodayCounts(
+                lastSuccessfulScanAt: date("2026-07-20T00:00:01Z"),
+                now: now,
+                calendar: calendar
+            ))
+        #expect(
+            DailyDevelopmentSummaryPresentationBuilder.hasReliableTodayCounts(
+                lastSuccessfulScanAt: date("2026-07-20T23:59:59Z"),
+                now: now,
+                calendar: calendar
+            ))
     }
 
     // MARK: 趋势文案：下降方向取绝对值，不出现 "↓ -N" 双重负号
@@ -286,12 +322,14 @@ struct DailyDevelopmentSummaryTests {
             recentDailyAverage: 8,
             comparisonDayCount: 3
         )
-        #expect(DailyDevelopmentSummaryPresentationBuilder.trendValueLabel(
-            for: decreased, unit: .count
-        ) == "↓ 5")
-        #expect(DailyDevelopmentSummaryPresentationBuilder.trendValueLabel(
-            for: decreased, unit: .minutes
-        ) == "↓ 5 分钟")
+        #expect(
+            DailyDevelopmentSummaryPresentationBuilder.trendValueLabel(
+                for: decreased, unit: .count
+            ) == "↓ 5")
+        #expect(
+            DailyDevelopmentSummaryPresentationBuilder.trendValueLabel(
+                for: decreased, unit: .minutes
+            ) == "↓ 5 分钟")
 
         let increased = DailyDevelopmentSummary.Trend(
             direction: .increased,
@@ -299,12 +337,14 @@ struct DailyDevelopmentSummaryTests {
             recentDailyAverage: 1,
             comparisonDayCount: 3
         )
-        #expect(DailyDevelopmentSummaryPresentationBuilder.trendValueLabel(
-            for: increased, unit: .count
-        ) == "↑ +3")
-        #expect(DailyDevelopmentSummaryPresentationBuilder.trendValueLabel(
-            for: increased, unit: .minutes
-        ) == "↑ +3 分钟")
+        #expect(
+            DailyDevelopmentSummaryPresentationBuilder.trendValueLabel(
+                for: increased, unit: .count
+            ) == "↑ +3")
+        #expect(
+            DailyDevelopmentSummaryPresentationBuilder.trendValueLabel(
+                for: increased, unit: .minutes
+            ) == "↑ +3 分钟")
 
         let unchanged = DailyDevelopmentSummary.Trend(
             direction: .unchanged,
@@ -312,14 +352,16 @@ struct DailyDevelopmentSummaryTests {
             recentDailyAverage: 2,
             comparisonDayCount: 3
         )
-        #expect(DailyDevelopmentSummaryPresentationBuilder.trendValueLabel(
-            for: unchanged, unit: .count
-        ) == "→ 持平")
+        #expect(
+            DailyDevelopmentSummaryPresentationBuilder.trendValueLabel(
+                for: unchanged, unit: .count
+            ) == "→ 持平")
 
         let unavailable = DailyDevelopmentSummary.Trend.unavailable(comparisonDayCount: 0)
-        #expect(DailyDevelopmentSummaryPresentationBuilder.trendValueLabel(
-            for: unavailable, unit: .count
-        ) == "— 暂无可比")
+        #expect(
+            DailyDevelopmentSummaryPresentationBuilder.trendValueLabel(
+                for: unavailable, unit: .count
+            ) == "— 暂无可比")
     }
 
     @Test func trendDeltaFormattingHandlesNilAndFractionalValues() {
@@ -337,9 +379,10 @@ struct DailyDevelopmentSummaryTests {
             comparisonDayCount: 3
         )
         #expect(DailyDevelopmentSummaryPresentationBuilder.trendComparisonLabel(for: trend) == "较 3 个有活动日")
-        #expect(DailyDevelopmentSummaryPresentationBuilder.trendComparisonLabel(
-            for: .unavailable(comparisonDayCount: 0)
-        ) == "暂无历史活动")
+        #expect(
+            DailyDevelopmentSummaryPresentationBuilder.trendComparisonLabel(
+                for: .unavailable(comparisonDayCount: 0)
+            ) == "暂无历史活动")
     }
 
     // ────────────────────────────────────────────────
@@ -349,59 +392,69 @@ struct DailyDevelopmentSummaryTests {
     /// 今天只有降级扫描（无成功扫描）时，即使 builder 记录了事件，视图也不能
     /// 把不完整的今日计数与历史比较渲染成真实趋势。
     @Test func shouldShowTrendRequiresReliableTodayCounts() {
-        #expect(DailyDevelopmentSummaryPresentationBuilder.shouldShowTrend(
-            hasActivity: true,
-            comparisonActivityDayCount: 1,
-            hasReliableTodayCounts: false
-        ) == false)
-        #expect(DailyDevelopmentSummaryPresentationBuilder.shouldShowTrend(
-            hasActivity: false,
-            comparisonActivityDayCount: 1,
-            hasReliableTodayCounts: false
-        ) == false)
-        #expect(DailyDevelopmentSummaryPresentationBuilder.shouldShowTrend(
-            hasActivity: true,
-            comparisonActivityDayCount: 0,
-            hasReliableTodayCounts: false
-        ) == false)
+        #expect(
+            DailyDevelopmentSummaryPresentationBuilder.shouldShowTrend(
+                hasActivity: true,
+                comparisonActivityDayCount: 1,
+                hasReliableTodayCounts: false
+            ) == false)
+        #expect(
+            DailyDevelopmentSummaryPresentationBuilder.shouldShowTrend(
+                hasActivity: false,
+                comparisonActivityDayCount: 1,
+                hasReliableTodayCounts: false
+            ) == false)
+        #expect(
+            DailyDevelopmentSummaryPresentationBuilder.shouldShowTrend(
+                hasActivity: true,
+                comparisonActivityDayCount: 0,
+                hasReliableTodayCounts: false
+            ) == false)
     }
 
     @Test func shouldShowTrendWithReliableTodayCounts() {
-        #expect(DailyDevelopmentSummaryPresentationBuilder.shouldShowTrend(
-            hasActivity: true,
-            comparisonActivityDayCount: 1,
-            hasReliableTodayCounts: true
-        ) == true)
-        #expect(DailyDevelopmentSummaryPresentationBuilder.shouldShowTrend(
-            hasActivity: false,
-            comparisonActivityDayCount: 2,
-            hasReliableTodayCounts: true
-        ) == true)
-        #expect(DailyDevelopmentSummaryPresentationBuilder.shouldShowTrend(
-            hasActivity: false,
-            comparisonActivityDayCount: 0,
-            hasReliableTodayCounts: true
-        ) == false)
+        #expect(
+            DailyDevelopmentSummaryPresentationBuilder.shouldShowTrend(
+                hasActivity: true,
+                comparisonActivityDayCount: 1,
+                hasReliableTodayCounts: true
+            ) == true)
+        #expect(
+            DailyDevelopmentSummaryPresentationBuilder.shouldShowTrend(
+                hasActivity: false,
+                comparisonActivityDayCount: 2,
+                hasReliableTodayCounts: true
+            ) == true)
+        #expect(
+            DailyDevelopmentSummaryPresentationBuilder.shouldShowTrend(
+                hasActivity: false,
+                comparisonActivityDayCount: 0,
+                hasReliableTodayCounts: true
+            ) == false)
     }
 
     @Test func shouldShowMostActiveProjectRequiresReliableTodayCounts() {
-        #expect(DailyDevelopmentSummaryPresentationBuilder.shouldShowMostActiveProject(
-            hasReliableTodayCounts: true
-        ) == true)
-        #expect(DailyDevelopmentSummaryPresentationBuilder.shouldShowMostActiveProject(
-            hasReliableTodayCounts: false
-        ) == false)
+        #expect(
+            DailyDevelopmentSummaryPresentationBuilder.shouldShowMostActiveProject(
+                hasReliableTodayCounts: true
+            ) == true)
+        #expect(
+            DailyDevelopmentSummaryPresentationBuilder.shouldShowMostActiveProject(
+                hasReliableTodayCounts: false
+            ) == false)
     }
 
     @Test func headerDescriptionNeverCountsUnreliableTodayData() {
-        #expect(DailyDevelopmentSummaryPresentationBuilder.headerDescription(
-            activityCount: 5,
-            hasReliableTodayCounts: true
-        ).contains("5 条开发变化"))
-        #expect(DailyDevelopmentSummaryPresentationBuilder.headerDescription(
-            activityCount: 0,
-            hasReliableTodayCounts: true
-        ) == "仅统计扫描发现的开发变化，不会触发额外扫描。")
+        #expect(
+            DailyDevelopmentSummaryPresentationBuilder.headerDescription(
+                activityCount: 5,
+                hasReliableTodayCounts: true
+            ).contains("5 条开发变化"))
+        #expect(
+            DailyDevelopmentSummaryPresentationBuilder.headerDescription(
+                activityCount: 0,
+                hasReliableTodayCounts: true
+            ) == "仅统计扫描发现的开发变化，不会触发额外扫描。")
         let unreliable = DailyDevelopmentSummaryPresentationBuilder.headerDescription(
             activityCount: 5,
             hasReliableTodayCounts: false
@@ -419,8 +472,11 @@ struct DailyDevelopmentSummaryTests {
         let calendar = utcCalendar()
         let now = date("2026-07-20T12:00:00Z")
         let events = [
-            event(id: "first", repositoryID: "repo-a", name: "Alpha", kind: .workingTreeChanged, at: "2026-07-20T09:00:00Z"),
-            event(id: "second", repositoryID: "repo-a", name: "Alpha", kind: .stagingChanged, at: "2026-07-20T09:45:00Z")
+            event(
+                id: "first", repositoryID: "repo-a", name: "Alpha", kind: .workingTreeChanged,
+                at: "2026-07-20T09:00:00Z"),
+            event(
+                id: "second", repositoryID: "repo-a", name: "Alpha", kind: .stagingChanged, at: "2026-07-20T09:45:00Z"),
         ]
 
         let summary = DailyDevelopmentSummaryBuilder.build(
@@ -437,8 +493,11 @@ struct DailyDevelopmentSummaryTests {
         let calendar = utcCalendar()
         let now = date("2026-07-20T12:00:00Z")
         let events = [
-            event(id: "first", repositoryID: "repo-a", name: "Alpha", kind: .workingTreeChanged, at: "2026-07-20T09:00:00Z"),
-            event(id: "second", repositoryID: "repo-a", name: "Alpha", kind: .stagingChanged, at: "2026-07-20T09:46:00Z")
+            event(
+                id: "first", repositoryID: "repo-a", name: "Alpha", kind: .workingTreeChanged,
+                at: "2026-07-20T09:00:00Z"),
+            event(
+                id: "second", repositoryID: "repo-a", name: "Alpha", kind: .stagingChanged, at: "2026-07-20T09:46:00Z"),
         ]
 
         let summary = DailyDevelopmentSummaryBuilder.build(
@@ -456,7 +515,7 @@ struct DailyDevelopmentSummaryTests {
         let now = date("2026-07-20T00:30:00Z")
         let events = [
             event(id: "yesterday", repositoryID: "repo-a", name: "Alpha", kind: .newCommit, at: "2026-07-19T23:59:00Z"),
-            event(id: "today", repositoryID: "repo-b", name: "Beta", kind: .newCommit, at: "2026-07-20T00:01:00Z")
+            event(id: "today", repositoryID: "repo-b", name: "Beta", kind: .newCommit, at: "2026-07-20T00:01:00Z"),
         ]
 
         let summary = DailyDevelopmentSummaryBuilder.build(
@@ -476,8 +535,10 @@ struct DailyDevelopmentSummaryTests {
         let calendar = utcCalendar()
         let now = date("2026-07-20T12:00:00Z")
         let events = [
-            event(id: "a1", repositoryID: "repo-a", name: "Alpha", kind: .workingTreeChanged, at: "2026-07-20T09:00:00Z"),
-            event(id: "b1", repositoryID: "repo-b", name: "Beta", kind: .workingTreeChanged, at: "2026-07-20T10:00:00Z")
+            event(
+                id: "a1", repositoryID: "repo-a", name: "Alpha", kind: .workingTreeChanged, at: "2026-07-20T09:00:00Z"),
+            event(
+                id: "b1", repositoryID: "repo-b", name: "Beta", kind: .workingTreeChanged, at: "2026-07-20T10:00:00Z"),
         ]
 
         let summary = DailyDevelopmentSummaryBuilder.build(
@@ -489,8 +550,10 @@ struct DailyDevelopmentSummaryTests {
         #expect(summary.mostActiveProject?.id == "repo-b")
 
         let tied = [
-            event(id: "a1", repositoryID: "repo-a", name: "Alpha", kind: .workingTreeChanged, at: "2026-07-20T09:00:00Z"),
-            event(id: "b1", repositoryID: "repo-b", name: "Beta", kind: .workingTreeChanged, at: "2026-07-20T09:00:00Z")
+            event(
+                id: "a1", repositoryID: "repo-a", name: "Alpha", kind: .workingTreeChanged, at: "2026-07-20T09:00:00Z"),
+            event(
+                id: "b1", repositoryID: "repo-b", name: "Beta", kind: .workingTreeChanged, at: "2026-07-20T09:00:00Z"),
         ]
         let tiedSummary = DailyDevelopmentSummaryBuilder.build(
             events: tied,
@@ -530,36 +593,37 @@ struct DailyDevelopmentSummaryTests {
     }
 
     private func state(commitID: String) -> ActivityEventState {
-        ActivityEventState(snapshot: RepositorySnapshot(
-            id: "state-\(commitID)",
-            name: "Fixture",
-            path: "/tmp/fixture-\(commitID)",
-            branch: "main",
-            status: .clean,
-            modifiedFileCount: 0,
-            addedFileCount: 0,
-            deletedFileCount: 0,
-            untrackedFileCount: 0,
-            stagedFileCount: 0,
-            unstagedFileCount: 0,
-            conflictedFileCount: 0,
-            aheadCount: 0,
-            behindCount: 0,
-            hasUpstream: true,
-            changedFileCount: 0,
-            changedFilesPreview: [],
-            risk: .low,
-            lastScannedAt: "2026-07-20T12:00:00Z",
-            dataSource: .current,
-            lastSuccessfulScanAt: "2026-07-20T12:00:00Z",
-            lastChangedAt: nil,
-            lastCommitID: commitID,
-            lastCommitSummary: "activity",
-            lastCommitMetadataAvailable: true,
-            lastActivityAt: nil,
-            unavailableSince: nil,
-            errorMessage: nil,
-            isPinned: false
-        ))
+        ActivityEventState(
+            snapshot: RepositorySnapshot(
+                id: "state-\(commitID)",
+                name: "Fixture",
+                path: "/tmp/fixture-\(commitID)",
+                branch: "main",
+                status: .clean,
+                modifiedFileCount: 0,
+                addedFileCount: 0,
+                deletedFileCount: 0,
+                untrackedFileCount: 0,
+                stagedFileCount: 0,
+                unstagedFileCount: 0,
+                conflictedFileCount: 0,
+                aheadCount: 0,
+                behindCount: 0,
+                hasUpstream: true,
+                changedFileCount: 0,
+                changedFilesPreview: [],
+                risk: .low,
+                lastScannedAt: "2026-07-20T12:00:00Z",
+                dataSource: .current,
+                lastSuccessfulScanAt: "2026-07-20T12:00:00Z",
+                lastChangedAt: nil,
+                lastCommitID: commitID,
+                lastCommitSummary: "activity",
+                lastCommitMetadataAvailable: true,
+                lastActivityAt: nil,
+                unavailableSince: nil,
+                errorMessage: nil,
+                isPinned: false
+            ))
     }
 }

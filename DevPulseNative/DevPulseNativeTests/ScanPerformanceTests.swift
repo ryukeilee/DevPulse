@@ -12,7 +12,7 @@ struct ScanPerformanceTests {
                 executable: "/bin/sh",
                 arguments: [
                     "-c",
-                    "i=0; while [ $i -lt 8192 ]; do printf 1234567890; printf abcdefghij >&2; i=$((i+1)); done"
+                    "i=0; while [ $i -lt 8192 ]; do printf 1234567890; printf abcdefghij >&2; i=$((i+1)); done",
                 ],
                 workingDirectory: "/tmp",
                 timeout: 2,
@@ -54,7 +54,7 @@ struct ScanPerformanceTests {
                 executable: "/bin/sh",
                 arguments: [
                     "-c",
-                    "(trap '' TERM; while :; do :; done) & child=$!; printf '%s' \"$child\" > '\(pidFile.path)'"
+                    "(trap '' TERM; while :; do :; done) & child=$!; printf '%s' \"$child\" > '\(pidFile.path)'",
                 ],
                 workingDirectory: "/tmp",
                 timeout: 2
@@ -97,7 +97,7 @@ struct ScanPerformanceTests {
                 executable: "/bin/sh",
                 arguments: [
                     "-c",
-                    "i=0; while [ $i -lt \(lineCount) ]; do printf '\(payload)'; i=$((i+1)); done"
+                    "i=0; while [ $i -lt \(lineCount) ]; do printf '\(payload)'; i=$((i+1)); done",
                 ],
                 workingDirectory: "/tmp",
                 timeout: 30
@@ -136,7 +136,7 @@ struct ScanPerformanceTests {
                         executable: "/bin/sh",
                         arguments: [
                             "-c",
-                            "sleep 0.25; printf '%s' '\(stdoutPayload)'; printf '%s' '\(stderrPayload)' >&2"
+                            "sleep 0.25; printf '%s' '\(stdoutPayload)'; printf '%s' '\(stderrPayload)' >&2",
                         ],
                         workingDirectory: "/tmp",
                         timeout: 30
@@ -160,8 +160,9 @@ struct ScanPerformanceTests {
                 Issue.record("command \(index) failed while draining concurrently: \(result)")
                 continue
             }
-            #expect(output == String(repeating: "\(index % 10)", count: stdoutByteCount),
-                    "command \(index) received another command's stream or a partial drain")
+            #expect(
+                output == String(repeating: "\(index % 10)", count: stdoutByteCount),
+                "command \(index) received another command's stream or a partial drain")
             #expect(!output.contains("s"), "stderr must never reach the stdout payload")
         }
     }
@@ -185,7 +186,7 @@ struct ScanPerformanceTests {
                         arguments: [
                             "-c",
                             "i=0; while [ $i -lt \(heavyLineCount) ]; "
-                                + "do printf '\(payload)'; i=$((i+1)); done"
+                                + "do printf '\(payload)'; i=$((i+1)); done",
                         ],
                         workingDirectory: "/tmp",
                         timeout: 30
@@ -198,7 +199,7 @@ struct ScanPerformanceTests {
                         executable: "/bin/sh",
                         arguments: [
                             "-c",
-                            "sleep 0.1; printf 'short-\(index)'"
+                            "sleep 0.1; printf 'short-\(index)'",
                         ],
                         workingDirectory: "/tmp",
                         timeout: 30
@@ -227,11 +228,13 @@ struct ScanPerformanceTests {
                 heavyByteCounts.append(output.utf8.count)
             }
         }
-        #expect(Set(shortOutputs) == Set((0..<shortCommandCount).map { "short-\($0)" }),
-                "short commands must return their own payload: \(shortOutputs.sorted())")
+        #expect(
+            Set(shortOutputs) == Set((0..<shortCommandCount).map { "short-\($0)" }),
+            "short commands must return their own payload: \(shortOutputs.sorted())")
         #expect(heavyByteCounts.count == heavyCommandCount)
-        #expect(heavyByteCounts.allSatisfy { $0 == expectedHeavyByteCount },
-                "sustained output must arrive complete: \(heavyByteCounts)")
+        #expect(
+            heavyByteCounts.allSatisfy { $0 == expectedHeavyByteCount },
+            "sustained output must arrive complete: \(heavyByteCounts)")
     }
 
     @Test func processRunnerEnforcesOutputLimitUnderConcurrency() async {
@@ -245,7 +248,7 @@ struct ScanPerformanceTests {
                         executable: "/bin/sh",
                         arguments: [
                             "-c",
-                            "while :; do printf 1234567890; printf 1234567890 >&2; done"
+                            "while :; do printf 1234567890; printf 1234567890 >&2; done",
                         ],
                         workingDirectory: "/tmp",
                         timeout: 20,
@@ -302,22 +305,23 @@ struct ScanPerformanceTests {
             descriptorCount = openDescriptorCount()
         }
 
-        #expect(descriptorCount <= baseline + 2,
-                "every command must release its own pipe descriptors (before: \(baseline), after: \(descriptorCount))")
+        #expect(
+            descriptorCount <= baseline + 2,
+            "every command must release its own pipe descriptors (before: \(baseline), after: \(descriptorCount))")
     }
 
     @Test func porcelainV2ParserPreservesBranchAndChangeSemantics() {
         let output = """
-        # branch.oid 0123456789abcdef0123456789abcdef01234567
-        # branch.head main
-        # branch.upstream origin/main
-        # branch.ab +2 -3
-        1 M. N... 100644 100644 100644 a b README.md
-        1 .M N... 100644 100644 100644 a b "space\\040name.txt"
-        2 R. N... 100644 100644 100644 a b R100 renamed file.txt	old file.txt
-        u UU N... 100644 100644 100644 100644 a b c conflict.txt
-        ? untracked.txt
-        """
+            # branch.oid 0123456789abcdef0123456789abcdef01234567
+            # branch.head main
+            # branch.upstream origin/main
+            # branch.ab +2 -3
+            1 M. N... 100644 100644 100644 a b README.md
+            1 .M N... 100644 100644 100644 a b "space\\040name.txt"
+            2 R. N... 100644 100644 100644 a b R100 renamed file.txt	old file.txt
+            u UU N... 100644 100644 100644 100644 a b c conflict.txt
+            ? untracked.txt
+            """
 
         let branch = GitStatusParser.parseBranchMetadata(output)
         let entries = GitStatusParser.parseStatusEntries(output)
@@ -328,9 +332,10 @@ struct ScanPerformanceTests {
         #expect(branch.aheadCount == 2)
         #expect(branch.behindCount == 3)
         #expect(branch.hasUpstream)
-        #expect(Set(entries.map(\.path)) == [
-            "README.md", "space name.txt", "renamed file.txt", "conflict.txt", "untracked.txt"
-        ])
+        #expect(
+            Set(entries.map(\.path)) == [
+                "README.md", "space name.txt", "renamed file.txt", "conflict.txt", "untracked.txt",
+            ])
         #expect(summary.modified == 4)
         #expect(summary.untracked == 1)
         #expect(summary.staged == 3)
@@ -414,9 +419,10 @@ struct ScanPerformanceTests {
         #expect(thirdSnapshot.gitStatusCommandCount == repositories.count)
         #expect(thirdSnapshot.gitLogCommandCount == 0)
         #expect(third.data.repositories.first { $0.name == "repo-1" }?.changedFilesPreview == ["local.txt"])
-        #expect(third.data.repositories.allSatisfy {
-            $0.changedFilesPreview.allSatisfy { !$0.contains("/") }
-        })
+        #expect(
+            third.data.repositories.allSatisfy {
+                $0.changedFilesPreview.allSatisfy { !$0.contains("/") }
+            })
 
         try "next\n".write(
             to: repositories[0].appendingPathComponent("README.md"),
@@ -437,16 +443,18 @@ struct ScanPerformanceTests {
         #expect(fourthSnapshot.gitStatusCommandCount == repositories.count)
         #expect(fourthSnapshot.gitLogCommandCount == 1)
 
-        print(String(
-            format: "scan_benchmark.initial_elapsed_ms=%.0f initial_git_calls=%d incremental_elapsed_ms=%.0f incremental_git_calls=%d unchanged_log_calls=%d changed_head_log_calls=%d peak_git_concurrency=%d",
-            firstSnapshot.elapsed * 1_000,
-            firstSnapshot.gitCommandCount,
-            secondSnapshot.elapsed * 1_000,
-            secondSnapshot.gitCommandCount,
-            secondSnapshot.gitLogCommandCount,
-            fourthSnapshot.gitLogCommandCount,
-            max(firstSnapshot.peakConcurrentGitCommandCount, secondSnapshot.peakConcurrentGitCommandCount)
-        ))
+        print(
+            String(
+                format:
+                    "scan_benchmark.initial_elapsed_ms=%.0f initial_git_calls=%d incremental_elapsed_ms=%.0f incremental_git_calls=%d unchanged_log_calls=%d changed_head_log_calls=%d peak_git_concurrency=%d",
+                firstSnapshot.elapsed * 1_000,
+                firstSnapshot.gitCommandCount,
+                secondSnapshot.elapsed * 1_000,
+                secondSnapshot.gitCommandCount,
+                secondSnapshot.gitLogCommandCount,
+                fourthSnapshot.gitLogCommandCount,
+                max(firstSnapshot.peakConcurrentGitCommandCount, secondSnapshot.peakConcurrentGitCommandCount)
+            ))
     }
 
     @Test func changedHeadWithLogFailureDoesNotPresentOldCommitAsCurrent() async throws {
@@ -544,21 +552,25 @@ struct ScanPerformanceTests {
         #expect(probe.peak == 3)
         #expect(elapsed < 1)
 
-        print(String(
-            format: "scan_benchmark.batch_elapsed_ms=%.0f repositories=%d git_calls=%d git_timeouts=%d peak_git_concurrency=%d",
-            snapshot.elapsed * 1_000,
-            paths.count,
-            snapshot.gitCommandCount,
-            snapshot.gitTimeoutCount,
-            snapshot.peakConcurrentGitCommandCount
-        ))
+        print(
+            String(
+                format:
+                    "scan_benchmark.batch_elapsed_ms=%.0f repositories=%d git_calls=%d git_timeouts=%d peak_git_concurrency=%d",
+                snapshot.elapsed * 1_000,
+                paths.count,
+                snapshot.gitCommandCount,
+                snapshot.gitTimeoutCount,
+                snapshot.peakConcurrentGitCommandCount
+            ))
     }
 
     @Test @MainActor func sleepAndWakeCancelThenRecoverExactlyOnce() async {
         let probe = BlockingScanProbe()
-        let scheduler = ScanScheduler(commandMode: true, scanExecution: { request in
-            await probe.execute(request)
-        })
+        let scheduler = ScanScheduler(
+            commandMode: true,
+            scanExecution: { request in
+                await probe.execute(request)
+            })
 
         scheduler.scanNow(forceRepositoryDiscovery: true, source: .startup)
         #expect(await waitUntil { await probe.requestCount >= 1 })
@@ -579,9 +591,11 @@ struct ScanPerformanceTests {
 
     @Test @MainActor func inactiveSessionPausesAutomaticWorkUntilActivation() async {
         let probe = BlockingScanProbe()
-        let scheduler = ScanScheduler(commandMode: true, scanExecution: { request in
-            await probe.execute(request)
-        })
+        let scheduler = ScanScheduler(
+            commandMode: true,
+            scanExecution: { request in
+                await probe.execute(request)
+            })
 
         scheduler.scanNow(source: .startup)
         #expect(await waitUntil { await probe.requestCount >= 1 })
@@ -643,9 +657,11 @@ struct ScanPerformanceTests {
 
     @Test @MainActor func selfCheckSleepRecoveryDoesNotCreateGhostRunningScan() async {
         let probe = BlockingScanProbe()
-        let scheduler = ScanScheduler(commandMode: true, scanExecution: { request in
-            await probe.execute(request)
-        })
+        let scheduler = ScanScheduler(
+            commandMode: true,
+            scanExecution: { request in
+                await probe.execute(request)
+            })
         let selfCheck = Task { @MainActor in
             await scheduler.runSelfCheck()
         }
@@ -669,9 +685,11 @@ struct ScanPerformanceTests {
 
     @Test @MainActor func shutdownCancelsInFlightSelfCheck() async {
         let probe = BlockingScanProbe()
-        let scheduler = ScanScheduler(commandMode: true, scanExecution: { request in
-            await probe.execute(request)
-        })
+        let scheduler = ScanScheduler(
+            commandMode: true,
+            scanExecution: { request in
+                await probe.execute(request)
+            })
         let selfCheck = Task { @MainActor in
             await scheduler.runSelfCheck()
         }
@@ -737,16 +755,19 @@ struct ScanPerformanceTests {
 
     @Test @MainActor func idleSchedulerHasNoPollingOrScanStorm() async {
         let probe = BlockingScanProbe()
-        let scheduler = ScanScheduler(commandMode: true, scanExecution: { request in
-            await probe.execute(request)
-        })
+        let scheduler = ScanScheduler(
+            commandMode: true,
+            scanExecution: { request in
+                await probe.execute(request)
+            })
         let timestamp = DateFormatting.nowISO()
         scheduler.lastResult = AppGroupData(
             schemaVersion: RepositorySnapshotSchema.version,
             generatedAt: timestamp,
             writtenAt: nil,
             lastSuccessfulRefreshAt: timestamp,
-            scanSummary: ScanSummary(totalRepositories: 1, changedRepositories: 0, totalChangedFiles: 0, errorRepositories: 0),
+            scanSummary: ScanSummary(
+                totalRepositories: 1, changedRepositories: 0, totalChangedFiles: 0, errorRepositories: 0),
             repositories: [idleRepositorySnapshot(timestamp: timestamp)]
         )
         scheduler.refreshPhase = .success
@@ -762,12 +783,13 @@ struct ScanPerformanceTests {
         #expect(await probe.requestCount == 0)
         #expect(cpuDelta < 0.25)
         #expect(rssDelta < 32 * 1024 * 1024)
-        print(String(
-            format: "scan_idle.elapsed_ms=500 cpu_ms=%.1f max_rss_delta_bytes=%lld scan_calls=%d timer_count=1",
-            cpuDelta * 1_000,
-            rssDelta,
-            await probe.requestCount
-        ))
+        print(
+            String(
+                format: "scan_idle.elapsed_ms=500 cpu_ms=%.1f max_rss_delta_bytes=%lld scan_calls=%d timer_count=1",
+                cpuDelta * 1_000,
+                rssDelta,
+                await probe.requestCount
+            ))
 
         scheduler.shutdown()
         #expect(!scheduler.hasScheduledTimer)
@@ -780,18 +802,22 @@ struct ScanPerformanceTests {
         _ = coordinator.beginNext()
         coordinator.retainOnlyRecovery(signature: "scope", forceRepositoryDiscovery: true)
 
-        #expect(coordinator.completeCurrent() == .init(
-            signature: "scope",
-            forceRepositoryDiscovery: true,
-            source: .lifecycleRecovery
-        ))
+        #expect(
+            coordinator.completeCurrent()
+                == .init(
+                    signature: "scope",
+                    forceRepositoryDiscovery: true,
+                    source: .lifecycleRecovery
+                ))
     }
 
     @Test @MainActor func staleLifecycleEventsCoalesceToOneFullScan() async {
         let probe = BlockingScanProbe()
-        let scheduler = ScanScheduler(commandMode: true, scanExecution: { request in
-            await probe.execute(request)
-        })
+        let scheduler = ScanScheduler(
+            commandMode: true,
+            scanExecution: { request in
+                await probe.execute(request)
+            })
         let now = Date()
         let staleAt = now.addingTimeInterval(-RefreshStatusFormatter.staleThreshold - 1)
         scheduler.lastResult = lifecycleSnapshot(
@@ -820,9 +846,11 @@ struct ScanPerformanceTests {
 
     @Test @MainActor func lifecycleEventsDoNotStartSecondFullScanWhileOneIsRunning() async {
         let probe = BlockingScanProbe()
-        let scheduler = ScanScheduler(commandMode: true, scanExecution: { request in
-            await probe.execute(request)
-        })
+        let scheduler = ScanScheduler(
+            commandMode: true,
+            scanExecution: { request in
+                await probe.execute(request)
+            })
         let now = Date()
         let staleAt = now.addingTimeInterval(-RefreshStatusFormatter.staleThreshold - 1)
         scheduler.lastResult = lifecycleSnapshot(
@@ -851,9 +879,11 @@ struct ScanPerformanceTests {
 
     @Test @MainActor func systemTimeChangeRecalculatesFreshnessWithoutMutatingSnapshotOrScanning() async {
         let probe = BlockingScanProbe()
-        let scheduler = ScanScheduler(commandMode: true, scanExecution: { request in
-            await probe.execute(request)
-        })
+        let scheduler = ScanScheduler(
+            commandMode: true,
+            scanExecution: { request in
+                await probe.execute(request)
+            })
         let now = Date()
         let staleAt = now.addingTimeInterval(-RefreshStatusFormatter.staleThreshold - 1)
         let snapshot = lifecycleSnapshot(
@@ -1096,9 +1126,10 @@ struct ScanPerformanceTests {
             .pathAvailabilityChanged(rootPath: "/Volumes/Batch", isAvailable: false)
         )
 
-        #expect(await waitUntil {
-            await retryProbe.executionCount == maximumConcurrentRetries + 1
-        })
+        #expect(
+            await waitUntil {
+                await retryProbe.executionCount == maximumConcurrentRetries + 1
+            })
         #expect(scheduler.pendingPathRefreshCount == 1)
         #expect(scheduler.retryingRepositoryIDs.count == maximumConcurrentRetries)
         #expect(await retryProbe.peakActiveCount <= maximumConcurrentRetries)
@@ -1225,7 +1256,7 @@ struct ScanPerformanceTests {
                 timestamp: timestamp,
                 status: .error,
                 dataSource: .lastSuccessful
-            )
+            ),
         ]
 
         let unavailable = ScanSchedulerPolicy.repositoriesNeedingPathRefresh(
@@ -1234,9 +1265,10 @@ struct ScanPerformanceTests {
             isAvailable: false,
             pathIsReachable: { _ in false }
         )
-        #expect(Set(unavailable.map(\.id)) == [
-            "affected-current", "affected-retry-reachable", "affected-retry-unreachable"
-        ])
+        #expect(
+            Set(unavailable.map(\.id)) == [
+                "affected-current", "affected-retry-reachable", "affected-retry-unreachable",
+            ])
 
         let recovered = ScanSchedulerPolicy.repositoriesNeedingPathRefresh(
             repositories,
@@ -1464,12 +1496,13 @@ struct ScanPerformanceTests {
         #expect(result.data.repositories.allSatisfy { $0.resolvedDataSource == .current })
         #expect(elapsed < 5)
 
-        print(String(
-            format: "scan_invalidated_reuse.elapsed_ms=%.0f discovery=%@ repos=%d",
-            snapshot.elapsed * 1_000,
-            "\(snapshot.discoveryMode)",
-            result.data.repositories.count
-        ))
+        print(
+            String(
+                format: "scan_invalidated_reuse.elapsed_ms=%.0f discovery=%@ repos=%d",
+                snapshot.elapsed * 1_000,
+                "\(snapshot.discoveryMode)",
+                result.data.repositories.count
+            ))
     }
 
     @Test func parallelReuseChecksCompleteQuickly() async throws {
@@ -1513,19 +1546,22 @@ struct ScanPerformanceTests {
         #expect(second.data.repositories.allSatisfy { $0.resolvedDataSource == .current })
         #expect(elapsed < 5)
 
-        print(String(
-            format: "scan_parallel_reuse.elapsed_ms=%.0f discovery=%@ repos=%d",
-            secondSnapshot.elapsed * 1_000,
-            "\(secondSnapshot.discoveryMode)",
-            second.data.repositories.count
-        ))
+        print(
+            String(
+                format: "scan_parallel_reuse.elapsed_ms=%.0f discovery=%@ repos=%d",
+                secondSnapshot.elapsed * 1_000,
+                "\(secondSnapshot.discoveryMode)",
+                second.data.repositories.count
+            ))
     }
 
     @Test @MainActor func manualRefreshDoesNotBlockMainThread() async {
         let probe = BlockingScanProbe()
-        let scheduler = ScanScheduler(commandMode: true, scanExecution: { request in
-            await probe.execute(request)
-        })
+        let scheduler = ScanScheduler(
+            commandMode: true,
+            scanExecution: { request in
+                await probe.execute(request)
+            })
         let timestamp = DateFormatting.nowISO()
         let initialData = lifecycleSnapshot(
             timestamp: timestamp,
@@ -1959,12 +1995,13 @@ extension ScanPerformanceTests {
         #expect(skippedRepos.count >= 0)
         #expect(snapshot.gitCommandCount >= 0)
 
-        print(String(
-            format: "incremental_cancel.repos=%d git_calls=%d warnings=%d",
-            result.data.repositories.count,
-            snapshot.gitCommandCount,
-            result.warnings.count
-        ))
+        print(
+            String(
+                format: "incremental_cancel.repos=%d git_calls=%d warnings=%d",
+                result.data.repositories.count,
+                snapshot.gitCommandCount,
+                result.warnings.count
+            ))
     }
 
     /// Verify that concurrent scan requests are deduplicated.
@@ -2055,12 +2092,13 @@ extension ScanPerformanceTests {
         #expect(thirdSnapshot.gitStatusCommandCount >= 1)
         #expect(third.data.repositories.count == 1)
 
-        print(String(
-            format: "safe_skip.skipped=%d git_status=%d dataSource=%@",
-            thirdSnapshot.repositorySkippedCount,
-            thirdSnapshot.gitStatusCommandCount,
-            third.data.repositories.first?.resolvedDataSource.rawValue ?? "nil"
-        ))
+        print(
+            String(
+                format: "safe_skip.skipped=%d git_status=%d dataSource=%@",
+                thirdSnapshot.repositorySkippedCount,
+                thirdSnapshot.gitStatusCommandCount,
+                third.data.repositories.first?.resolvedDataSource.rawValue ?? "nil"
+            ))
     }
 
     /// Verify that forceRepositoryDiscovery forces walked discovery mode,
@@ -2112,12 +2150,13 @@ extension ScanPerformanceTests {
         #expect(third.data.repositories.count == repoURLs.count)
         #expect(third.data.repositories.allSatisfy { $0.resolvedDataSource == .current })
 
-        print(String(
-            format: "force_discovery.phase1_mode=%@ phase2_mode=%@ phase3_mode=%@",
-            firstMetrics.snapshot().discoveryMode == .walked ? "walked" : "other",
-            secondMetrics.snapshot().discoveryMode == .reusedKnown ? "reusedKnown" : "other",
-            thirdMetrics.snapshot().discoveryMode == .walked ? "walked" : "other"
-        ))
+        print(
+            String(
+                format: "force_discovery.phase1_mode=%@ phase2_mode=%@ phase3_mode=%@",
+                firstMetrics.snapshot().discoveryMode == .walked ? "walked" : "other",
+                secondMetrics.snapshot().discoveryMode == .reusedKnown ? "reusedKnown" : "other",
+                thirdMetrics.snapshot().discoveryMode == .walked ? "walked" : "other"
+            ))
     }
 
     /// Verify that cancelling a scan during batch reading does not crash,
@@ -2186,12 +2225,13 @@ extension ScanPerformanceTests {
         }
         #expect(hasCancelWarning || warnings.isEmpty)
 
-        print(String(
-            format: "cancel_batch.repos=%d warnings=%d has_warning=%@",
-            result.repositories.count,
-            warnings.count,
-            hasCancelWarning ? "yes" : "no"
-        ))
+        print(
+            String(
+                format: "cancel_batch.repos=%d warnings=%d has_warning=%@",
+                result.repositories.count,
+                warnings.count,
+                hasCancelWarning ? "yes" : "no"
+            ))
     }
 
     /// Verify that after cancellation, a subsequent rescan recovers all
@@ -2262,12 +2302,13 @@ extension ScanPerformanceTests {
         let repo0 = try #require(final.data.repositories.first { $0.name == "recover-repo-0" })
         #expect(repo0.lastCommitSummary?.contains("Prep for cancel") == true)
 
-        print(String(
-            format: "cancel_recover.repos=%d mode=%@ repo0_summary=%@",
-            final.data.repositories.count,
-            finalMetrics.snapshot().discoveryMode == .walked ? "walked" : "reused",
-            repo0.lastCommitSummary ?? "nil"
-        ))
+        print(
+            String(
+                format: "cancel_recover.repos=%d mode=%@ repo0_summary=%@",
+                final.data.repositories.count,
+                finalMetrics.snapshot().discoveryMode == .walked ? "walked" : "reused",
+                repo0.lastCommitSummary ?? "nil"
+            ))
     }
 
     /// Verify that a repo recovers after a simulated permission-denied / timeout
@@ -2326,9 +2367,10 @@ extension ScanPerformanceTests {
 
         #expect(thirdMetrics.snapshot().gitTimeoutCount == 0)
 
-        print(String(
-            format: "perm_recover.phase1=current phase2=error(.lastSuccessful) phase3=current"
-        ))
+        print(
+            String(
+                format: "perm_recover.phase1=current phase2=error(.lastSuccessful) phase3=current"
+            ))
     }
 
     /// Verify that a stable full scan reads every repository and reports
@@ -2385,14 +2427,15 @@ extension ScanPerformanceTests {
         #expect(secondSnapshot.gitStatusCommandCount == repoURLs.count)
         #expect(secondSnapshot.gitLogCommandCount == 1)
 
-        print(String(
-            format: "metric_consist.total=%d skipped=%d read=%d git_status=%d git_log=%d",
-            repoURLs.count,
-            secondSnapshot.repositorySkippedCount,
-            secondSnapshot.repositoryReadCount,
-            secondSnapshot.gitStatusCommandCount,
-            secondSnapshot.gitLogCommandCount
-        ))
+        print(
+            String(
+                format: "metric_consist.total=%d skipped=%d read=%d git_status=%d git_log=%d",
+                repoURLs.count,
+                secondSnapshot.repositorySkippedCount,
+                secondSnapshot.repositoryReadCount,
+                secondSnapshot.gitStatusCommandCount,
+                secondSnapshot.gitLogCommandCount
+            ))
     }
 
     @Test func scanRecoversAfterRepoDeleteAndRecreate() async throws {
@@ -2456,12 +2499,13 @@ extension ScanPerformanceTests {
         #expect(recreated.resolvedDataSource == .current)
         #expect(recreated.status != .error)
 
-        print(String(
-            format: "recovery_lifecycle.phase1_repos=%d phase2_remaining=%d phase3_recovered=%d",
-            first.data.repositories.count,
-            second.data.repositories.count,
-            third.data.repositories.count
-        ))
+        print(
+            String(
+                format: "recovery_lifecycle.phase1_repos=%d phase2_remaining=%d phase3_recovered=%d",
+                first.data.repositories.count,
+                second.data.repositories.count,
+                third.data.repositories.count
+            ))
     }
 }
 

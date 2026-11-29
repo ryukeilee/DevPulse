@@ -55,19 +55,25 @@ struct PendingItemStaleLifecycleTests {
         #expect(item.severity == .high)
     }
 
-    @Test(arguments: [PendingItemStatus.active, .acknowledged, .restored,
-                      .snoozed, .muted, .resolved, .permanentlyIgnored])
+    @Test(arguments: [
+        PendingItemStatus.active, .acknowledged, .restored,
+        .snoozed, .muted, .resolved, .permanentlyIgnored,
+    ])
     func crossRuleResolutionPreservesStatusEligibility(status: PendingItemStatus) throws {
         let repo = repositorySnapshot(id: "target", name: "target", status: .changed, changedFileCount: 1)
-        let previous = PendingItem(id: "historical", source: .unpushedCommits, severity: .high,
-                                   repositoryID: repo.id, title: "old", firstDetectedAt: "2026-01-01T00:00:00Z",
-                                   status: status)
-        let unrelated = PendingItem(id: "unrelated", source: .mergeConflict, severity: .high,
-                                    repositoryID: "other", title: "other", firstDetectedAt: "2025-01-01T00:00:00Z")
-        let sameSource = PendingItem(id: "same-source", source: .dirtyWorkspace, severity: .low,
-                                     repositoryID: repo.id, title: "same", firstDetectedAt: "2024-01-01T00:00:00Z")
-        let result = PendingItemEvaluator.evaluate(context: PendingItemEvaluationContext(
-            repositories: [repo], previousItems: [previous, unrelated, sameSource]))
+        let previous = PendingItem(
+            id: "historical", source: .unpushedCommits, severity: .high,
+            repositoryID: repo.id, title: "old", firstDetectedAt: "2026-01-01T00:00:00Z",
+            status: status)
+        let unrelated = PendingItem(
+            id: "unrelated", source: .mergeConflict, severity: .high,
+            repositoryID: "other", title: "other", firstDetectedAt: "2025-01-01T00:00:00Z")
+        let sameSource = PendingItem(
+            id: "same-source", source: .dirtyWorkspace, severity: .low,
+            repositoryID: repo.id, title: "same", firstDetectedAt: "2024-01-01T00:00:00Z")
+        let result = PendingItemEvaluator.evaluate(
+            context: PendingItemEvaluationContext(
+                repositories: [repo], previousItems: [previous, unrelated, sameSource]))
         let item = try #require(result.items.first { $0.source == .dirtyWorkspace })
         let eligible = status == .active || status == .acknowledged || status == .restored
         #expect(result.resolvedItemCount == (eligible ? 1 : 0))
@@ -83,14 +89,16 @@ struct PendingItemStaleLifecycleTests {
     @Test func crossRuleHistoryCarriesEarliestDetectionRegardlessOfArchiveOrder() throws {
         let repo = repositorySnapshot(id: "target", name: "target", status: .changed, changedFileCount: 1)
         let history = [PendingItemSource.unpushedCommits, .behindRemote, .mergeConflict].enumerated().map {
-            PendingItem(id: "history-\($0.offset)", source: $0.element, severity: .high,
-                        repositoryID: repo.id, title: "old", firstDetectedAt: "2026-01-0\($0.offset + 1)T00:00:00Z")
+            PendingItem(
+                id: "history-\($0.offset)", source: $0.element, severity: .high,
+                repositoryID: repo.id, title: "old", firstDetectedAt: "2026-01-0\($0.offset + 1)T00:00:00Z")
         }
         let earliest = try #require(history.first).firstDetectedAt
 
         func evaluate(_ records: [PendingItem]) -> PendingItemEvaluationResult {
-            PendingItemEvaluator.evaluate(context: PendingItemEvaluationContext(repositories: [repo]),
-                                          previousArchive: PendingItemArchive(items: records))
+            PendingItemEvaluator.evaluate(
+                context: PendingItemEvaluationContext(repositories: [repo]),
+                previousArchive: PendingItemArchive(items: records))
         }
 
         let forward = evaluate(history)
@@ -110,14 +118,18 @@ struct PendingItemStaleLifecycleTests {
     /// must key on the workspace too: a workspace item never inherits another
     /// workspace's history or resolves it.
     @Test func workspaceCrossRuleMatchingNeverLeaksAcrossWorkspaces() throws {
-        let repo = repositorySnapshot(id: "conflict", name: "conflict", status: .changed,
-                                      changedFileCount: 1, conflictedFileCount: 1)
+        let repo = repositorySnapshot(
+            id: "conflict", name: "conflict", status: .changed,
+            changedFileCount: 1, conflictedFileCount: 1)
         let workspace = Workspace(id: "current", name: "current", repositoryIDs: [repo.id])
         let aggregations = WorkspaceAggregationEngine.aggregateAll(workspaces: [workspace], allRepositories: [repo])
-        let previous = PendingItem(id: "old-workspace", source: .workspaceDegraded, severity: .medium,
-                                   workspaceID: "other-workspace", title: "old", firstDetectedAt: "2026-01-01T00:00:00Z")
-        let result = PendingItemEvaluator.evaluate(context: PendingItemEvaluationContext(
-            repositories: [], workspaceAggregations: aggregations, workspaces: [workspace], previousItems: [previous]))
+        let previous = PendingItem(
+            id: "old-workspace", source: .workspaceDegraded, severity: .medium,
+            workspaceID: "other-workspace", title: "old", firstDetectedAt: "2026-01-01T00:00:00Z")
+        let result = PendingItemEvaluator.evaluate(
+            context: PendingItemEvaluationContext(
+                repositories: [], workspaceAggregations: aggregations, workspaces: [workspace],
+                previousItems: [previous]))
         let conflict = try #require(result.items.first { $0.source == .workspaceConflicts })
         #expect(conflict.workspaceID == "current")
         #expect(conflict.firstDetectedAt != previous.firstDetectedAt)
@@ -128,16 +140,20 @@ struct PendingItemStaleLifecycleTests {
     /// The owner key must still allow the intended within-workspace cross-source
     /// carry-forward, so the fix does not disable the feature.
     @Test func workspaceCrossRuleMatchingCarriesWithinTheSameWorkspace() throws {
-        let repo = repositorySnapshot(id: "conflict", name: "conflict", status: .changed,
-                                      changedFileCount: 1, conflictedFileCount: 1)
+        let repo = repositorySnapshot(
+            id: "conflict", name: "conflict", status: .changed,
+            changedFileCount: 1, conflictedFileCount: 1)
         let workspace = Workspace(id: "current", name: "current", repositoryIDs: [repo.id])
         let aggregations = WorkspaceAggregationEngine.aggregateAll(workspaces: [workspace], allRepositories: [repo])
         // A stored source the evaluator no longer emits, so the only reason the
         // new conflict item can inherit is the same-owner cross-source pass.
-        let previous = PendingItem(id: "old-workspace", source: .workspaceAggregation, severity: .medium,
-                                   workspaceID: "current", title: "old", firstDetectedAt: "2026-01-01T00:00:00Z")
-        let result = PendingItemEvaluator.evaluate(context: PendingItemEvaluationContext(
-            repositories: [], workspaceAggregations: aggregations, workspaces: [workspace], previousItems: [previous]))
+        let previous = PendingItem(
+            id: "old-workspace", source: .workspaceAggregation, severity: .medium,
+            workspaceID: "current", title: "old", firstDetectedAt: "2026-01-01T00:00:00Z")
+        let result = PendingItemEvaluator.evaluate(
+            context: PendingItemEvaluationContext(
+                repositories: [], workspaceAggregations: aggregations, workspaces: [workspace],
+                previousItems: [previous]))
         let conflict = try #require(result.items.first { $0.source == .workspaceConflicts })
         #expect(conflict.workspaceID == "current")
         // The owner's earliest detection is carried onto the first live item for
@@ -159,8 +175,9 @@ struct PendingItemStaleLifecycleTests {
         let clean = repositorySnapshot(id: "duplicate", name: "clean", status: .clean)
 
         for repositories in [[clean, dirty], [dirty, clean]] {
-            let result = PendingItemEvaluator.evaluate(context: PendingItemEvaluationContext(
-                repositories: repositories, previousItems: [previous]))
+            let result = PendingItemEvaluator.evaluate(
+                context: PendingItemEvaluationContext(
+                    repositories: repositories, previousItems: [previous]))
             let matching = result.items.filter { $0.id == previous.id }
             #expect(matching.count == 1)
             #expect(matching.first?.status == .active)
@@ -173,32 +190,42 @@ struct PendingItemStaleLifecycleTests {
     /// history and the diagnostic counts unchanged.
     @Test func inputAndHistoryOrderKeepCrossRuleHistoryStable() throws {
         let dirty = repositorySnapshot(id: "repo-order", name: "order", status: .changed, changedFileCount: 1)
-        let seed = PendingItemEvaluator.evaluate(context: PendingItemEvaluationContext(
-            repositories: [dirty,
-                           repositorySnapshot(id: "repo-other", name: "other", status: .clean)]))
+        let seed = PendingItemEvaluator.evaluate(
+            context: PendingItemEvaluationContext(
+                repositories: [
+                    dirty,
+                    repositorySnapshot(id: "repo-other", name: "other", status: .clean),
+                ]))
         let previous = seed.items.enumerated().map { index, item in
-            PendingItem(id: item.id, source: item.source, severity: item.severity,
-                        repositoryID: item.repositoryID, title: item.title,
-                        firstDetectedAt: "2025-01-0\(index + 1)T00:00:00Z", status: .active)
+            PendingItem(
+                id: item.id, source: item.source, severity: item.severity,
+                repositoryID: item.repositoryID, title: item.title,
+                firstDetectedAt: "2025-01-0\(index + 1)T00:00:00Z", status: .active)
         }
         let history = [
-            PendingItem(id: "history-b", source: .unpushedCommits, severity: .high,
-                        repositoryID: dirty.id, title: "old", firstDetectedAt: "2026-02-02T00:00:00Z"),
-            PendingItem(id: "history-a", source: .behindRemote, severity: .high,
-                        repositoryID: dirty.id, title: "old", firstDetectedAt: "2026-01-01T00:00:00Z")
+            PendingItem(
+                id: "history-b", source: .unpushedCommits, severity: .high,
+                repositoryID: dirty.id, title: "old", firstDetectedAt: "2026-02-02T00:00:00Z"),
+            PendingItem(
+                id: "history-a", source: .behindRemote, severity: .high,
+                repositoryID: dirty.id, title: "old", firstDetectedAt: "2026-01-01T00:00:00Z"),
         ]
 
         func evaluate(_ repositories: [RepositorySnapshot], _ records: [PendingItem]) -> PendingItemEvaluationResult {
-            PendingItemEvaluator.evaluate(context: PendingItemEvaluationContext(
-                repositories: repositories, previousItems: previous + records))
+            PendingItemEvaluator.evaluate(
+                context: PendingItemEvaluationContext(
+                    repositories: repositories, previousItems: previous + records))
         }
 
         let baseline = evaluate([dirty], history)
-        #expect(evaluate([dirty], Array(history.reversed())).transitions.map(\.reason) == baseline.transitions.map(\.reason))
+        #expect(
+            evaluate([dirty], Array(history.reversed())).transitions.map(\.reason) == baseline.transitions.map(\.reason)
+        )
         #expect(evaluate([dirty], Array(history.reversed())).resolvedItemCount == baseline.resolvedItemCount)
 
-        let reversedRepositories = evaluate([repositorySnapshot(id: "repo-other", name: "other", status: .clean), dirty],
-                                            history)
+        let reversedRepositories = evaluate(
+            [repositorySnapshot(id: "repo-other", name: "other", status: .clean), dirty],
+            history)
         #expect(reversedRepositories.resolvedItemCount == baseline.resolvedItemCount)
         #expect(reversedRepositories.transitions.map(\.reason).sorted() == baseline.transitions.map(\.reason).sorted())
         let summarize = { (result: PendingItemEvaluationResult) in
@@ -217,24 +244,30 @@ struct PendingItemStaleLifecycleTests {
 
         // Two records for the dirty-workspace scope — one canonical choice — plus
         // two scopes only the replacement pass can resolve.
-        func legacy(_ id: String, _ source: PendingItemSource,
-                    _ severity: PendingItemSeverity, _ stamp: String) -> PendingItem {
-            PendingItem(id: id, source: source, severity: severity, repositoryID: dirty.id,
-                        title: "旧标题 \(id)", firstDetectedAt: stamp,
-                        lastConfirmedAt: stamp, status: .active)
+        func legacy(
+            _ id: String, _ source: PendingItemSource,
+            _ severity: PendingItemSeverity, _ stamp: String
+        ) -> PendingItem {
+            PendingItem(
+                id: id, source: source, severity: severity, repositoryID: dirty.id,
+                title: "旧标题 \(id)", firstDetectedAt: stamp,
+                lastConfirmedAt: stamp, status: .active)
         }
         let records = [
             legacy("a", .dirtyWorkspace, .low, "2024-01-01T00:00:00Z"),
             legacy("b", .dirtyWorkspace, .low, "2024-01-02T00:00:00Z"),
             legacy("c", .behindRemote, .low, "2024-01-03T00:00:00Z"),
-            legacy("d", .unavailable, .high, "2024-01-04T00:00:00Z")
+            legacy("d", .unavailable, .high, "2024-01-04T00:00:00Z"),
         ]
         let legacyStamps = Set(records.map(\.firstDetectedAt))
 
-        func evaluate(_ repositories: [RepositorySnapshot],
-                      _ archive: [PendingItem]) -> PendingItemEvaluationResult {
-            PendingItemEvaluator.evaluate(context: PendingItemEvaluationContext(
-                repositories: repositories, previousItems: archive))
+        func evaluate(
+            _ repositories: [RepositorySnapshot],
+            _ archive: [PendingItem]
+        ) -> PendingItemEvaluationResult {
+            PendingItemEvaluator.evaluate(
+                context: PendingItemEvaluationContext(
+                    repositories: repositories, previousItems: archive))
         }
 
         // A fingerprint that ignores the wall clock: a detection timestamp counts
@@ -248,13 +281,16 @@ struct PendingItemStaleLifecycleTests {
                 "\($0.from.rawValue)>\($0.to.rawValue)|\($0.previousSeverity?.rawValue ?? "-")"
                     + "|\($0.newSeverity?.rawValue ?? "-")|\($0.severityChanged)|\($0.reason)"
             }
-            let counts = ["\(result.newItemCount)", "\(result.resolvedItemCount)",
-                          "\(result.escalatedCount)", "\(result.deescalatedCount)"]
+            let counts = [
+                "\(result.newItemCount)", "\(result.resolvedItemCount)",
+                "\(result.escalatedCount)", "\(result.deescalatedCount)",
+            ]
             return items.sorted() + transitions + result.notifications.map(\.reason) + counts
         }
 
         let baseline = evaluate([dirty, unpushed], records)
-        #expect(baseline.transitions.filter { $0.reason.hasPrefix("仓库状态从 ") }.map(\.reason)
+        #expect(
+            baseline.transitions.filter { $0.reason.hasPrefix("仓库状态从 ") }.map(\.reason)
                 == ["仓库状态从 落后远端 转为 脏工作区", "仓库状态从 仓库不可用 转为 脏工作区"])
         #expect(baseline.resolvedItemCount == 2)
         #expect(baseline.items.first { $0.source == .dirtyWorkspace }?.firstDetectedAt == "2024-01-03T00:00:00Z")
@@ -280,18 +316,21 @@ struct PendingItemStaleLifecycleTests {
     /// order the archive stores them in.
     @Test func conflictingScopeHistoryResolvesTheSameRecordInEitherOrder() throws {
         let clean = repositorySnapshot(id: "repo-scope", name: "scope", status: .clean)
-        let older = PendingItem(id: "scope-old", source: .dirtyWorkspace, severity: .low,
-                                repositoryID: clean.id, title: "旧标题 A",
-                                firstDetectedAt: "2024-01-01T00:00:00Z",
-                                lastConfirmedAt: "2024-01-01T00:00:00Z", status: .active)
-        let newer = PendingItem(id: "scope-new", source: .dirtyWorkspace, severity: .low,
-                                repositoryID: clean.id, title: "旧标题 B",
-                                firstDetectedAt: "2025-01-01T00:00:00Z",
-                                lastConfirmedAt: "2025-01-01T00:00:00Z", status: .acknowledged)
+        let older = PendingItem(
+            id: "scope-old", source: .dirtyWorkspace, severity: .low,
+            repositoryID: clean.id, title: "旧标题 A",
+            firstDetectedAt: "2024-01-01T00:00:00Z",
+            lastConfirmedAt: "2024-01-01T00:00:00Z", status: .active)
+        let newer = PendingItem(
+            id: "scope-new", source: .dirtyWorkspace, severity: .low,
+            repositoryID: clean.id, title: "旧标题 B",
+            firstDetectedAt: "2025-01-01T00:00:00Z",
+            lastConfirmedAt: "2025-01-01T00:00:00Z", status: .acknowledged)
 
         for records in [[older, newer], [newer, older]] {
-            let result = PendingItemEvaluator.evaluate(context: PendingItemEvaluationContext(
-                repositories: [clean], previousItems: records))
+            let result = PendingItemEvaluator.evaluate(
+                context: PendingItemEvaluationContext(
+                    repositories: [clean], previousItems: records))
             #expect(result.resolvedItemCount == 1)
             let resolved = try #require(result.items.first)
             #expect(resolved.id == "scope-new")
@@ -306,20 +345,23 @@ struct PendingItemStaleLifecycleTests {
         let dirty = repositorySnapshot(id: "repo-id", name: "id", status: .changed, changedFileCount: 1)
         let seed = PendingItemEvaluator.evaluate(context: PendingItemEvaluationContext(repositories: [dirty]))
         let live = try #require(seed.items.first { $0.source == .dirtyWorkspace })
-        let resolvedRecord = PendingItem(id: live.id, source: live.source, severity: live.severity,
-                                         repositoryID: live.repositoryID, repositoryName: live.repositoryName,
-                                         title: live.title, explanation: live.explanation, evidence: live.evidence,
-                                         firstDetectedAt: "2024-01-01T00:00:00Z",
-                                         lastConfirmedAt: "2024-01-01T00:00:00Z", status: .resolved)
-        let activeRecord = PendingItem(id: live.id, source: live.source, severity: live.severity,
-                                       repositoryID: live.repositoryID, repositoryName: live.repositoryName,
-                                       title: live.title, explanation: live.explanation, evidence: live.evidence,
-                                       firstDetectedAt: "2025-01-01T00:00:00Z",
-                                       lastConfirmedAt: "2025-01-01T00:00:00Z", status: .active)
+        let resolvedRecord = PendingItem(
+            id: live.id, source: live.source, severity: live.severity,
+            repositoryID: live.repositoryID, repositoryName: live.repositoryName,
+            title: live.title, explanation: live.explanation, evidence: live.evidence,
+            firstDetectedAt: "2024-01-01T00:00:00Z",
+            lastConfirmedAt: "2024-01-01T00:00:00Z", status: .resolved)
+        let activeRecord = PendingItem(
+            id: live.id, source: live.source, severity: live.severity,
+            repositoryID: live.repositoryID, repositoryName: live.repositoryName,
+            title: live.title, explanation: live.explanation, evidence: live.evidence,
+            firstDetectedAt: "2025-01-01T00:00:00Z",
+            lastConfirmedAt: "2025-01-01T00:00:00Z", status: .active)
 
         for records in [[resolvedRecord, activeRecord], [activeRecord, resolvedRecord]] {
-            let result = PendingItemEvaluator.evaluate(context: PendingItemEvaluationContext(
-                repositories: [dirty], previousItems: records))
+            let result = PendingItemEvaluator.evaluate(
+                context: PendingItemEvaluationContext(
+                    repositories: [dirty], previousItems: records))
             let matching = result.items.filter { $0.id == live.id }
             #expect(matching.count == 1)
             #expect(matching.first?.status == .active)
@@ -334,17 +376,19 @@ struct PendingItemStaleLifecycleTests {
         let seed = PendingItemEvaluator.evaluate(context: PendingItemEvaluationContext(repositories: [dirty]))
         let live = try #require(seed.items.first { $0.source == .dirtyWorkspace })
         func record(_ status: PendingItemStatus) -> PendingItem {
-            PendingItem(id: live.id, source: live.source, severity: live.severity,
-                        repositoryID: live.repositoryID, repositoryName: live.repositoryName,
-                        title: live.title, explanation: live.explanation, evidence: live.evidence,
-                        firstDetectedAt: "2025-01-01T00:00:00Z",
-                        lastConfirmedAt: "2025-01-01T00:00:00Z", status: status)
+            PendingItem(
+                id: live.id, source: live.source, severity: live.severity,
+                repositoryID: live.repositoryID, repositoryName: live.repositoryName,
+                title: live.title, explanation: live.explanation, evidence: live.evidence,
+                firstDetectedAt: "2025-01-01T00:00:00Z",
+                lastConfirmedAt: "2025-01-01T00:00:00Z", status: status)
         }
         let active = record(.active)
         let muted = record(.muted)
         for records in [[active, muted], [muted, active]] {
-            let result = PendingItemEvaluator.evaluate(context: PendingItemEvaluationContext(
-                repositories: [dirty], previousItems: records))
+            let result = PendingItemEvaluator.evaluate(
+                context: PendingItemEvaluationContext(
+                    repositories: [dirty], previousItems: records))
             #expect(result.items.filter { $0.id == live.id }.count == 1)
             #expect(result.items.first { $0.id == live.id }?.status == .active)
         }
@@ -355,19 +399,22 @@ struct PendingItemStaleLifecycleTests {
     @Test func duplicateOccurrencesAssignReplacedHistoryByCanonicalRuleOrder() throws {
         let dirtyOnly = repositorySnapshot(id: "duplicate", name: "dirty", status: .changed, changedFileCount: 1)
         let unpushedOnly = repositorySnapshot(id: "duplicate", name: "unpushed", status: .clean, aheadCount: 3)
-        let previous = PendingItem(id: "stale-dup", source: .unavailable, severity: .high,
-                                   repositoryID: "duplicate", title: "old",
-                                   firstDetectedAt: "2025-01-01T00:00:00Z", status: .active)
+        let previous = PendingItem(
+            id: "stale-dup", source: .unavailable, severity: .high,
+            repositoryID: "duplicate", title: "old",
+            firstDetectedAt: "2025-01-01T00:00:00Z", status: .active)
 
         for repositories in [[dirtyOnly, unpushedOnly], [unpushedOnly, dirtyOnly]] {
-            let result = PendingItemEvaluator.evaluate(context: PendingItemEvaluationContext(
-                repositories: repositories, previousItems: [previous]))
+            let result = PendingItemEvaluator.evaluate(
+                context: PendingItemEvaluationContext(
+                    repositories: repositories, previousItems: [previous]))
             let dirty = try #require(result.items.first { $0.source == .dirtyWorkspace })
             let unpushed = try #require(result.items.first { $0.source == .unpushedCommits })
             #expect(dirty.firstDetectedAt == previous.firstDetectedAt)
             #expect(unpushed.firstDetectedAt != previous.firstDetectedAt)
             #expect(result.resolvedItemCount == 1)
-            #expect(result.transitions.filter { $0.reason.hasPrefix("仓库状态从 ") }.map(\.reason)
+            #expect(
+                result.transitions.filter { $0.reason.hasPrefix("仓库状态从 ") }.map(\.reason)
                     == ["仓库状态从 仓库不可用 转为 脏工作区"])
         }
     }
@@ -376,18 +423,21 @@ struct PendingItemStaleLifecycleTests {
     /// recovery through an older duplicate record.
     @Test func crossRuleIgnoresASupersededScopeRecord() throws {
         let unpushed = repositorySnapshot(id: "repo-canon", name: "canon", status: .clean, aheadCount: 2)
-        let older = PendingItem(id: "canon-old", source: .dirtyWorkspace, severity: .low,
-                                repositoryID: unpushed.id, title: "旧标题",
-                                firstDetectedAt: "2024-01-01T00:00:00Z",
-                                lastConfirmedAt: "2024-01-01T00:00:00Z", status: .active)
-        let suppressed = PendingItem(id: "canon-new", source: .dirtyWorkspace, severity: .low,
-                                     repositoryID: unpushed.id, title: "新标题",
-                                     firstDetectedAt: "2025-01-01T00:00:00Z",
-                                     lastConfirmedAt: "2025-01-01T00:00:00Z", status: .permanentlyIgnored)
+        let older = PendingItem(
+            id: "canon-old", source: .dirtyWorkspace, severity: .low,
+            repositoryID: unpushed.id, title: "旧标题",
+            firstDetectedAt: "2024-01-01T00:00:00Z",
+            lastConfirmedAt: "2024-01-01T00:00:00Z", status: .active)
+        let suppressed = PendingItem(
+            id: "canon-new", source: .dirtyWorkspace, severity: .low,
+            repositoryID: unpushed.id, title: "新标题",
+            firstDetectedAt: "2025-01-01T00:00:00Z",
+            lastConfirmedAt: "2025-01-01T00:00:00Z", status: .permanentlyIgnored)
 
         for records in [[older, suppressed], [suppressed, older]] {
-            let result = PendingItemEvaluator.evaluate(context: PendingItemEvaluationContext(
-                repositories: [unpushed], previousItems: records))
+            let result = PendingItemEvaluator.evaluate(
+                context: PendingItemEvaluationContext(
+                    repositories: [unpushed], previousItems: records))
             #expect(result.resolvedItemCount == 0)
             let item = try #require(result.items.first { $0.source == .unpushedCommits })
             #expect(item.firstDetectedAt != older.firstDetectedAt)
@@ -399,17 +449,20 @@ struct PendingItemStaleLifecycleTests {
     @Test func duplicateOccurrencesKeepTheSameCandidateInEitherOrder() throws {
         let low = repositorySnapshot(id: "duplicate", name: "low", status: .clean, aheadCount: 1)
         let high = repositorySnapshot(id: "duplicate", name: "high", status: .clean, aheadCount: 20)
-        let previous = PendingItem(id: "stale-dup", source: .unavailable, severity: .high,
-                                   repositoryID: "duplicate", title: "old",
-                                   firstDetectedAt: "2025-01-01T00:00:00Z", status: .active)
+        let previous = PendingItem(
+            id: "stale-dup", source: .unavailable, severity: .high,
+            repositoryID: "duplicate", title: "old",
+            firstDetectedAt: "2025-01-01T00:00:00Z", status: .active)
 
         for repositories in [[low, high], [high, low]] {
-            let result = PendingItemEvaluator.evaluate(context: PendingItemEvaluationContext(
-                repositories: repositories, previousItems: [previous]))
+            let result = PendingItemEvaluator.evaluate(
+                context: PendingItemEvaluationContext(
+                    repositories: repositories, previousItems: [previous]))
             let item = try #require(result.items.first { $0.source == .unpushedCommits })
             #expect(item.severity == .high)
             #expect(item.repositoryName == "high")
-            #expect(result.transitions.filter { $0.reason.hasPrefix("仓库状态从 ") }.map(\.newSeverity)
+            #expect(
+                result.transitions.filter { $0.reason.hasPrefix("仓库状态从 ") }.map(\.newSeverity)
                     == [.high])
         }
     }
@@ -422,18 +475,20 @@ struct PendingItemStaleLifecycleTests {
         let seed = PendingItemEvaluator.evaluate(context: PendingItemEvaluationContext(repositories: [dirty]))
         let live = try #require(seed.items.first { $0.source == .dirtyWorkspace })
         func record(_ until: String) -> PendingItem {
-            PendingItem(id: live.id, source: live.source, severity: live.severity,
-                        repositoryID: live.repositoryID, repositoryName: live.repositoryName,
-                        title: live.title, explanation: live.explanation, evidence: live.evidence,
-                        firstDetectedAt: "2025-01-01T00:00:00Z",
-                        lastConfirmedAt: "2025-01-01T00:00:00Z", status: .snoozed, snoozedUntil: until)
+            PendingItem(
+                id: live.id, source: live.source, severity: live.severity,
+                repositoryID: live.repositoryID, repositoryName: live.repositoryName,
+                title: live.title, explanation: live.explanation, evidence: live.evidence,
+                firstDetectedAt: "2025-01-01T00:00:00Z",
+                lastConfirmedAt: "2025-01-01T00:00:00Z", status: .snoozed, snoozedUntil: until)
         }
         let early = record("2026-01-02T00:00:00Z")
         let late = record("2026-01-04T00:00:00Z")
 
         for records in [[early, late], [late, early]] {
-            let result = PendingItemEvaluator.evaluate(context: PendingItemEvaluationContext(
-                repositories: [dirty], previousItems: records, now: now))
+            let result = PendingItemEvaluator.evaluate(
+                context: PendingItemEvaluationContext(
+                    repositories: [dirty], previousItems: records, now: now))
             #expect(result.items.count == 1)
             #expect(result.items.first?.status == .restored)
             #expect(result.items.first?.snoozedUntil == nil)
@@ -444,8 +499,9 @@ struct PendingItemStaleLifecycleTests {
         let first = repositorySnapshot(id: "duplicate", name: "first", status: .changed, changedFileCount: 1)
         let second = repositorySnapshot(id: "duplicate", name: "second", status: .changed, changedFileCount: 9)
         let other = repositorySnapshot(id: "other", name: "other", status: .changed, changedFileCount: 2)
-        let result = PendingItemEvaluator.evaluate(context: PendingItemEvaluationContext(
-            repositories: [first, other, second, first]))
+        let result = PendingItemEvaluator.evaluate(
+            context: PendingItemEvaluationContext(
+                repositories: [first, other, second, first]))
 
         #expect(result.items.count == 2)
         let kept = try #require(result.items.first { $0.repositoryID == first.id })
@@ -457,28 +513,37 @@ struct PendingItemStaleLifecycleTests {
         #expect(result.notifications[2].item.evidence == ["当前改动文件数：9"])
     }
 
-    @Test(arguments: [PendingItemStatus.active, .acknowledged, .restored,
-                      .snoozed, .muted, .resolved, .permanentlyIgnored])
+    @Test(arguments: [
+        PendingItemStatus.active, .acknowledged, .restored,
+        .snoozed, .muted, .resolved, .permanentlyIgnored,
+    ])
     func duplicateRepositoryIDsPreserveArchiveLifecycle(status: PendingItemStatus) throws {
         let first = repositorySnapshot(id: "duplicate", name: "first", status: .changed, changedFileCount: 1)
         let second = repositorySnapshot(id: "duplicate", name: "second", status: .changed, changedFileCount: 9)
-        let original = try #require(PendingItemEvaluator.evaluate(context: PendingItemEvaluationContext(
-            repositories: [first])).items.first)
-        let previous = PendingItem(id: original.id, source: original.source, severity: original.severity,
-                                   repositoryID: first.id, title: original.title, explanation: original.explanation,
-                                   evidence: original.evidence, firstDetectedAt: "2025-01-01T00:00:00Z",
-                                   lastConfirmedAt: "2026-01-01T00:00:00Z", status: status,
-                                   snoozedUntil: "2099-01-01T00:00:00Z")
-        let context = PendingItemEvaluationContext(repositories: [first, second], now: Date(timeIntervalSince1970: 1_770_000_000))
-        let result = PendingItemEvaluator.evaluate(context: context, previousArchive: PendingItemArchive(items: [previous]))
+        let original = try #require(
+            PendingItemEvaluator.evaluate(
+                context: PendingItemEvaluationContext(
+                    repositories: [first])
+            ).items.first)
+        let previous = PendingItem(
+            id: original.id, source: original.source, severity: original.severity,
+            repositoryID: first.id, title: original.title, explanation: original.explanation,
+            evidence: original.evidence, firstDetectedAt: "2025-01-01T00:00:00Z",
+            lastConfirmedAt: "2026-01-01T00:00:00Z", status: status,
+            snoozedUntil: "2099-01-01T00:00:00Z")
+        let context = PendingItemEvaluationContext(
+            repositories: [first, second], now: Date(timeIntervalSince1970: 1_770_000_000))
+        let result = PendingItemEvaluator.evaluate(
+            context: context, previousArchive: PendingItemArchive(items: [previous]))
 
         #expect(result.items.count == 1)
         #expect(result.items[0].repositoryName == "first")
         #expect(result.items[0].firstDetectedAt == previous.firstDetectedAt)
         #expect(result.items[0].snoozedUntil == (status == .snoozed ? previous.snoozedUntil : nil))
-        let expected = PendingItemStatusTransition.evaluate(current: previous, conditionStillActive: true,
-                                                            conditionChanged: false, newSeverity: original.severity,
-                                                            now: context.now)
+        let expected = PendingItemStatusTransition.evaluate(
+            current: previous, conditionStillActive: true,
+            conditionChanged: false, newSeverity: original.severity,
+            now: context.now)
         #expect(result.items[0].status == expected.to)
         #expect(result.newItemCount == 0)
         #expect(result.transitions.count == 2)
@@ -492,10 +557,12 @@ struct PendingItemStaleLifecycleTests {
         // empty title is no longer significant; duplicate repository occurrences
         // must not archive the same recovery twice (which would trap the next
         // evaluation's id dictionary).
-        let previous = PendingItem(source: .dirtyWorkspace, severity: .low, repositoryID: clean.id,
-                                   title: "", evidence: ["old"], firstDetectedAt: "2025-01-01T00:00:00Z")
-        let result = PendingItemEvaluator.evaluate(context: PendingItemEvaluationContext(
-            repositories: [clean, dirty, clean, dirty], previousItems: [previous]))
+        let previous = PendingItem(
+            source: .dirtyWorkspace, severity: .low, repositoryID: clean.id,
+            title: "", evidence: ["old"], firstDetectedAt: "2025-01-01T00:00:00Z")
+        let result = PendingItemEvaluator.evaluate(
+            context: PendingItemEvaluationContext(
+                repositories: [clean, dirty, clean, dirty], previousItems: [previous]))
         let resolved = result.items.filter { $0.id == previous.id }
         #expect(resolved.count == 1)
         #expect(resolved.allSatisfy { $0.status == .resolved && $0.firstDetectedAt == previous.firstDetectedAt })
@@ -507,22 +574,32 @@ struct PendingItemStaleLifecycleTests {
     }
 
     @Test func ruleDispatchPreservesHealthRuleAndNotificationOrder() throws {
-        let repo = repositorySnapshot(id: "all-rules", name: "all-rules", status: .changed,
-                                      changedFileCount: 2, aheadCount: 2, hasUpstream: false, conflictedFileCount: 1)
-        let kinds: [RepositoryHealthSignal.SignalKind] = [.dirtyWorkspaceDuration, .unpushedCommitsDuration,
-            .behindRemoteDuration, .staleActivity, .recurringConflicts, .frequentReadFailures, .creepingChanges]
-        let health = RepositoryHealthAssessment(repositoryID: repo.id, repositoryName: repo.name,
-            assessedAt: "2026-01-01T00:00:00Z", overallRisk: .high, signals: kinds.map {
-                RepositoryHealthSignal(kind: $0, level: .high, title: $0.rawValue, explanation: "signal",
-                                       evidence: "evidence", duration: 300000, currentValue: "5", threshold: nil)
+        let repo = repositorySnapshot(
+            id: "all-rules", name: "all-rules", status: .changed,
+            changedFileCount: 2, aheadCount: 2, hasUpstream: false, conflictedFileCount: 1)
+        let kinds: [RepositoryHealthSignal.SignalKind] = [
+            .dirtyWorkspaceDuration, .unpushedCommitsDuration,
+            .behindRemoteDuration, .staleActivity, .recurringConflicts, .frequentReadFailures, .creepingChanges,
+        ]
+        let health = RepositoryHealthAssessment(
+            repositoryID: repo.id, repositoryName: repo.name,
+            assessedAt: "2026-01-01T00:00:00Z", overallRisk: .high,
+            signals: kinds.map {
+                RepositoryHealthSignal(
+                    kind: $0, level: .high, title: $0.rawValue, explanation: "signal",
+                    evidence: "evidence", duration: 300000, currentValue: "5", threshold: nil)
             }, summary: "summary", primaryExplanation: "health", hasSufficientHistory: true)
         let workspace = Workspace(id: "all", name: "all", repositoryIDs: [repo.id])
         let aggregations = WorkspaceAggregationEngine.aggregateAll(workspaces: [workspace], allRepositories: [repo])
-        let result = PendingItemEvaluator.evaluate(context: PendingItemEvaluationContext(repositories: [repo],
-            workspaceAggregations: aggregations, workspaces: [workspace], healthAssessments: [repo.id: health]))
-        let expected: [PendingItemSource] = [.dirtyWorkspace, .unpushedCommits, .behindRemote, .mergeConflict,
+        let result = PendingItemEvaluator.evaluate(
+            context: PendingItemEvaluationContext(
+                repositories: [repo],
+                workspaceAggregations: aggregations, workspaces: [workspace], healthAssessments: [repo.id: health]))
+        let expected: [PendingItemSource] = [
+            .dirtyWorkspace, .unpushedCommits, .behindRemote, .mergeConflict,
             .upstreamMissing, .scanFailure, .creepingChanges, .staleActivity, .healthTrend,
-            .workspaceDegraded, .workspaceConflicts]
+            .workspaceDegraded, .workspaceConflicts,
+        ]
         #expect(result.notifications.map { $0.item.source } == expected)
         #expect(result.transitions.count == expected.count)
         #expect(result.newItemCount == expected.count)
@@ -532,29 +609,37 @@ struct PendingItemStaleLifecycleTests {
         #expect(result.items.map(\.severity) == result.items.map(\.severity).sorted(by: >))
     }
 
-    @Test(arguments: [PendingItemStatus.active, .acknowledged, .restored,
-                      .snoozed, .muted, .resolved, .permanentlyIgnored])
+    @Test(arguments: [
+        PendingItemStatus.active, .acknowledged, .restored,
+        .snoozed, .muted, .resolved, .permanentlyIgnored,
+    ])
     func duplicateWorkspacesPreserveEveryAppendAndLifecycle(status: PendingItemStatus) throws {
-        let repo = repositorySnapshot(id: "conflict", name: "conflict", status: .changed,
-                                      changedFileCount: 1, conflictedFileCount: 1)
+        let repo = repositorySnapshot(
+            id: "conflict", name: "conflict", status: .changed,
+            changedFileCount: 1, conflictedFileCount: 1)
         let workspace = Workspace(id: "duplicate", name: "duplicate", repositoryIDs: [repo.id])
         let aggregations = WorkspaceAggregationEngine.aggregateAll(workspaces: [workspace], allRepositories: [repo])
-        let seed = PendingItemEvaluator.evaluate(context: PendingItemEvaluationContext(repositories: [],
-            workspaceAggregations: aggregations, workspaces: [workspace]))
+        let seed = PendingItemEvaluator.evaluate(
+            context: PendingItemEvaluationContext(
+                repositories: [],
+                workspaceAggregations: aggregations, workspaces: [workspace]))
         let previous = try #require(seed.items.first { $0.source == .workspaceConflicts })
         var historical = previous
         historical.status = status
         historical.snoozedUntil = "2099-01-01T00:00:00Z"
-        let context = PendingItemEvaluationContext(repositories: [], workspaceAggregations: aggregations,
+        let context = PendingItemEvaluationContext(
+            repositories: [], workspaceAggregations: aggregations,
             workspaces: [workspace, workspace], previousItems: [historical])
         let result = PendingItemEvaluator.evaluate(context: context)
         let conflicts = result.items.filter { $0.source == .workspaceConflicts }
-        let expected = PendingItemStatusTransition.evaluate(current: historical, conditionStillActive: true,
+        let expected = PendingItemStatusTransition.evaluate(
+            current: historical, conditionStillActive: true,
             conditionChanged: false, newSeverity: historical.severity, now: context.now)
         #expect(conflicts.count == 2)
         #expect(conflicts.allSatisfy { $0.status == expected.to && $0.firstDetectedAt == historical.firstDetectedAt })
         #expect(conflicts.allSatisfy { $0.snoozedUntil == (expected.to == .snoozed ? historical.snoozedUntil : nil) })
-        #expect(result.notifications.filter { $0.item.source == .workspaceConflicts }.count
+        #expect(
+            result.notifications.filter { $0.item.source == .workspaceConflicts }.count
                 == (expected.to.allowsNotification && expected.from != expected.to ? 2 : 0))
     }
 
@@ -577,7 +662,7 @@ struct PendingItemStaleLifecycleTests {
             .dirtyWorkspace, .unpushedCommits, .behindRemote, .mergeConflict,
             .upstreamMissing, .unavailable, .staleRepository, .scanFailure,
             .creepingChanges, .staleActivity, .healthTrend,
-            .workspaceDegraded, .workspaceConflicts, .workspaceAggregation
+            .workspaceDegraded, .workspaceConflicts, .workspaceAggregation,
         ]
         for source in sources {
             for repositoryID in [nil, "repo-1"] {
@@ -587,10 +672,12 @@ struct PendingItemStaleLifecycleTests {
                             source: source, severity: .low,
                             repositoryID: repositoryID, workspaceID: workspaceID, title: title
                         ).id
-                        #expect(minted == PendingItem.identityID(
-                            source: source, repositoryID: repositoryID,
-                            workspaceID: workspaceID, title: title
-                        ))
+                        #expect(
+                            minted
+                                == PendingItem.identityID(
+                                    source: source, repositoryID: repositoryID,
+                                    workspaceID: workspaceID, title: title
+                                ))
                         #expect(minted.hasPrefix("pi-v1-"))
                         #expect(minted.count == "pi-v1-".count + 64)
                     }
@@ -600,18 +687,22 @@ struct PendingItemStaleLifecycleTests {
         // The repository-rule and workspace-rule expected ids of one source
         // must stay distinct, otherwise the two dispatches would resolve each
         // other's previous item.
-        #expect(PendingItem.identityID(source: .dirtyWorkspace, repositoryID: "repo-1",
-                                       workspaceID: nil, title: "")
-                != PendingItem.identityID(source: .dirtyWorkspace, repositoryID: nil,
-                                          workspaceID: "repo-1", title: ""))
+        #expect(
+            PendingItem.identityID(
+                source: .dirtyWorkspace, repositoryID: "repo-1",
+                workspaceID: nil, title: "")
+                != PendingItem.identityID(
+                    source: .dirtyWorkspace, repositoryID: nil,
+                    workspaceID: "repo-1", title: ""))
     }
 
     /// A caller that already knows the id gets exactly that id back, and the
     /// auto-generated identity ignores the supplied severity.
     @Test func explicitIDIsPreservedAndSeverityDoesNotFeedIdentity() throws {
         let explicit = "pi-v1-" + String(repeating: "a", count: 64)
-        let item = PendingItem(id: explicit, source: .unavailable, severity: .critical,
-                               repositoryID: "repo-1", title: "ignored")
+        let item = PendingItem(
+            id: explicit, source: .unavailable, severity: .critical,
+            repositoryID: "repo-1", title: "ignored")
         #expect(item.id == explicit)
         #expect(item.severity == .critical)
 
@@ -704,7 +795,7 @@ struct PendingItemStaleLifecycleTests {
 
     @Test func evaluateUnavailableReturnsNilAtSevenDays_staleRepositoryTakesOver() throws {
         let unavailableSince = "2026-07-01T12:00:00Z"
-        let now = DateFormatting.date(from: "2026-07-24T12:00:00Z")! // 23 days later
+        let now = DateFormatting.date(from: "2026-07-24T12:00:00Z")!  // 23 days later
 
         // Create a repo unavailableSince 23 days ago
         let repo = RepositorySnapshot(
@@ -824,10 +915,11 @@ struct PendingItemStaleLifecycleTests {
         )
 
         // Should retain even 60 days later (previously known)
-        #expect(RepositoryRetentionPolicy.shouldRetain(
-            retained,
-            now: unavailableAt.addingTimeInterval(60 * 24 * 60 * 60)
-        ))
+        #expect(
+            RepositoryRetentionPolicy.shouldRetain(
+                retained,
+                now: unavailableAt.addingTimeInterval(60 * 24 * 60 * 60)
+            ))
     }
 
     @Test func unknownRepoDroppedAfterGraceWindow() throws {
@@ -848,21 +940,24 @@ struct PendingItemStaleLifecycleTests {
             errorMessage: "无法访问", isPinned: false
         )
 
-        #expect(RepositoryRetentionPolicy.shouldRetain(
-            unknown,
-            now: unavailableAt.addingTimeInterval(60 * 60)  // within grace window
-        ))
-        #expect(!RepositoryRetentionPolicy.shouldRetain(
-            unknown,
-            now: unavailableAt.addingTimeInterval(8 * 24 * 60 * 60)  // past grace window
-        ))
+        #expect(
+            RepositoryRetentionPolicy.shouldRetain(
+                unknown,
+                now: unavailableAt.addingTimeInterval(60 * 60)  // within grace window
+            ))
+        #expect(
+            !RepositoryRetentionPolicy.shouldRetain(
+                unknown,
+                now: unavailableAt.addingTimeInterval(8 * 24 * 60 * 60)  // past grace window
+            ))
     }
 
     // MARK: - PendingItemStore cleanup action
 
     @Test func cleanupStaleRepositoryActionMarksItemResolved() throws {
-        let store = PendingItemStore(fileURL: FileManager.default.temporaryDirectory
-            .appendingPathComponent("test-cleanup-\(UUID().uuidString).json"))
+        let store = PendingItemStore(
+            fileURL: FileManager.default.temporaryDirectory
+                .appendingPathComponent("test-cleanup-\(UUID().uuidString).json"))
 
         // Create a stale repository item
         let staleItem = PendingItem(
@@ -897,8 +992,9 @@ struct PendingItemStaleLifecycleTests {
     }
 
     @Test func cleanupStaleRepositoryActionPreservesOtherItems() throws {
-        let store = PendingItemStore(fileURL: FileManager.default.temporaryDirectory
-            .appendingPathComponent("test-cleanup-preserve-\(UUID().uuidString).json"))
+        let store = PendingItemStore(
+            fileURL: FileManager.default.temporaryDirectory
+                .appendingPathComponent("test-cleanup-preserve-\(UUID().uuidString).json"))
 
         let staleItem = PendingItem(
             source: .staleRepository,
@@ -952,10 +1048,12 @@ struct PendingItemStaleLifecycleTests {
         // Prime the second instance's cache with the pre-action state.
         _ = evaluatorStore.load()
 
-        guard case .success = actionStore.applyUserAction(
-            itemID: item.id,
-            action: .acknowledge
-        ) else {
+        guard
+            case .success = actionStore.applyUserAction(
+                itemID: item.id,
+                action: .acknowledge
+            )
+        else {
             Issue.record("Expected user action to persist")
             return
         }
@@ -1062,8 +1160,9 @@ struct PendingItemStaleLifecycleTests {
         #expect(active.title == "工作区存在长期改动")
 
         let clean = repositorySnapshot(id: "repo-recover", name: "recover", status: .clean)
-        let second = PendingItemEvaluator.evaluate(context: PendingItemEvaluationContext(
-            repositories: [clean], previousItems: first.items))
+        let second = PendingItemEvaluator.evaluate(
+            context: PendingItemEvaluationContext(
+                repositories: [clean], previousItems: first.items))
 
         #expect(second.resolvedItemCount == 1)
         #expect(second.transitions.count == 1)
@@ -1077,13 +1176,15 @@ struct PendingItemStaleLifecycleTests {
     /// A rule that keeps firing must not be reported as recovered, and each
     /// source keeps its own firstDetectedAt even with several rules active.
     @Test func sustainedMultipleRulesReportNoRecovery() throws {
-        let repo = repositorySnapshot(id: "repo-multi", name: "multi", status: .changed,
-                                      changedFileCount: 2, aheadCount: 3, hasUpstream: true)
+        let repo = repositorySnapshot(
+            id: "repo-multi", name: "multi", status: .changed,
+            changedFileCount: 2, aheadCount: 3, hasUpstream: true)
         let first = PendingItemEvaluator.evaluate(context: PendingItemEvaluationContext(repositories: [repo]))
         #expect(first.items.count == 2)
 
-        let second = PendingItemEvaluator.evaluate(context: PendingItemEvaluationContext(
-            repositories: [repo], previousItems: first.items))
+        let second = PendingItemEvaluator.evaluate(
+            context: PendingItemEvaluationContext(
+                repositories: [repo], previousItems: first.items))
         #expect(second.resolvedItemCount == 0)
         #expect(second.newItemCount == 0)
         #expect(second.notifications.isEmpty)
@@ -1104,8 +1205,9 @@ struct PendingItemStaleLifecycleTests {
         let previous = try #require(seed.items.first { $0.source == .dirtyWorkspace })
         let clean = repositorySnapshot(id: "duplicate", name: "clean", status: .clean)
 
-        let result = PendingItemEvaluator.evaluate(context: PendingItemEvaluationContext(
-            repositories: [clean, dirty], previousItems: [previous]))
+        let result = PendingItemEvaluator.evaluate(
+            context: PendingItemEvaluationContext(
+                repositories: [clean, dirty], previousItems: [previous]))
 
         let matching = result.items.filter { $0.id == previous.id }
         #expect(matching.count == 1)
@@ -1121,10 +1223,12 @@ struct PendingItemStaleLifecycleTests {
         let clean = repositorySnapshot(id: "repo-stable", name: "stable", status: .clean)
         let first = PendingItemEvaluator.evaluate(context: PendingItemEvaluationContext(repositories: [dirty]))
         let active = try #require(first.items.first { $0.source == .dirtyWorkspace })
-        let second = PendingItemEvaluator.evaluate(context: PendingItemEvaluationContext(
-            repositories: [clean], previousItems: first.items))
-        let third = PendingItemEvaluator.evaluate(context: PendingItemEvaluationContext(
-            repositories: [clean], previousItems: second.items))
+        let second = PendingItemEvaluator.evaluate(
+            context: PendingItemEvaluationContext(
+                repositories: [clean], previousItems: first.items))
+        let third = PendingItemEvaluator.evaluate(
+            context: PendingItemEvaluationContext(
+                repositories: [clean], previousItems: second.items))
 
         #expect(third.resolvedItemCount == 0)
         #expect(third.newItemCount == 0)
@@ -1142,10 +1246,12 @@ struct PendingItemStaleLifecycleTests {
         let clean = repositorySnapshot(id: "repo-reappear", name: "reappear", status: .clean)
         let first = PendingItemEvaluator.evaluate(context: PendingItemEvaluationContext(repositories: [dirty]))
         let active = try #require(first.items.first { $0.source == .dirtyWorkspace })
-        let second = PendingItemEvaluator.evaluate(context: PendingItemEvaluationContext(
-            repositories: [clean], previousItems: first.items))
-        let third = PendingItemEvaluator.evaluate(context: PendingItemEvaluationContext(
-            repositories: [dirty], previousItems: second.items))
+        let second = PendingItemEvaluator.evaluate(
+            context: PendingItemEvaluationContext(
+                repositories: [clean], previousItems: first.items))
+        let third = PendingItemEvaluator.evaluate(
+            context: PendingItemEvaluationContext(
+                repositories: [dirty], previousItems: second.items))
 
         let reactivated = try #require(third.items.first { $0.id == active.id })
         #expect(reactivated.status == .active)
@@ -1164,8 +1270,9 @@ struct PendingItemStaleLifecycleTests {
             repositoryID: "repo-legacy", repositoryName: "legacy", title: "旧标题",
             firstDetectedAt: "2025-01-01T00:00:00Z", status: .active
         )
-        let result = PendingItemEvaluator.evaluate(context: PendingItemEvaluationContext(
-            repositories: [clean], previousItems: [historical]))
+        let result = PendingItemEvaluator.evaluate(
+            context: PendingItemEvaluationContext(
+                repositories: [clean], previousItems: [historical]))
 
         #expect(result.resolvedItemCount == 1)
         #expect(result.newItemCount == 0)
@@ -1178,21 +1285,24 @@ struct PendingItemStaleLifecycleTests {
     /// Workspace rules key identity by workspace instead of repository; the
     /// same auto-recovery must work with a nil repositoryID.
     @Test func workspaceRuleAutoRecoversWhenConditionDisappears() throws {
-        let conflicted = repositorySnapshot(id: "repo-ws", name: "ws", status: .changed,
-                                            changedFileCount: 1, conflictedFileCount: 1)
+        let conflicted = repositorySnapshot(
+            id: "repo-ws", name: "ws", status: .changed,
+            changedFileCount: 1, conflictedFileCount: 1)
         let workspace = Workspace(id: "ws-1", name: "ws-1", repositoryIDs: [conflicted.id])
         let dirtyAggregations = WorkspaceAggregationEngine.aggregateAll(
             workspaces: [workspace], allRepositories: [conflicted])
-        let first = PendingItemEvaluator.evaluate(context: PendingItemEvaluationContext(
-            repositories: [], workspaceAggregations: dirtyAggregations, workspaces: [workspace]))
+        let first = PendingItemEvaluator.evaluate(
+            context: PendingItemEvaluationContext(
+                repositories: [], workspaceAggregations: dirtyAggregations, workspaces: [workspace]))
         let active = try #require(first.items.first { $0.source == .workspaceConflicts })
 
         let clean = repositorySnapshot(id: "repo-ws", name: "ws", status: .clean)
         let cleanAggregations = WorkspaceAggregationEngine.aggregateAll(
             workspaces: [workspace], allRepositories: [clean])
-        let second = PendingItemEvaluator.evaluate(context: PendingItemEvaluationContext(
-            repositories: [], workspaceAggregations: cleanAggregations,
-            workspaces: [workspace], previousItems: first.items))
+        let second = PendingItemEvaluator.evaluate(
+            context: PendingItemEvaluationContext(
+                repositories: [], workspaceAggregations: cleanAggregations,
+                workspaces: [workspace], previousItems: first.items))
 
         #expect(second.resolvedItemCount >= 1)
         let resolved = try #require(second.items.first { $0.id == active.id })
@@ -1209,8 +1319,9 @@ struct PendingItemStaleLifecycleTests {
         acknowledged.status = .acknowledged
 
         let clean = repositorySnapshot(id: "repo-ack", name: "ack", status: .clean)
-        let second = PendingItemEvaluator.evaluate(context: PendingItemEvaluationContext(
-            repositories: [clean], previousItems: [acknowledged]))
+        let second = PendingItemEvaluator.evaluate(
+            context: PendingItemEvaluationContext(
+                repositories: [clean], previousItems: [acknowledged]))
         #expect(second.resolvedItemCount == 1)
         #expect(second.items.first { $0.id == acknowledged.id }?.status == .resolved)
 
@@ -1236,16 +1347,18 @@ struct PendingItemStaleLifecycleTests {
         let previous = try #require(seed.items.first { $0.source == .dirtyWorkspace })
         let clean = repositorySnapshot(id: "duplicate", name: "clean", status: .clean)
 
-        let first = PendingItemEvaluator.evaluate(context: PendingItemEvaluationContext(
-            repositories: [clean, clean], previousItems: [previous]))
+        let first = PendingItemEvaluator.evaluate(
+            context: PendingItemEvaluationContext(
+                repositories: [clean, clean], previousItems: [previous]))
         let matching = first.items.filter { $0.id == previous.id }
         #expect(matching.count == 1)
         #expect(matching.first?.status == .resolved)
         #expect(first.resolvedItemCount == 1)
 
         // Feeding the result back must not trap on a repeated id.
-        let second = PendingItemEvaluator.evaluate(context: PendingItemEvaluationContext(
-            repositories: [clean, clean], previousItems: first.items))
+        let second = PendingItemEvaluator.evaluate(
+            context: PendingItemEvaluationContext(
+                repositories: [clean, clean], previousItems: first.items))
         #expect(second.items.filter { $0.id == previous.id }.count == 1)
         #expect(second.resolvedItemCount == 0)
     }
@@ -1267,15 +1380,17 @@ struct PendingItemStaleLifecycleTests {
 
         for previous in [active, resolved] {
             for repositories in [[dirty, clean], [clean, dirty]] {
-                let result = PendingItemEvaluator.evaluate(context: PendingItemEvaluationContext(
-                    repositories: repositories, previousItems: [previous]))
+                let result = PendingItemEvaluator.evaluate(
+                    context: PendingItemEvaluationContext(
+                        repositories: repositories, previousItems: [previous]))
                 let matching = result.items.filter { $0.id == active.id }
                 #expect(matching.count == 1)
                 // A dirty occurrence means the condition is present.
                 #expect(matching.first?.status == .active)
                 // The archive stays valid for the next evaluation.
-                _ = PendingItemEvaluator.evaluate(context: PendingItemEvaluationContext(
-                    repositories: repositories, previousItems: result.items))
+                _ = PendingItemEvaluator.evaluate(
+                    context: PendingItemEvaluationContext(
+                        repositories: repositories, previousItems: result.items))
             }
         }
     }
@@ -1283,13 +1398,15 @@ struct PendingItemStaleLifecycleTests {
     /// Workspace items have a nil repositoryID, so the cross-rule bucket must
     /// not match a recovery in one workspace against a new source in another.
     @Test func workspaceRecoveryDoesNotLeakAcrossWorkspaces() throws {
-        let conflictedA = repositorySnapshot(id: "repo-a", name: "a", status: .changed,
-                                            changedFileCount: 1, conflictedFileCount: 1)
+        let conflictedA = repositorySnapshot(
+            id: "repo-a", name: "a", status: .changed,
+            changedFileCount: 1, conflictedFileCount: 1)
         let workspaceA = Workspace(id: "ws-a", name: "ws-a", repositoryIDs: [conflictedA.id])
         let dirtyAggregations = WorkspaceAggregationEngine.aggregateAll(
             workspaces: [workspaceA], allRepositories: [conflictedA])
-        let seed = PendingItemEvaluator.evaluate(context: PendingItemEvaluationContext(
-            repositories: [], workspaceAggregations: dirtyAggregations, workspaces: [workspaceA]))
+        let seed = PendingItemEvaluator.evaluate(
+            context: PendingItemEvaluationContext(
+                repositories: [], workspaceAggregations: dirtyAggregations, workspaces: [workspaceA]))
         let seededConflict = try #require(seed.items.first { $0.source == .workspaceConflicts })
         let previous = PendingItem(
             id: seededConflict.id, source: seededConflict.source, severity: seededConflict.severity,
@@ -1302,14 +1419,16 @@ struct PendingItemStaleLifecycleTests {
         )
 
         let healthyA = repositorySnapshot(id: "repo-a", name: "a", status: .clean)
-        let conflictedB = repositorySnapshot(id: "repo-b", name: "b", status: .changed,
-                                            changedFileCount: 1, conflictedFileCount: 1)
+        let conflictedB = repositorySnapshot(
+            id: "repo-b", name: "b", status: .changed,
+            changedFileCount: 1, conflictedFileCount: 1)
         let workspaceB = Workspace(id: "ws-b", name: "ws-b", repositoryIDs: [conflictedB.id])
         let aggregations = WorkspaceAggregationEngine.aggregateAll(
             workspaces: [workspaceA, workspaceB], allRepositories: [healthyA, conflictedB])
-        let result = PendingItemEvaluator.evaluate(context: PendingItemEvaluationContext(
-            repositories: [], workspaceAggregations: aggregations,
-            workspaces: [workspaceA, workspaceB], previousItems: [previous]))
+        let result = PendingItemEvaluator.evaluate(
+            context: PendingItemEvaluationContext(
+                repositories: [], workspaceAggregations: aggregations,
+                workspaces: [workspaceA, workspaceB], previousItems: [previous]))
 
         let recovered = try #require(result.items.first { $0.id == previous.id })
         #expect(recovered.status == .resolved)
@@ -1334,10 +1453,12 @@ struct PendingItemStaleLifecycleTests {
             status: .active
         )
 
-        let diverged = repositorySnapshot(id: "repo-swap", name: "swap", status: .clean,
-                                          aheadCount: 2, behindCount: 3, hasUpstream: true)
-        let result = PendingItemEvaluator.evaluate(context: PendingItemEvaluationContext(
-            repositories: [diverged], previousItems: [previous]))
+        let diverged = repositorySnapshot(
+            id: "repo-swap", name: "swap", status: .clean,
+            aheadCount: 2, behindCount: 3, hasUpstream: true)
+        let result = PendingItemEvaluator.evaluate(
+            context: PendingItemEvaluationContext(
+                repositories: [diverged], previousItems: [previous]))
 
         #expect(result.resolvedItemCount == 1)
         #expect(result.items.filter { $0.id == previous.id }.isEmpty)
@@ -1348,14 +1469,17 @@ struct PendingItemStaleLifecycleTests {
     /// one instead of silently dropping it behind the frozen history entry.
     @Test func liveStoredItemWinsOverResolvedItemForTheSameScope() throws {
         let clean = repositorySnapshot(id: "repo-degenerate", name: "degenerate", status: .clean)
-        let resolvedOld = PendingItem(id: "resolved-old", source: .dirtyWorkspace, severity: .low,
-                                      repositoryID: "repo-degenerate", title: "旧标题",
-                                      firstDetectedAt: "2024-01-01T00:00:00Z", status: .resolved)
-        let live = PendingItem(id: "live-current", source: .dirtyWorkspace, severity: .low,
-                               repositoryID: "repo-degenerate", title: "工作区存在长期改动",
-                               firstDetectedAt: "2025-01-01T00:00:00Z", status: .active)
-        let result = PendingItemEvaluator.evaluate(context: PendingItemEvaluationContext(
-            repositories: [clean], previousItems: [resolvedOld, live]))
+        let resolvedOld = PendingItem(
+            id: "resolved-old", source: .dirtyWorkspace, severity: .low,
+            repositoryID: "repo-degenerate", title: "旧标题",
+            firstDetectedAt: "2024-01-01T00:00:00Z", status: .resolved)
+        let live = PendingItem(
+            id: "live-current", source: .dirtyWorkspace, severity: .low,
+            repositoryID: "repo-degenerate", title: "工作区存在长期改动",
+            firstDetectedAt: "2025-01-01T00:00:00Z", status: .active)
+        let result = PendingItemEvaluator.evaluate(
+            context: PendingItemEvaluationContext(
+                repositories: [clean], previousItems: [resolvedOld, live]))
 
         #expect(result.resolvedItemCount == 1)
         #expect(result.items.contains { $0.id == "live-current" && $0.status == .resolved })
@@ -1378,8 +1502,9 @@ struct PendingItemStaleLifecycleTests {
         }
 
         let clean = repositorySnapshot(id: "repo-ignore", name: "ignore", status: .clean)
-        let reevaluated = PendingItemEvaluator.evaluate(context: PendingItemEvaluationContext(
-            repositories: [clean], previousItems: [active]))
+        let reevaluated = PendingItemEvaluator.evaluate(
+            context: PendingItemEvaluationContext(
+                repositories: [clean], previousItems: [active]))
         #expect(reevaluated.items.first { $0.id == active.id }?.status == .resolved)
 
         guard case .success(let merged) = store.replaceAll(with: reevaluated.items) else {

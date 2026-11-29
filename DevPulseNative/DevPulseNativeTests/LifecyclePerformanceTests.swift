@@ -463,7 +463,7 @@ struct LifecyclePerformanceTests {
         let report = await InstallUpgradeVerifier.run(appPath: "/tmp/nonexistent")
         // Should not crash even with non-existent app path
         #expect(report.checks.count >= 5)
-        #expect(!report.allPassed) // Should fail since app doesn't exist
+        #expect(!report.allPassed)  // Should fail since app doesn't exist
     }
 }
 
@@ -529,8 +529,9 @@ struct RetainedTabTests {
         let scheduler = ScanScheduler(commandMode: true)
         let probe = RetainedTabProbe()
         let host = NSHostingView(rootView: RetainedTabProbeRoot(scheduler: scheduler, probe: probe))
-        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 320, height: 200),
-                              styleMask: [.titled], backing: .buffered, defer: false)
+        let window = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 320, height: 200),
+            styleMask: [.titled], backing: .buffered, defer: false)
         window.contentView = host
         window.orderFrontRegardless()
         defer { window.orderOut(nil) }
@@ -572,12 +573,14 @@ struct RetainedTabTests {
     @Test func retainedSettingsBindingStillHandlesDiagnosticsNavigation() {
         let scheduler = ScanScheduler(commandMode: true)
         let navigation = RetainedSettingsNavigation()
-        let host = NSHostingView(rootView: RetainedSettingsProbeRoot(
-            scheduler: scheduler, navigation: navigation
-        ).environmentObject(scheduler)
-            .environmentObject(LaunchAtLoginController()))
-        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 720, height: 560),
-                              styleMask: [.titled], backing: .buffered, defer: false)
+        let host = NSHostingView(
+            rootView: RetainedSettingsProbeRoot(
+                scheduler: scheduler, navigation: navigation
+            ).environmentObject(scheduler)
+                .environmentObject(LaunchAtLoginController()))
+        let window = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 720, height: 560),
+            styleMask: [.titled], backing: .buffered, defer: false)
         window.contentView = host
         window.orderFrontRegardless()
         defer { window.orderOut(nil) }

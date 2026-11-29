@@ -103,10 +103,12 @@ struct PendingItemDetailView: View {
                                         Text(relatedItem.title)
                                             .font(.callout.weight(.medium))
                                             .lineLimit(1)
-                                        Text("\(relatedItem.repositoryName ?? "未知仓库") · \(relatedItem.severity.displayName) · \(relatedItem.status.displayName)")
-                                            .font(.caption)
-                                            .foregroundStyle(.secondary)
-                                            .lineLimit(1)
+                                        Text(
+                                            "\(relatedItem.repositoryName ?? "未知仓库") · \(relatedItem.severity.displayName) · \(relatedItem.status.displayName)"
+                                        )
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                        .lineLimit(1)
                                     }
                                     Spacer(minLength: 4)
                                     Image(systemName: "chevron.right")
@@ -120,7 +122,8 @@ struct PendingItemDetailView: View {
                             .accessibilityElement(children: .ignore)
                             .accessibilityLabel(WorkspacePendingItemDrilldown.accessibilityLabel(for: relatedItem))
                             .accessibilityHint(WorkspacePendingItemDrilldown.accessibilityHint(for: relatedItem))
-                            .accessibilityIdentifier(WorkspacePendingItemDrilldown.accessibilityIdentifier(for: relatedItem))
+                            .accessibilityIdentifier(
+                                WorkspacePendingItemDrilldown.accessibilityIdentifier(for: relatedItem))
                         }
                     }
                 }
@@ -166,13 +169,19 @@ struct PendingItemDetailView: View {
         card(title: "处理") {
             HStack(spacing: 8) {
                 if item.status == .active || item.status == .restored {
-                    Button("标记已知") { scheduler.applyUserAction(to: item.id, action: .acknowledge); dismiss() }.buttonStyle(.bordered)
+                    Button("标记已知") {
+                        scheduler.applyUserAction(to: item.id, action: .acknowledge); dismiss()
+                    }.buttonStyle(.bordered)
                 }
                 if item.status != .permanentlyIgnored {
-                    Button("永久忽略", role: .destructive) { scheduler.applyUserAction(to: item.id, action: .permanentlyIgnore); dismiss() }.buttonStyle(.bordered)
+                    Button("永久忽略", role: .destructive) {
+                        scheduler.applyUserAction(to: item.id, action: .permanentlyIgnore); dismiss()
+                    }.buttonStyle(.bordered)
                 }
                 if item.status == .snoozed || item.status == .acknowledged || item.status == .muted {
-                    Button("恢复提醒") { scheduler.applyUserAction(to: item.id, action: .unmute); dismiss() }.buttonStyle(.bordered)
+                    Button("恢复提醒") {
+                        scheduler.applyUserAction(to: item.id, action: .unmute); dismiss()
+                    }.buttonStyle(.bordered)
                 }
                 if item.source == .staleRepository && item.status != .resolved {
                     Button("清理并移除跟踪", role: .destructive) {

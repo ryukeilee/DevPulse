@@ -15,7 +15,7 @@ struct TimeoutResultBoxTests {
         let value: Int = await withCheckedContinuation { continuation in
             let box = TimeoutResultBox<Int>(continuation)
             box.finish(42)
-            box.finish(999) // should be silently ignored
+            box.finish(999)  // should be silently ignored
         }
         #expect(value == 42, "first finish should deliver its value")
     }
@@ -30,8 +30,9 @@ struct TimeoutResultBoxTests {
             box.finish("timeout")
             box.finish("operation")
         }
-        #expect(value == "timeout" || value == "operation",
-                "one of the two values should be delivered exactly once")
+        #expect(
+            value == "timeout" || value == "operation",
+            "one of the two values should be delivered exactly once")
     }
 
     @Test("separate instances are independent")
@@ -77,8 +78,9 @@ struct ScannerDiscoveryUnavailabilityTests {
             scanRoots: [missingPath]
         )
         // The path does not exist, so it should not appear in readablePaths.
-        #expect(result.readablePaths.isEmpty,
-                "non-existent scan root should not produce readable paths")
+        #expect(
+            result.readablePaths.isEmpty,
+            "non-existent scan root should not produce readable paths")
     }
 
     @Test("discoverOnly finds git repository in a configured root")
@@ -114,10 +116,12 @@ struct ScannerDiscoveryUnavailabilityTests {
             scanRoots: [root.path]
         )
 
-        #expect(!result.readablePaths.isEmpty,
-                "should find at least one readable path")
-        #expect(result.readablePaths.contains(where: { $0.hasSuffix("test-repo") }),
-                "should discover the test-repo directory")
+        #expect(
+            !result.readablePaths.isEmpty,
+            "should find at least one readable path")
+        #expect(
+            result.readablePaths.contains(where: { $0.hasSuffix("test-repo") }),
+            "should discover the test-repo directory")
     }
 }
 

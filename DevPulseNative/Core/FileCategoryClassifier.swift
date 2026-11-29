@@ -71,14 +71,14 @@ enum FileCategoryClassifier {
     private static let sourceExtensions: Set<String> = [
         "swift", "m", "mm", "c", "cpp", "cc", "cxx", "h", "hpp", "hh",
         "metal", "java", "kt", "kts", "dart", "rs", "go", "ts", "tsx",
-        "js", "jsx", "py", "rb", "php"
+        "js", "jsx", "py", "rb", "php",
     ]
 
     private static let testExtensions: Set<String> = [
         "test.swift", "spec.swift", "Tests.swift", "Spec.swift",
         "test.m", "spec.m", "test.java", "spec.java",
         "test.py", "spec.py", "test.js", "spec.js",
-        "test.ts", "spec.ts"
+        "test.ts", "spec.ts",
     ]
 
     // Note: testExtensions tests must match after suffix; priority handled in classify().
@@ -86,19 +86,19 @@ enum FileCategoryClassifier {
     private static let configExtensions: Set<String> = [
         "json", "yaml", "yml", "toml", "plist", "xcconfig",
         "entitlements", "config", "cfg", "ini", "env", "env.example",
-        "editorconfig", "gitignore", "gitattributes"
+        "editorconfig", "gitignore", "gitattributes",
     ]
 
     private static let depFiles: Set<String> = [
         "Package.swift", "Package.resolved", "Podfile", "Podfile.lock",
         "Cartfile", "Cartfile.resolved", "Carthage.resolved",
         "project.yml", "Package@swift-5.9.swift", "Package@swift-5.10.swift",
-        "Package@swift-6.0.swift"
+        "Package@swift-6.0.swift",
     ]
 
     private static let docExtensions: Set<String> = [
         "md", "markdown", "rst", "txt", "doc", "docx", "pdf",
-        "html", "htm", "wiki"
+        "html", "htm", "wiki",
     ]
 
     private static let resourceExtensions: Set<String> = [
@@ -106,16 +106,16 @@ enum FileCategoryClassifier {
         "ico", "icns", "xcassets", "strings", "stringsdict",
         "storyboard", "xib", "nib", "xcdatamodeld", "xcmappingmodel",
         "ttf", "otf", "woff", "woff2", "mp3", "wav", "aiff", "m4a",
-        "mp4", "mov", "avi", "json"  // JSON for localization
+        "mp4", "mov", "avi", "json",  // JSON for localization
     ]
 
     private static let buildExtensions: Set<String> = [
         "sh", "zsh", "bash", "fish", "make", "cmake", "mk",
-        "podspec", "podspec.json", "gyb"
+        "podspec", "podspec.json", "gyb",
     ]
 
     private static let migrationExtensions: Set<String> = [
-        "sql", "db", "xcmappingmodel"
+        "sql", "db", "xcmappingmodel",
     ]
 
     // MARK: - Public API
@@ -154,7 +154,8 @@ enum FileCategoryClassifier {
             || fileName.hasSuffix("Test.swift") || fileName.hasSuffix("Spec.m")
             || fileName.hasSuffix("test.swift") || fileName.hasSuffix("spec.swift")
             || fileName.hasSuffix("test.m") || fileName.hasSuffix("spec.m")
-            || fileName.hasSuffix("Test.java") || fileName.hasSuffix("test.java") {
+            || fileName.hasSuffix("Test.java") || fileName.hasSuffix("test.java")
+        {
             return .test
         }
 

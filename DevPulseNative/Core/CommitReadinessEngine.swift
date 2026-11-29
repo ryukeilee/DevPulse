@@ -263,7 +263,8 @@ enum RepositoryDecisionEngine {
         }
 
         if aheadCount > 0, behindCount > 0 {
-            let explanation = hasLocalChanges
+            let explanation =
+                hasLocalChanges
                 ? "本地和远端都有新提交，且工作区还有改动；先整理当前改动并确认分叉范围，再同步。"
                 : "本地和远端都有新提交，先确认分叉范围再同步。"
             let readinessLevel: CommitReadinessLevel = hasLocalChanges ? .dirty : .review
@@ -405,7 +406,8 @@ enum RepositoryDecisionEngine {
         }
 
         let noUpstream = snapshot.hasUpstream == false
-        let explanation = noUpstream
+        let explanation =
+            noUpstream
             ? "当前无需操作；该分支未关联上游。"
             : "当前无需操作。"
         let widgetSummary = noUpstream ? "暂无改动 · 未关联上游" : "暂无改动"
@@ -478,7 +480,8 @@ enum RepositoryDecisionEngine {
 
         if changedCount >= Thresholds.dirtyChangedFiles
             || looseFileCount >= Thresholds.dirtyLooseFiles
-            || snapshot.risk == .high {
+            || snapshot.risk == .high
+        {
             let reasons = dirtyReasons(snapshot: snapshot)
             let explanation: String
             if reasons.contains(.highRiskChanges) {
@@ -646,13 +649,15 @@ enum RepositoryDecisionEngine {
         var result: [RepositoryDecisionReminder] = []
 
         if aheadCount > 0,
-           primaryAction != .pushLocalCommits,
-           primaryAction != .synchronizeDivergedBranch {
+            primaryAction != .pushLocalCommits,
+            primaryAction != .synchronizeDivergedBranch
+        {
             result.append(.unpushedCommits(count: aheadCount))
         }
         if behindCount > 0,
-           primaryAction != .pullRemoteUpdates,
-           primaryAction != .synchronizeDivergedBranch {
+            primaryAction != .pullRemoteUpdates,
+            primaryAction != .synchronizeDivergedBranch
+        {
             result.append(.remoteUpdates(count: behindCount))
         }
         if counts.staged > 0, counts.unstaged + counts.untracked > 0 {
@@ -715,7 +720,7 @@ enum RepositoryDecisionEngine {
             "conflicted \(counts.conflicted)",
             "ahead \(snapshot.aheadCount ?? 0)",
             "behind \(snapshot.behindCount ?? 0)",
-            "upstream \(snapshot.hasUpstream.map { String($0) } ?? "unknown")"
+            "upstream \(snapshot.hasUpstream.map { String($0) } ?? "unknown")",
         ].joined(separator: " · ")
     }
 }
@@ -861,8 +866,9 @@ enum RepositoryDecisionOrdering {
         // business facts and must not influence action-queue ranking.
         if lhs.dataTrust != .current || rhs.dataTrust != .current {
             if let lhsAttempt = lhs.lastScannedDate,
-               let rhsAttempt = rhs.lastScannedDate,
-               lhsAttempt != rhsAttempt {
+                let rhsAttempt = rhs.lastScannedDate,
+                lhsAttempt != rhsAttempt
+            {
                 return lhsAttempt > rhsAttempt
             }
             if lhs.lastScannedDate != nil && rhs.lastScannedDate == nil { return true }
@@ -884,8 +890,9 @@ enum RepositoryDecisionOrdering {
         }
 
         if let lhsActivity = lhs.activityDate,
-           let rhsActivity = rhs.activityDate,
-           lhsActivity != rhsActivity {
+            let rhsActivity = rhs.activityDate,
+            lhsActivity != rhsActivity
+        {
             return lhsActivity > rhsActivity
         }
         if lhs.activityDate != nil && rhs.activityDate == nil { return true }

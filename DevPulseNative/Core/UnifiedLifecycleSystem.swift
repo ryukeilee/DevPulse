@@ -18,7 +18,7 @@ import Darwin
 import Foundation
 import OSLog
 #if canImport(WidgetKit)
-import WidgetKit
+    import WidgetKit
 #endif
 
 // ══════════════════════════════════════════════════════════════════════
@@ -136,20 +136,23 @@ enum VersionedSnapshotProtocol {
 
         // Reject future storage format versions.
         if let fileFormatVersion = header.storageFormatVersion,
-           fileFormatVersion > supportedFormatVersion {
-            return .failure(.futureStorageFormatVersion(
-                supported: supportedFormatVersion,
-                actual: fileFormatVersion
-            ))
+            fileFormatVersion > supportedFormatVersion
+        {
+            return .failure(
+                .futureStorageFormatVersion(
+                    supported: supportedFormatVersion,
+                    actual: fileFormatVersion
+                ))
         }
 
         // Reject unsupported schema versions.
         if header.schemaVersion > expectedSchemaVersion {
-            return .failure(.futureSchemaVersion(
-                expected: expectedSchemaVersion,
-                actual: header.schemaVersion,
-                appVersion: header.appVersion
-            ))
+            return .failure(
+                .futureSchemaVersion(
+                    expected: expectedSchemaVersion,
+                    actual: header.schemaVersion,
+                    appVersion: header.appVersion
+                ))
         }
 
         if header.schemaVersion < UnifiedLifecycleSchema.oldestMigratableSchemaVersion {
@@ -331,21 +334,24 @@ actor SelfHealingRunner {
         if case .success(let appGroupCheck) = appGroupResult {
             checks.append(appGroupCheck)
         } else {
-            let fallback = CheckReport(category: .appGroupAvailability, passed: false,
-                                       detail: "App Group check aborted (budget exceeded or timeout)",
-                                       recovered: false, durationMs: 0)
+            let fallback = CheckReport(
+                category: .appGroupAvailability, passed: false,
+                detail: "App Group check aborted (budget exceeded or timeout)",
+                recovered: false, durationMs: 0)
             checks.append(fallback)
         }
         if let appGroupCheck = checks.last, !appGroupCheck.passed {
-            return finalize(checks: checks, recoveredCount: recoveredCount,
-                           startedAt: startedAt, requiresUserAction: true,
-                           userActionMessage: "App Group '\(AppGroupStore.appGroupIdentifier)' 不可用。请检查 Entitlements 和签名配置。")
+            return finalize(
+                checks: checks, recoveredCount: recoveredCount,
+                startedAt: startedAt, requiresUserAction: true,
+                userActionMessage: "App Group '\(AppGroupStore.appGroupIdentifier)' 不可用。请检查 Entitlements 和签名配置。")
         }
 
         guard let containerURL = AppGroupStore.containerURL, budgetRemaining() else {
-            return finalize(checks: checks, recoveredCount: recoveredCount,
-                           startedAt: startedAt, requiresUserAction: true,
-                           userActionMessage: "无法获取 App Group 容器 URL，或恢复预算已耗尽。")
+            return finalize(
+                checks: checks, recoveredCount: recoveredCount,
+                startedAt: startedAt, requiresUserAction: true,
+                userActionMessage: "无法获取 App Group 容器 URL，或恢复预算已耗尽。")
         }
 
         // Phase 2: Git availability (fast, independent)
@@ -360,7 +366,10 @@ actor SelfHealingRunner {
         // Phase 3: Snapshot version check
         if budgetRemaining() {
             let versionResult = await recoveryContext.run(
-                operation: { await Self.measuredCheck(.snapshotVersion, await Self.snapshotVersionCheck(containerURL: containerURL)) },
+                operation: {
+                    await Self.measuredCheck(
+                        .snapshotVersion, await Self.snapshotVersionCheck(containerURL: containerURL))
+                },
                 deadline: &deadline
             )
             if case .success(let versionCheck) = versionResult { checks.append(versionCheck) }
@@ -369,7 +378,10 @@ actor SelfHealingRunner {
         // Phase 4: Snapshot integrity (includes recovery attempt)
         if budgetRemaining() {
             let integrityResult = await recoveryContext.run(
-                operation: { await Self.measuredCheck(.snapshotIntegrity, await Self.snapshotIntegrityCheck(containerURL: containerURL)) },
+                operation: {
+                    await Self.measuredCheck(
+                        .snapshotIntegrity, await Self.snapshotIntegrityCheck(containerURL: containerURL))
+                },
                 deadline: &deadline
             )
             if case .success(let integrityCheck) = integrityResult {
@@ -381,7 +393,10 @@ actor SelfHealingRunner {
         // Phase 5: Temporary file cleanup
         if budgetRemaining() {
             let cleanupResult = await recoveryContext.run(
-                operation: { await Self.measuredCheck(.temporaryFileCleanup, await Self.tempCleanupCheck(containerURL: containerURL)) },
+                operation: {
+                    await Self.measuredCheck(
+                        .temporaryFileCleanup, await Self.tempCleanupCheck(containerURL: containerURL))
+                },
                 deadline: &deadline
             )
             if case .success(let cleanupCheck) = cleanupResult {
@@ -420,7 +435,10 @@ actor SelfHealingRunner {
         // Phase 9: Schema consistency (primary vs backup)
         if budgetRemaining() {
             let schemaResult = await recoveryContext.run(
-                operation: { await Self.measuredCheck(.schemaConsistency, await Self.schemaConsistencyCheck(containerURL: containerURL)) },
+                operation: {
+                    await Self.measuredCheck(
+                        .schemaConsistency, await Self.schemaConsistencyCheck(containerURL: containerURL))
+                },
                 deadline: &deadline
             )
             if case .success(let schemaCheck) = schemaResult { checks.append(schemaCheck) }
@@ -441,7 +459,9 @@ actor SelfHealingRunner {
         // Phase 11: Pending item notification store
         if budgetRemaining() {
             let notifResult = await recoveryContext.run(
-                operation: { await Self.measuredCheck(.pendingItemNotificationStore, Self.pendingItemNotificationStoreCheck()) },
+                operation: {
+                    await Self.measuredCheck(.pendingItemNotificationStore, Self.pendingItemNotificationStoreCheck())
+                },
                 deadline: &deadline
             )
             if case .success(let notifCheck) = notifResult {
@@ -450,8 +470,9 @@ actor SelfHealingRunner {
             }
         }
 
-        return finalize(checks: checks, recoveredCount: recoveredCount,
-                       startedAt: startedAt, requiresUserAction: false)
+        return finalize(
+            checks: checks, recoveredCount: recoveredCount,
+            startedAt: startedAt, requiresUserAction: false)
     }
 
     /// Run a check and wrap with timing.
@@ -770,7 +791,8 @@ actor SelfHealingRunner {
                 return CheckReport(
                     category: .pendingItemStore,
                     passed: false,
-                    detail: "Pending item store failed: \(error.localizedDescription), recovery save failed: \(saveError.localizedDescription).",
+                    detail:
+                        "Pending item store failed: \(error.localizedDescription), recovery save failed: \(saveError.localizedDescription).",
                     recovered: false,
                     durationMs: 0
                 )
@@ -799,7 +821,8 @@ actor SelfHealingRunner {
                 return CheckReport(
                     category: .pendingItemNotificationStore,
                     passed: false,
-                    detail: "Pending item notification store corrupt: \(error.localizedDescription). Replaced with empty archive.",
+                    detail:
+                        "Pending item notification store corrupt: \(error.localizedDescription). Replaced with empty archive.",
                     recovered: true,
                     durationMs: 0
                 )
@@ -807,7 +830,8 @@ actor SelfHealingRunner {
                 return CheckReport(
                     category: .pendingItemNotificationStore,
                     passed: false,
-                    detail: "Pending item notification store failed: \(error.localizedDescription), recovery save failed: \(saveError.localizedDescription).",
+                    detail:
+                        "Pending item notification store failed: \(error.localizedDescription), recovery save failed: \(saveError.localizedDescription).",
                     recovered: false,
                     durationMs: 0
                 )
@@ -1021,10 +1045,11 @@ actor LifecycleCoordinator {
         let plugInsPath = appBundle.appendingPathComponent("Contents/PlugIns")
         let widgetExtensionPath = plugInsPath + "/DevPulseWidgetExtension.appex"
         var isDir: ObjCBool = false
-        let extensionExists = FileManager.default.fileExists(
-            atPath: widgetExtensionPath,
-            isDirectory: &isDir
-        ) && isDir.boolValue
+        let extensionExists =
+            FileManager.default.fileExists(
+                atPath: widgetExtensionPath,
+                isDirectory: &isDir
+            ) && isDir.boolValue
 
         guard extensionExists else {
             return .missingExtension
@@ -1136,7 +1161,8 @@ actor WidgetRecoveryManager {
         // survives app restart, crash, or upgrade, preventing a burst of
         // redundant timeline reloads immediately after launch.
         if let saved = AppGroupStore.defaults?
-            .object(forKey: Self.lastReloadUserDefaultsKey) as? Date {
+            .object(forKey: Self.lastReloadUserDefaultsKey) as? Date
+        {
             self.lastForcedReloadAt = saved
         }
     }
@@ -1152,16 +1178,19 @@ actor WidgetRecoveryManager {
         now: Date = Date()
     ) {
         if !force,
-           let lastReload = lastForcedReloadAt,
-           now.timeIntervalSince(lastReload) < Self.minimumReloadInterval {
-            logger.debug("Widget reload throttled (last: \(Int(Self.minimumReloadInterval - now.timeIntervalSince(lastReload)), privacy: .public)s ago)")
+            let lastReload = lastForcedReloadAt,
+            now.timeIntervalSince(lastReload) < Self.minimumReloadInterval
+        {
+            logger.debug(
+                "Widget reload throttled (last: \(Int(Self.minimumReloadInterval - now.timeIntervalSince(lastReload)), privacy: .public)s ago)"
+            )
             return
         }
 
         let genDesc = generation.map { "gen:\($0.generation) epoch:\($0.epoch)" } ?? "no-generation"
         logger.info("Widget timeline reload requested [\(genDesc)]")
         #if canImport(WidgetKit)
-        WidgetCenter.shared.reloadTimelines(ofKind: WidgetIdentity.kind)
+            WidgetCenter.shared.reloadTimelines(ofKind: WidgetIdentity.kind)
         #endif
         lastForcedReloadAt = now
 
@@ -1360,7 +1389,8 @@ enum InstallUpgradeVerifier {
     }
 
     static func verifyWidgetExtensionBinary(appPath: String) -> VerificationCheck {
-        let binaryPath = "\(appPath)/Contents/PlugIns/DevPulseWidgetExtension.appex/Contents/MacOS/DevPulseWidgetExtension"
+        let binaryPath =
+            "\(appPath)/Contents/PlugIns/DevPulseWidgetExtension.appex/Contents/MacOS/DevPulseWidgetExtension"
         let isFile = FileManager.default.isExecutableFile(atPath: binaryPath)
         return VerificationCheck(
             name: "widgetBinary",
@@ -1542,7 +1572,8 @@ enum InstallUpgradeVerifier {
             return VerificationCheck(
                 name: "sharedSnapshot",
                 passed: true,
-                detail: "Snapshot readable from \(source) (v\(read.snapshot.schemaVersion), rev \(read.snapshot.storageRevision))"
+                detail:
+                    "Snapshot readable from \(source) (v\(read.snapshot.schemaVersion), rev \(read.snapshot.storageRevision))"
             )
         case .failure(let error):
             return VerificationCheck(
