@@ -37,14 +37,14 @@ when such a type changes.
 | 5 | `PendingItemStore` | `Core/PendingItemStore.swift` | Serial queue + instance lock + static lock | keep |
 | 6 | `AnalysisCache` | `Core/AnalysisCache.swift` | `OSAllocatedUnfairLock` | keep |
 | 7 | `DependencyInferenceEngine` | `Core/DependencyInferenceEngine.swift` | Stateless: immutable `let` only | **promoted to `Sendable`** |
-| 8 | `BoundedResult<T>` | `Core/UnifiedLifecycleSystem.swift` | Immutable enum; `failure(Error)` payload is only read, never mutated | keep (`@unchecked` required) |
+| 8 | `BoundedResult<T>` | `Core/Lifecycle/LifecycleSupport.swift` | Immutable enum; `failure(Error)` payload is only read, never mutated | keep (`@unchecked` required) |
 | 9 | `BaselineManager` | `Core/BaselineManager.swift` | `OSAllocatedUnfairLock` | keep |
 | 10 | `ChangeImpactStore` | `Core/ChangeImpactStore.swift` | Serial queue + static `NSLock` | keep |
 | 11 | `ImpactPropagationEngine` | `Core/ImpactPropagationEngine.swift` | Immutable `logger` + `Configuration` only | **promoted to `Sendable`** |
 | 12 | `GitInvocationCounter` | `Core/RefreshEngine.swift` | `NSLock` | keep |
 | 13 | `OffloadedCallCancellation` | `Core/RefreshEngine.swift` | `OSAllocatedUnfairLock` | keep |
 | 14 | `SharedSnapshotStore` | `Core/SharedSnapshotStore.swift` | Instance `NSLock` + static `NSLock` + file lock | keep |
-| 15 | `CanonicalizationScope` (`RepositoryIdentity`) | `Core/Models.swift` | `NSLock` around the canonicalisation map | keep |
+| 15 | `CanonicalizationScope` (`RepositoryIdentity`) | `Core/Models/SnapshotSchemaAndIdentity.swift` | `NSLock` around the canonicalisation map | keep |
 | 16 | `ReleaseReadinessEngine` | `Core/ReleaseReadinessEngine.swift` | Immutable `logger` + `Configuration` only | **promoted to `Sendable`** |
 | 17 | `RefreshCancellationToken` | `Core/RefreshStage.swift` | `NSLock` around the cancel flag | keep |
 | 18 | `FaultInjector` | `Core/FaultInjector.swift` | Instance `NSLock` + static `NSLock` guarding the static enable flag | keep |
@@ -98,6 +98,19 @@ a declaration.
 
 The 3 promotions above are the only code changes; no concurrency model,
 isolation boundary, or lock discipline was altered.
+
+## Known cost of the ScanScheduler split
+
+The `ScanScheduler` class is now spread over `Core/ScanScheduler.swift` plus five
+extension files, so members that are written from another file can no longer stay
+`private`. 108 of its 140 `private`/`fileprivate` declarations became
+module-`internal`, and eight `@Published` publishers lost `private(set)`:
+`sharedSnapshotSyncFailureMessage`, `scanLocationConfiguration`,
+`activityEvents`, `ignoredRepositories`, `retryingRepositoryIDs`,
+`lastScanMetrics`, `currentProgress`, and `config`. Only `ScanScheduler+*`
+extensions write them today; every other module file only reads them. If that
+write surface should be closed again, add internal mutators inside the class and
+restore `private(set)` — do not "fix" it by reverting the split.
 
 ## Rules for future changes
 

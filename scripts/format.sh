@@ -27,13 +27,16 @@ set -euo pipefail
 #                                      failure for `--check` as well
 #
 # ── Version coupling (read before changing the pinned value) ──────────
-# swift-format's output is only guaranteed to be stable for a given tool
-# version. The committed formatting was produced with the toolchain below;
+# swift-format's output is only guaranteed to be stable for a given toolchain.
+# `swift-format --version` alone is not falsifiable: Apple's toolchain prints
+# the literal string "main" for every Xcode release, so a runner upgrade would
+# go unnoticed. The pin is therefore the toolchain *build* string
+# (`xcodebuild -version` -> "Build version …"), which does change per Xcode.
 # `DEVPULSE_SWIFT_FORMAT_VERSION_STRICT=1 ./scripts/format.sh --check` is what
-# CI must run once the runner image is pinned to the same Xcode, so a runner
-# upgrade that changes formatting behaviour fails loudly instead of silently
-# reporting drift. See docs/formatting.md.
+# CI runs, so a runner change fails loudly instead of silently passing. See
+# docs/formatting.md.
 PINNED_SWIFT_FORMAT_VERSION="main"
+PINNED_XCODE_BUILD_VERSION="27A9275"
 # ──────────────────────────────────────────────────────────────────────
 
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
@@ -49,6 +52,8 @@ fail() { printf '\033[31m[format] ERROR:\033[0m %s\n' "$*" >&2; exit 1; }
 
 [ -f "$CONFIG_FILE" ] || fail "Missing configuration file: $CONFIG_FILE"
 [ -d "$SOURCE_ROOT" ] || fail "Missing source root: $SOURCE_ROOT"
+command -v "${SWIFT_FORMAT_CMD%% *}" >/dev/null 2>&1 \
+    || fail "swift-format not found ('$SWIFT_FORMAT_CMD'). Install Xcode 16+ (xcrun swift-format ships with it) or set DEVPULSE_SWIFT_FORMAT."
 
 # shellcheck disable=SC2086 # SWIFT_FORMAT_CMD is intentionally word-split.
 swift_format() { $SWIFT_FORMAT_CMD "$@"; }
@@ -57,14 +62,24 @@ tool_version() {
     swift_format --version 2>/dev/null | head -n 1
 }
 
+# Xcode toolchain build string; empty when xcodebuild is unavailable (e.g. a
+# standalone swift-format binary supplied through DEVPULSE_SWIFT_FORMAT).
+toolchain_version() {
+    xcodebuild -version 2>/dev/null | awk '/^Build version/ { print $3; exit }'
+}
+
 swift_files() {
     find "$SOURCE_ROOT" -name '*.swift' -type f | LC_ALL=C sort
 }
 
 check_version() {
-    local version="$1" action="$2"
-    [ "$version" = "$EXPECTED_VERSION" ] && return 0
-    local message="swift-format version '$version' does not match the pinned version '$EXPECTED_VERSION'"
+    local version="$1" action="$2" toolchain
+    toolchain="$(toolchain_version)"
+    if [ "$version" = "$EXPECTED_VERSION" ] \
+        && { [ -z "$toolchain" ] || [ "$toolchain" = "$PINNED_XCODE_BUILD_VERSION" ]; }; then
+        return 0
+    fi
+    local message="swift-format version '$version' / toolchain build '${toolchain:-unknown}' do not match the pinned '$EXPECTED_VERSION' / '$PINNED_XCODE_BUILD_VERSION'"
     if [ "$action" = "format" ] && [ "${DEVPULSE_SWIFT_FORMAT_ALLOW_VERSION_MISMATCH:-0}" != "1" ]; then
         fail "$message — refusing to rewrite sources with an unpinned tool.
   Install the pinned toolchain, or set DEVPULSE_SWIFT_FORMAT_VERSION to '$version'
@@ -73,7 +88,7 @@ check_version() {
     fi
     if [ "$STRICT_VERSION" = "1" ]; then
         fail "$message (DEVPULSE_SWIFT_FORMAT_VERSION_STRICT=1).
-  Pin the CI runner to the same Xcode, or update the pinned version in this
+  Pin the CI runner to the same Xcode, or update the pinned values in this
   script together with a full reformat commit."
     fi
     warn "$message — validating with the local tool anyway.
@@ -85,6 +100,8 @@ cmd_version() {
     version="$(tool_version)"
     printf 'swift-format:      %s\n' "$version"
     printf 'pinned version:    %s\n' "$EXPECTED_VERSION"
+    printf 'toolchain build:   %s\n' "$(toolchain_version)"
+    printf 'pinned toolchain:  %s\n' "$PINNED_XCODE_BUILD_VERSION"
     printf 'command:           %s\n' "$SWIFT_FORMAT_CMD"
     printf 'configuration:     %s\n' "$CONFIG_FILE"
     printf 'source root:       %s\n' "$SOURCE_ROOT"

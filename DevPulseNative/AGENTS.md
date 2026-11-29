@@ -82,8 +82,10 @@ checker to accept it, and do not run another formatter over these sources.
 ../scripts/format.sh --version    # tool + pinned version
 ```
 
-The script pins the `swift-format` version string that produced the committed
-formatting; a mismatch warns loudly, and `DEVPULSE_SWIFT_FORMAT_VERSION_STRICT=1`
+The script pins the `swift-format` version string plus the Xcode build string
+that produced the committed formatting (`swift-format --version` alone is the
+literal `main` for every Apple release, so the Xcode build is the falsifiable
+half). A mismatch warns loudly, and `DEVPULSE_SWIFT_FORMAT_VERSION_STRICT=1`
 (CI) makes it a hard failure. See the repository-root `docs/formatting.md`.
 
 ### Build-for-testing (compile once)
@@ -184,7 +186,7 @@ modify app logic, identifiers, or entitlements merely to bypass local signing st
 - 优先使用 `build-for-testing` 配合 `test-without-building`，避免测试阶段重新构建。
 - 测试超时时必须保留失败日志，并判断是测试卡死、模拟器问题还是单纯耗时过长。
 - 不得仅通过延长超时时间掩盖重复编译或测试进程不退出的问题。
-- 提交前运行 `../scripts/format.sh --check`；格式化改动必须是纯空白 diff。
+- 提交前运行 `../scripts/format.sh --check`（或 `../scripts/verify.sh format`，默认只检查）；格式化改动不含逻辑变化，但不保证 `git diff -w` 为空（尾逗号与参数重排不计入 `-w`）。
 
 ## Change Discipline
 

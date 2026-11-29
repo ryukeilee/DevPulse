@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import Testing
 @testable import DevPulse
@@ -37,6 +38,24 @@ struct BuildConfigConsistencyTests {
             info["LSUIElement"] == nil,
             "LSUIElement must stay absent: DevPulse is a Dock-visible window app"
         )
+    }
+
+    @Test("Re-opening a windowless app runs the reopen handler")
+    @MainActor
+    func reopenHandlerRunsForWindowlessApp() {
+        let delegate = StartupCommandDelegate()
+        var calls = 0
+        StartupCommandDelegate.reopenHandler = { calls += 1 }
+        defer { StartupCommandDelegate.reopenHandler = nil }
+
+        // With a visible window macOS restores it itself; the handler must not
+        // fire a redundant lifecycle refresh.
+        #expect(delegate.applicationShouldHandleReopen(NSApplication.shared, hasVisibleWindows: true))
+        #expect(calls == 0)
+
+        // Windowless (closed) app: the reopened-window refresh path must run.
+        #expect(delegate.applicationShouldHandleReopen(NSApplication.shared, hasVisibleWindows: false))
+        #expect(calls == 1)
     }
 
     @Test("AppGroupStore constants match expected values")

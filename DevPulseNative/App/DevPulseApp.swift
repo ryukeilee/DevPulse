@@ -39,10 +39,8 @@ struct DevPulseApp: App {
         // that event here. This keeps the launch-at-login status and the
         // lifecycle refresh path that the removed menu-bar item used to drive.
         StartupCommandDelegate.reopenHandler = {
-            MainActor.assumeIsolated {
-                launchAtLoginController.refreshStatus()
-                scheduler.handleLifecycleRefresh(.windowReopened)
-            }
+            launchAtLoginController.refreshStatus()
+            scheduler.handleLifecycleRefresh(.windowReopened)
         }
 
         _scheduler = StateObject(wrappedValue: scheduler)
@@ -57,13 +55,16 @@ struct DevPulseApp: App {
             ContentView()
                 .environmentObject(scheduler)
                 .environmentObject(launchAtLoginController)
+                // Replaces the old NSWindow.contentMinSize floor: the window can
+                // still be resized down to roughly 600x480, never smaller.
+                .frame(minWidth: 600, minHeight: 480)
         }
         .defaultSize(width: 720, height: 560)
         .windowResizability(.contentMinSize)
         .windowStyle(.hiddenTitleBar)
     }
 
-    static var isRunningTests: Bool {
+    fileprivate static var isRunningTests: Bool {
         ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
     }
 }
@@ -72,7 +73,10 @@ final class StartupCommandDelegate: NSObject, NSApplicationDelegate {
     /// Installed by `DevPulseApp.init()`: the delegate adaptor cannot receive
     /// initializer dependencies, and the reopen path needs the app's scheduler
     /// and launch-at-login controller.
-    @MainActor static var reopenHandler: (() -> Void)?
+    ///
+    /// Main-actor isolated, matching `applicationShouldHandleReopen(_:hasVisibleWindows:)`
+    /// (`NS_SWIFT_UI_ACTOR`), so the call site needs no `assumeIsolated`.
+    @MainActor static var reopenHandler: (@MainActor () -> Void)?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         if DevPulseApp.isRunningTests {

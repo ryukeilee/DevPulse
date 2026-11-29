@@ -58,16 +58,9 @@ targets:
       - path: Core/CommitReadinessEngine.swift
       - path: Core/CommitReadinessBadge.swift
       - path: Core/ActivityEvent.swift
-      - path: Core/Models/SnapshotSchemaAndIdentity.swift
-      - path: Core/Models/SharedStorageAndScope.swift
-      - path: Core/Models/RepositorySnapshotModels.swift
-      - path: Core/Models/ActivityTimelineModels.swift
-      - path: Core/Models/AppGroupDataAndScanSummary.swift
-      - path: Core/Models/RefreshPresentation.swift
-      - path: Core/Models/WidgetEntryAndDiagnostics.swift
-      - path: Core/Models/OverviewNavigationModels.swift
-      - path: Core/Models/WidgetTrustPresentation.swift
-      - path: Core/Models/ScanLocationAndFreshness.swift
+      # Directory (not a file list): a new Models file must not be able to
+      # silently drop out of the widget compile set.
+      - path: Core/Models
       - path: Core/PendingItem.swift
       - path: Core/SharedSnapshotStore.swift
       - path: Utilities/DateFormatting.swift

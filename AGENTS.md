@@ -273,14 +273,18 @@ supported entry point; `scripts/verify.sh format --check` delegates to it.
 ```sh
 ./scripts/format.sh                 # rewrite sources in place
 ./scripts/format.sh --check         # validate only (exit 1 on drift)
+./scripts/verify.sh format          # same as --check; never rewrites
 ./scripts/format.sh --version       # print tool + pinned version and file count
 ```
 
-The script pins the `swift-format` version string that produced the committed
-formatting (`PINNED_SWIFT_FORMAT_VERSION`). A mismatching toolchain prints a
-loud warning; `DEVPULSE_SWIFT_FORMAT_VERSION_STRICT=1` turns it into a hard
-failure (what CI runs), and `format` refuses to rewrite sources with an
-unpinned tool unless `DEVPULSE_SWIFT_FORMAT_ALLOW_VERSION_MISMATCH=1` is set.
+The script pins both the `swift-format` version string and the Xcode build
+string that produced the committed formatting. `swift-format --version` prints
+`main` for every Apple release, so the Xcode build (`PINNED_XCODE_BUILD_VERSION`)
+is the falsifiable half. A mismatching toolchain prints a loud warning;
+`DEVPULSE_SWIFT_FORMAT_VERSION_STRICT=1` turns it into a hard failure (what CI
+runs), and `format` refuses to rewrite sources with an unpinned tool unless
+`DEVPULSE_SWIFT_FORMAT_ALLOW_VERSION_MISMATCH=1` is set. The real fail-closed
+guard is `--check` itself, which diffs every formatted file against the tree.
 See `docs/formatting.md` for the version-coupling rules.
 
 ### Raw xcodebuild commands (for CI or advanced workflows)

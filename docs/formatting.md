@@ -48,9 +48,16 @@ diagnostics.
 
 ## Version coupling
 
-`swift-format` output is stable per tool version, not across versions. The
-committed formatting was produced by the toolchain recorded in
-`PINNED_SWIFT_FORMAT_VERSION` inside `scripts/format.sh`. Behaviour:
+`swift-format` output is stable per toolchain, not across toolchains. Two values
+are pinned in `scripts/format.sh`:
+
+- `PINNED_SWIFT_FORMAT_VERSION` — what `swift-format --version` prints. Apple
+  ships this as the literal string `main` for every Xcode release, so on its own
+  it is **not falsifiable**; treat it as informational.
+- `PINNED_XCODE_BUILD_VERSION` — the `Build version` from `xcodebuild -version`.
+  This does change per Xcode release and is what makes the pin meaningful.
+
+Behaviour:
 
 | Situation | `format` | `--check` | `--check` with `DEVPULSE_SWIFT_FORMAT_VERSION_STRICT=1` |
 |---|---|---|---|
@@ -59,15 +66,25 @@ committed formatting was produced by the toolchain recorded in
 
 CI must run the strict check (`DEVPULSE_SWIFT_FORMAT_VERSION_STRICT=1
 ./scripts/format.sh --check`) once the runner image is pinned to a specific
-Xcode. A runner upgrade that changes formatting behaviour then fails loudly
-instead of silently reporting drift.
+Xcode. A runner upgrade then fails loudly instead of silently reporting drift.
+
+Independently of the version pin, `--check` fails closed: it formats every file
+to stdout, diffs it against the working copy, and exits 1 listing the drifting
+files. That per-file diff is the actual guard; the version pin only explains
+*why* a clean tree suddenly drifts.
 
 ### Re-pinning after a toolchain change
 
-1. Install the new toolchain and note `xcrun swift-format --version`.
-2. Update `PINNED_SWIFT_FORMAT_VERSION` in `scripts/format.sh`.
-3. Run `./scripts/format.sh` once and commit the resulting whitespace-only diff
-   (`git diff -w --stat` must be empty).
+1. Install the new toolchain and note `xcrun swift-format --version` and
+   `xcodebuild -version`.
+2. Update `PINNED_SWIFT_FORMAT_VERSION` and `PINNED_XCODE_BUILD_VERSION` in
+   `scripts/format.sh`.
+3. Run `./scripts/format.sh` once and commit the result. The diff is
+   formatting-only, but **not whitespace-only**: besides indentation and
+   continuation lines, the formatter adds trailing commas to multi-line
+   collections and reflows argument lists, so `git diff -w --stat` is *not*
+   empty. Prove "formatting only" with `./scripts/format.sh --check` being
+   idempotent and the full suite passing, not with `-w`.
 4. Re-run the full gate: `./scripts/verify.sh final`, `./scripts/verify.sh
    widgetkit`.
 
@@ -75,8 +92,10 @@ Do not mix a re-pin with functional changes in the same commit.
 
 ## Verification expectations
 
-- `./scripts/format.sh --check` exits 0.
-- A formatting commit is whitespace-only: `git diff -w --stat` against its parent
-  is empty.
+- `./scripts/format.sh --check` exits 0 (also `./scripts/verify.sh format`, which
+  defaults to the check; rewriting requires `./scripts/verify.sh format format`).
+- A formatting commit changes no tokens: `--check` is idempotent and the full
+  test suite is green. `git diff -w` is *not* expected to be empty (trailing
+  commas and argument-list reflow are invisible to `-w`).
 - No other formatter (`swiftformat`, `swift-format` from a Linux release tarball,
   editor plugins) is applied to this repository.

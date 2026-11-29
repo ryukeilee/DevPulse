@@ -325,10 +325,12 @@ case "${1:-help}" in
         run_tests "tests" "$@"
         ;;
     final)
-        build_for_testing
-        run_tests "full test suite"
+        # Cheap check first: a formatting drift should not wait for a ~90s build
+        # and a ~90s test run to surface.
         info "Checking Swift formatting…"
         "$ROOT_DIR/scripts/format.sh" --check
+        build_for_testing
+        run_tests "full test suite"
         ok "Final acceptance passed — all checks green"
         ;;
     widgetkit)
@@ -336,6 +338,11 @@ case "${1:-help}" in
         ;;
     format)
         shift
+        # `verify.sh` is a check entry point: default to the non-destructive
+        # check. Rewriting sources requires an explicit `verify.sh format format`.
+        if [ "$#" -eq 0 ]; then
+            exec "$ROOT_DIR/scripts/format.sh" --check
+        fi
         exec "$ROOT_DIR/scripts/format.sh" "$@"
         ;;
     help|-h|--help)
@@ -355,9 +362,9 @@ Commands:
   final                  Full acceptance gate: build + full test suite and the
                          Swift formatting check (format.sh --check).
   widgetkit              WidgetKit wiring check (delegates to verify-widgetkit.sh).
-  format [options]       Swift formatting check or rewrite (delegates to
-                         format.sh). Pass --check to validate only; the
-                         default rewrites sources in place.
+  format [options]       Swift formatting (delegates to format.sh). With no
+                         options it validates only (--check). Rewriting sources
+                         in place requires an explicit 'format format'.
 
 Environment:
   DERIVED_DATA_PATH      Shared DerivedData path  (default: /tmp/devpulse-build)
