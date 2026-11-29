@@ -11,6 +11,11 @@ import OSLog
 /// - Delete backups older than `retentionDays`
 /// - Do not delete the most recent full backup (not incremental)
 /// - Refuse new backup if free space drops below `minimumFreeSpaceBytes`
+///
+/// Thread safety: `@unchecked` is required only because the stored
+/// `FileManager` is not `Sendable`; the class keeps no mutable state and only
+/// uses the file manager for synchronous queries. See
+/// `docs/concurrency-sendability-audit.md`.
 final class BackupRetentionPolicy: @unchecked Sendable {
     private let logger = Logger(subsystem: "local.devpulse.app", category: "BackupRetention")
     private let fileManager: FileManager

@@ -14,8 +14,9 @@ import OSLog
 /// - Explainable: every propagated impact traces back to original evidence.
 ///
 /// Thread safety: This engine is stateless and reentrant. Safe to call
-/// concurrently from multiple tasks.
-final class ImpactPropagationEngine: @unchecked Sendable {
+/// concurrently from multiple tasks. All stored state is an immutable `let`
+/// (`Logger`, `Configuration`), so the conformance is compiler-checked.
+final class ImpactPropagationEngine: Sendable {
     private let logger = Logger(
         subsystem: "local.devpulse.app",
         category: "ImpactPropagation"

@@ -1724,6 +1724,13 @@ struct BoundedRecoveryContext {
     }
 }
 
+/// Outcome of a self-healing operation with a bounded time/budget window.
+///
+/// Thread safety: the enum has no mutable state, but the `failure(Error)`
+/// payload is not statically `Sendable` (Swift errors are unconstrained), so the
+/// conformance stays `@unchecked`. The error value is only read, never mutated,
+/// after it is handed across isolation domains. See
+/// `docs/concurrency-sendability-audit.md`.
 enum BoundedResult<T: Sendable>: @unchecked Sendable {
     case success(T)
     case timeout

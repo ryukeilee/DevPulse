@@ -13,8 +13,10 @@ import CryptoKit
 /// - Heuristic fallback: uses directory structure to infer module boundaries.
 /// - No external services: all analysis is local and file-system based.
 ///
-/// Thread safety: This is a stateless engine; instances can be shared.
-final class DependencyInferenceEngine: @unchecked Sendable {
+/// Thread safety: This is a stateless engine; instances can be shared. Every
+/// stored property is an immutable `let` (`Logger` and configuration values),
+/// so the compiler-checked `Sendable` conformance is exact rather than asserted.
+final class DependencyInferenceEngine: Sendable {
     private let logger = Logger(
         subsystem: "local.devpulse.app",
         category: "DependencyInference"

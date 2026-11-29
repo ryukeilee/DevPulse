@@ -14,8 +14,9 @@ import OSLog
 /// - Composable: signals can be aggregated across repositories for workspace view.
 /// - Deterministic: same inputs always produce the same assessment.
 ///
-/// Thread safety: Stateless and reentrant.
-final class ReleaseReadinessEngine: @unchecked Sendable {
+/// Thread safety: Stateless and reentrant. All stored state is an immutable
+/// `let` (`Logger`, `Configuration`), so the conformance is compiler-checked.
+final class ReleaseReadinessEngine: Sendable {
     private let logger = Logger(
         subsystem: "local.devpulse.app",
         category: "ReleaseReadiness"
