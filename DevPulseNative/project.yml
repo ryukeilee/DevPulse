@@ -58,7 +58,16 @@ targets:
       - path: Core/CommitReadinessEngine.swift
       - path: Core/CommitReadinessBadge.swift
       - path: Core/ActivityEvent.swift
-      - path: Core/Models.swift
+      - path: Core/Models/SnapshotSchemaAndIdentity.swift
+      - path: Core/Models/SharedStorageAndScope.swift
+      - path: Core/Models/RepositorySnapshotModels.swift
+      - path: Core/Models/ActivityTimelineModels.swift
+      - path: Core/Models/AppGroupDataAndScanSummary.swift
+      - path: Core/Models/RefreshPresentation.swift
+      - path: Core/Models/WidgetEntryAndDiagnostics.swift
+      - path: Core/Models/OverviewNavigationModels.swift
+      - path: Core/Models/WidgetTrustPresentation.swift
+      - path: Core/Models/ScanLocationAndFreshness.swift
       - path: Core/PendingItem.swift
       - path: Core/SharedSnapshotStore.swift
       - path: Utilities/DateFormatting.swift
