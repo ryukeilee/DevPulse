@@ -1,9 +1,9 @@
 name: macOS CI
 
-# Build + full test acceptance for the native macOS app and its WidgetKit
-# extension. Runs unsigned: `scripts/verify.sh` points the test host at a
-# throwaway App Group container and preferences suite, so no signing identity,
-# provisioning profile, or Apple account is required on the runner.
+# Build + test acceptance for the native macOS app and its WidgetKit extension.
+# Runs unsigned: `scripts/verify.sh` points the test host at a throwaway App
+# Group container and preferences suite, so no signing identity, provisioning
+# profile, or Apple account is required on the runner.
 
 on:
   push:
@@ -14,15 +14,20 @@ permissions:
   contents: read
 
 concurrency:
-  # One run per branch; a newer push cancels the older, still-running one.
+  # Supersede older runs only for pull requests. A push to main keeps its own
+  # run, so a failing main commit still gets a visible conclusion instead of
+  # being cancelled by the next commit.
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   verify:
-    name: build + full test suite
+    name: verify.sh final + widget wiring
     runs-on: macos-15
-    timeout-minutes: 45
+    # Keep the job budget above BUILD_TIMEOUT + TEST_TIMEOUT (900 + 1800 = 45m)
+    # so verify.sh's own watchdogs fire first and print the failure tail,
+    # instead of the job being killed as `cancelled` with no logs.
+    timeout-minutes: 75
 
     env:
       # verify.sh: auto | signed | unsigned. Unsigned needs no local
@@ -30,9 +35,8 @@ jobs:
       DEVPULSE_SIGNING_MODE: unsigned
       # Reused by the cache steps below and by every verify.sh invocation.
       DERIVED_DATA_PATH: ${{ github.workspace }}/.ci-derived-data
-      # verify.sh already defaults to 300s / 600s, and falls back to running
-      # without `timeout` when the binary is missing; raise the test budget
-      # here because hosted runners are slower than the development machine.
+      # verify.sh defaults to 300/600. Hosted runners are slower than a
+      # development machine, so give build and the full suite more room.
       BUILD_TIMEOUT: 900
       TEST_TIMEOUT: 1800
 
@@ -55,6 +59,9 @@ jobs:
             echo "xcodegen is preinstalled: $(command -v xcodegen)"
           else
             echo "xcodegen not found; installing with Homebrew"
+            # Homebrew serves the current stable release and cannot pin a
+            # version, so the generated output is version-dependent. The
+            # drift check below reports that version for diagnosis.
             brew install xcodegen
           fi
           xcodegen --version
@@ -64,19 +71,45 @@ jobs:
         run: |
           set -euo pipefail
           xcodegen generate
+
           # project.yml's postGenCommand (scripts/ensure-app-groups-capability.sh)
-          # repairs the App Group capability and fails the step if it cannot.
-          # Re-assert the outcome here so a silent generator change is visible.
+          # repairs the App Group capability and fails the step if the generated
+          # shape is neither the repaired form nor a clean input. Assert the
+          # outcome here too so a silent generator change stays visible.
           test -f DevPulseNative.xcodeproj/project.pbxproj
-          grep -Fq 'com.apple.ApplicationGroups' DevPulseNative.xcodeproj/project.pbxproj
+          grep -Fq 'com.apple.ApplicationGroups = {' \
+            DevPulseNative.xcodeproj/project.pbxproj
           if grep -Fq 'SystemCapabilities = "[\"com.apple.ApplicationGroups\"' \
               DevPulseNative.xcodeproj/project.pbxproj; then
             echo 'App Group capability was left in the malformed serialized form' >&2
             exit 1
           fi
 
-      # Cache failures must never fail the build, so every cache step is
-      # continue-on-error and the run only ever benefits from a hit.
+          # The committed project is what README tells users to open and what a
+          # plain `verify.sh` builds locally, so it must stay reproducible from
+          # project.yml. Fail on drift in the build-defining file: otherwise a
+          # change to the committed .xcodeproj alone would be silently
+          # overwritten here while a forgotten regeneration would pass CI and
+          # fail locally.
+          if ! git -C "$GITHUB_WORKSPACE" diff --quiet -- \
+              DevPulseNative/DevPulseNative.xcodeproj/project.pbxproj; then
+            echo '::error title=Generated pbxproj drift::project.pbxproj is not reproducible from project.yml (xcodegen '"$(xcodegen --version)"')'
+            git -C "$GITHUB_WORKSPACE" diff --stat -- DevPulseNative/DevPulseNative.xcodeproj
+            exit 1
+          fi
+
+          # Scheme/workspace output varies between xcodegen releases (for
+          # example the scheme buildArchitectures attribute) and does not change
+          # what xcodebuild builds, so drift there is reported, not fatal.
+          if [ -n "$(git -C "$GITHUB_WORKSPACE" status --porcelain -- \
+              DevPulseNative/DevPulseNative.xcodeproj)" ]; then
+            echo '::warning title=xcodegen scheme drift::Regenerated schemes differ from the committed ones (xcodegen '"$(xcodegen --version)"'); see git status below'
+            git -C "$GITHUB_WORKSPACE" status --porcelain -- \
+              DevPulseNative/DevPulseNative.xcodeproj
+          fi
+
+      # Cache failures must never fail the build, so every cache/artifact step
+      # is continue-on-error; a broken cache only loses the speedup.
       - name: Restore DerivedData cache
         id: deriveddata-cache
         continue-on-error: true
@@ -91,10 +124,22 @@ jobs:
         run: ./scripts/verify.sh final
 
       - name: Verify WidgetKit wiring
+        timeout-minutes: 15
         run: ./scripts/verify.sh widgetkit
 
+      # Cheap acceptance checks that AGENTS.md also lists; the build-consistency
+      # script is not executable in the repository, so call it through bash.
+      - name: Verify build config consistency
+        run: bash scripts/verify-build-consistency.sh
+
+      - name: Verify activity timeline logic
+        run: ./scripts/verify-activity-timeline.sh
+
+      # Only cache a complete, successful run: a failed or cancelled build
+      # leaves partial DerivedData, and the key does not include Swift sources,
+      # so that state would otherwise be restored by later commits.
       - name: Save DerivedData cache
-        if: always() && steps.deriveddata-cache.outputs.cache-hit != 'true'
+        if: success() && steps.deriveddata-cache.outputs.cache-hit != 'true'
         continue-on-error: true
         uses: actions/cache@v4
         with:
@@ -103,13 +148,17 @@ jobs:
           restore-keys: |
             deriveddata-${{ runner.os }}-${{ runner.arch }}-
 
-      - name: Upload build/test logs
-        if: failure()
+      # verify.sh writes its plain-text build/test logs to $TMPDIR, not to
+      # DerivedData; upload those so a failed run stays diagnosable. `always()`
+      # is required because job-level timeouts end as `cancelled`, which a
+      # `failure()` condition would skip.
+      - name: Upload verify logs
+        if: always()
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: verify-logs
           path: |
-            .ci-derived-data/Logs/**/*.xcactivitylog
-          if-no-files-found: ignore
+            ${{ runner.temp }}/devpulse-*
+            ${{ env.DERIVED_DATA_PATH }}/Logs/Test/*.xcactivitylog
           retention-days: 7

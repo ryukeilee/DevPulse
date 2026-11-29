@@ -23,7 +23,6 @@ if [ -z "$files" ]; then
 fi
 
 blocked_files="$(printf '%s\n' "$files" \
-  | grep -Ev '(^|/)\.env\.example$' \
   | grep -E '(^|/)\.env($|\.)|(^|/)(id_rsa|id_dsa|id_ecdsa|id_ed25519)$|\.(pem|key|p12|pfx|jks|keystore)$' || true)"
 
 if [ -n "$blocked_files" ]; then

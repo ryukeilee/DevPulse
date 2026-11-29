@@ -50,13 +50,16 @@ Preserve these boundaries unless the task explicitly changes product scope:
 │   ├── generate-icon.mjs            # app icon generation
 │   ├── build-and-install.sh         # 通用多项目签名安装脚本（DevPulse/TinyBuddy 等）
 │   └── build-and-install.sh.disabled  # replaced by install-and-self-check.sh
+├── .github/
+│   └── workflows/ci.yml       # macOS CI: xcodegen generate + verify.sh final (unsigned)
 ├── docs/
+│   ├── README.md              # documentation index (acceptance, perf baselines, evidence)
 │   └── widgetkit-troubleshooting.md
+├── CHANGELOG.md
 ├── CLAUDE.md
 ├── AGENTS.md
 ├── README.md
 ├── SECURITY.md
-├── .env.example
 └── .gitignore
 ```
 

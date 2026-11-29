@@ -4,7 +4,7 @@
 
 Do not commit credentials, tokens, private keys, certificates, production database dumps, or personal data.
 
-Use local `.env` files for real secrets. Keep `.env.example` limited to placeholder names and safe defaults.
+Do not commit any `.env*` file. The repository ships no `.env` template: the app reads no environment variables at build or run time, and there are no credentials to configure.
 
 Before pushing, run:
 
