@@ -49,15 +49,6 @@ targets:
     dependencies:
       - target: DevPulseWidgetExtension
       - sdk: IOKit.framework
-    preBuildScripts:
-      - name: "SwiftLint (optional)"
-        script: |
-          if which swiftlint >/dev/null; then
-            swiftlint --quiet || true
-          fi
-        basedOnDependencyAnalysis: false
-        inputFiles: []
-        outputFiles: []
 
   DevPulseWidgetExtension:
     type: app-extension

@@ -38,6 +38,7 @@ Preserve these boundaries unless the task explicitly changes product scope:
 │   └── AGENTS.md             # detailed native-app agent guidelines
 ├── scripts/
 │   ├── verify.sh                    # unified build/test/acceptance script
+│   ├── format.sh                    # Swift formatting entry point (format / --check / --version)
 │   ├── install-and-self-check.sh    # signed install + runtime self-check
 │   ├── verify-install-upgrade.sh    # upgrade integrity verification
 │   ├── verify-upgrade.sh            # upgrade path verification
@@ -246,6 +247,9 @@ shared DerivedData cache, avoiding redundant compilation:
 # WidgetKit wiring check
 ./scripts/verify.sh widgetkit
 
+# Swift formatting check (rewrites in place without --check)
+./scripts/verify.sh format --check
+
 # Activity timeline logic check
 ./scripts/verify-activity-timeline.sh
 ```
@@ -259,6 +263,25 @@ Override defaults via environment:
 ```sh
 DERIVED_DATA_PATH=/tmp/devpulse-custom BUILD_TIMEOUT=600 ./scripts/verify.sh final
 ```
+
+### Formatting
+
+Swift sources are formatted with `swift-format` (shipped with Xcode) using the
+checked-in `.swift-format` configuration. `scripts/format.sh` is the only
+supported entry point; `scripts/verify.sh format --check` delegates to it.
+
+```sh
+./scripts/format.sh                 # rewrite sources in place
+./scripts/format.sh --check         # validate only (exit 1 on drift)
+./scripts/format.sh --version       # print tool + pinned version and file count
+```
+
+The script pins the `swift-format` version string that produced the committed
+formatting (`PINNED_SWIFT_FORMAT_VERSION`). A mismatching toolchain prints a
+loud warning; `DEVPULSE_SWIFT_FORMAT_VERSION_STRICT=1` turns it into a hard
+failure (what CI runs), and `format` refuses to rewrite sources with an
+unpinned tool unless `DEVPULSE_SWIFT_FORMAT_ALLOW_VERSION_MISMATCH=1` is set.
+See `docs/formatting.md` for the version-coupling rules.
 
 ### Raw xcodebuild commands (for CI or advanced workflows)
 
@@ -367,6 +390,7 @@ timeout 600 xcodebuild … test-without-building
 - 优先使用 `build-for-testing` 配合 `test-without-building`，避免测试阶段重新构建。
 - 测试超时时必须保留失败日志，并判断是测试卡死、模拟器问题还是单纯耗时过长。
 - 不得仅通过延长超时时间掩盖重复编译或测试进程不退出的问题。
+- 提交前运行 `./scripts/format.sh --check`；不要手工调整缩进或用其它格式化工具覆盖 `swift-format` 的结果。
 
 ## Project Configuration
 

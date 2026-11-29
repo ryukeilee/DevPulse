@@ -25,7 +25,7 @@ Preserve these boundaries unless the task explicitly changes product scope:
 - `project.yml`: XcodeGen project definition
 - `DevPulseNative.xcodeproj/`: checked-in Xcode project and shared schemes
 
-Repository-root `scripts/` provides the unified verification entry points (`verify.sh`, `verify-widgetkit.sh`, `verify-activity-timeline.sh`, `install-and-self-check.sh`); see the Build and Test section below. Do not cite or depend on helpers that do not exist.
+Repository-root `scripts/` provides the unified verification entry points (`verify.sh`, `format.sh`, `verify-widgetkit.sh`, `verify-activity-timeline.sh`, `install-and-self-check.sh`); see the Build and Test section below. Do not cite or depend on helpers that do not exist.
 
 ## Project Configuration
 
@@ -65,7 +65,26 @@ Bundle identifiers, App Group wiring, signing settings, entitlements, deployment
 
 # WidgetKit wiring check
 ../scripts/verify.sh widgetkit
+
+# Swift formatting check (rewrites in place without --check)
+../scripts/verify.sh format --check
 ```
+
+### Formatting
+
+Swift sources use the repository-root `.swift-format` configuration and the
+`../scripts/format.sh` entry point. Never hand-edit indentation expecting the
+checker to accept it, and do not run another formatter over these sources.
+
+```sh
+../scripts/format.sh              # rewrite in place
+../scripts/format.sh --check      # validate only
+../scripts/format.sh --version    # tool + pinned version
+```
+
+The script pins the `swift-format` version string that produced the committed
+formatting; a mismatch warns loudly, and `DEVPULSE_SWIFT_FORMAT_VERSION_STRICT=1`
+(CI) makes it a hard failure. See the repository-root `docs/formatting.md`.
 
 ### Build-for-testing (compile once)
 
@@ -165,6 +184,7 @@ modify app logic, identifiers, or entitlements merely to bypass local signing st
 - 优先使用 `build-for-testing` 配合 `test-without-building`，避免测试阶段重新构建。
 - 测试超时时必须保留失败日志，并判断是测试卡死、模拟器问题还是单纯耗时过长。
 - 不得仅通过延长超时时间掩盖重复编译或测试进程不退出的问题。
+- 提交前运行 `../scripts/format.sh --check`；格式化改动必须是纯空白 diff。
 
 ## Change Discipline
 

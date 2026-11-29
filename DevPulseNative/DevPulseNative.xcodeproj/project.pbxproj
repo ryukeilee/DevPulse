@@ -557,7 +557,6 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = D934B139AF555D82177EADFA /* Build configuration list for PBXNativeTarget "DevPulse" */;
 			buildPhases = (
-				8FB508113382A83F739C17DD /* SwiftLint (optional) */,
 				4486684B11364351AA809673 /* Sources */,
 				5E9F0A4790B3AEA4184362A8 /* Resources */,
 				651953AEA1CED6C387BCF9AC /* Frameworks */,
@@ -650,28 +649,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
-
-/* Begin PBXShellScriptBuildPhase section */
-		8FB508113382A83F739C17DD /* SwiftLint (optional) */ = {
-			isa = PBXShellScriptBuildPhase;
-			alwaysOutOfDate = 1;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-			);
-			name = "SwiftLint (optional)";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "if which swiftlint >/dev/null; then\n  swiftlint --quiet || true\nfi\n";
-		};
-/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		19890AA342BA6101A8A4FAF6 /* Sources */ = {

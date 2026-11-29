@@ -13,6 +13,8 @@ set -euo pipefail
 #   ./scripts/verify.sh test [TestClass ...]      # Run tests (pre-built bundle)
 #   ./scripts/verify.sh final                    # Build + full test suite
 #   ./scripts/verify.sh widgetkit                # WidgetKit wiring check
+#   ./scripts/verify.sh format [--check|--version]
+#                                                # Swift formatting (delegates to format.sh)
 #
 # Examples:
 #   ./scripts/verify.sh test DevPulseTests/ActivityEventTests
@@ -329,6 +331,10 @@ case "${1:-help}" in
     widgetkit)
         exec "$ROOT_DIR/scripts/verify-widgetkit.sh"
         ;;
+    format)
+        shift
+        exec "$ROOT_DIR/scripts/format.sh" "$@"
+        ;;
     help|-h|--help)
         cat >&2 <<'HELP'
 Usage: ./scripts/verify.sh <command> [options]
@@ -345,6 +351,9 @@ Commands:
                            test DevPulseTests/CommitReadinessEngineTests
   final                  Full acceptance gate: build + full test suite.
   widgetkit              WidgetKit wiring check (delegates to verify-widgetkit.sh).
+  format [options]       Swift formatting check or rewrite (delegates to
+                         format.sh). Pass --check to validate only; the
+                         default rewrites sources in place.
 
 Environment:
   DERIVED_DATA_PATH      Shared DerivedData path  (default: /tmp/devpulse-build)
@@ -381,7 +390,7 @@ HELP
         ;;
     *)
         echo "Unknown command: $1" >&2
-        echo "Usage: $0 {build|test|final|widgetkit|help}" >&2
+        echo "Usage: $0 {build|test|final|widgetkit|format|help}" >&2
         exit 2
         ;;
 esac
