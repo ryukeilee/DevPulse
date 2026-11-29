@@ -87,3 +87,6 @@ pi-session-*.html
 
 # Pi project-local packages (if using pi install -l)
 .pi/npm/
+
+# CI scratch paths
+.ci-derived-data/

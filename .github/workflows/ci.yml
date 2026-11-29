@@ -9,8 +9,11 @@ name: macOS CI
 #
 # Context note: `jobs.<job_id>.env` cannot read `runner`, so anything derived
 # from the runner (TMPDIR below) is set per step. A rejected expression here
-# fails the whole workflow with zero jobs, which is why the actionlint step
-# runs first.
+# does not fail a step - it fails the whole workflow at parse time, producing a
+# run with zero jobs, no check-run and no logs, which no step inside this file
+# can observe. The guard for that class is outside the workflow: watch that the
+# run reports a check (or make this job a required check), because a missing
+# check is the only visible symptom.
 
 on:
   push:
@@ -56,23 +59,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
-      # A malformed expression is not a YAML error and not a shell error, so
-      # neither `bash -n` nor a YAML parser catches it - only the workflow
-      # schema does. Lint first so such a mistake cannot silently disable every
-      # step below it. The install is best effort; the lint itself is fatal.
-      - name: Lint workflow (actionlint)
-        run: |
-          set -euo pipefail
-          if ! command -v actionlint >/dev/null 2>&1; then
-            if ! brew install actionlint; then
-              echo '::warning title=actionlint unavailable::skipping workflow lint'
-              exit 0
-            fi
-          fi
-          # Schema/expression checks only: shellcheck integration would flag
-          # unrelated shell style in the existing scripts.
-          actionlint -shellcheck= .github/workflows/ci.yml
 
       - name: Report toolchain
         run: |
@@ -204,12 +190,18 @@ jobs:
           restore-keys: |
             deriveddata-${{ runner.os }}-${{ runner.arch }}-
 
-      # verify.sh keeps its plain-text logs only when a run fails or times out
-      # (a passing run deletes them), so this only runs then. `cancelled()`
-      # covers a job-level timeout, which `failure()` alone would miss. The
-      # globs are the two verify.sh log names only: the same TMPDIR also holds
-      # the throwaway App Group container and a temporary profile file, which
-      # must not be uploaded.
+      # These logs only exist on a failed or killed run: verify.sh deletes them
+      # on success, and verify-widgetkit.sh removes its own before exiting 1.
+      # `cancelled()` is a best-effort attempt to also catch a job-level
+      # timeout, which `failure()` alone would miss (the 75 min budget sits
+      # above verify.sh's own 900s/1800s watchdogs, so that path is a fallback
+      # and is not locally verifiable). The globs are exactly the verify.sh and
+      # verify-widgetkit.sh log names: the same TMPDIR also holds the throwaway
+      # App Group container, a temporary profile file and the activity-timeline
+      # log, which must not be uploaded. `if-no-files-found` stays at its
+      # default (`warn`) on purpose: when a run fails before verification there
+      # is nothing to upload, and a warning on an already-red run is more
+      # useful than silence.
       - name: Upload verify logs
         if: failure() || cancelled()
         continue-on-error: true
