@@ -30,6 +30,15 @@ struct BuildConfigConsistencyTests {
         )
     }
 
+    @Test("App is a regular window app, not a menu-bar agent")
+    func windowAppActivationPolicy() {
+        let info = Bundle.main.infoDictionary ?? [:]
+        #expect(
+            info["LSUIElement"] == nil,
+            "LSUIElement must stay absent: DevPulse is a Dock-visible window app"
+        )
+    }
+
     @Test("AppGroupStore constants match expected values")
     func appGroupConstants() {
         #expect(AppGroupStore.appGroupIdentifier == "group.local.devpulse")
