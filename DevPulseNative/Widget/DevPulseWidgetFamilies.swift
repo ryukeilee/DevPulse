@@ -68,7 +68,7 @@ struct SmallGlanceWidgetView: View {
             )
         case .failed(let reason):
             shortState(
-                title: String(localized: "Read failures"),
+                title: String(localized: "Read failed"),
                 detail: reason + String(localized: " · Check Settings and retry"),
                 icon: "exclamationmark.triangle.fill"
             )
@@ -190,7 +190,7 @@ struct MediumGlanceWidgetView: View {
             )
         case .failed(let reason):
             shortState(
-                title: String(localized: "Read failures"),
+                title: String(localized: "Read failed"),
                 detail: reason + String(localized: " · Check Settings and retry"),
                 icon: "exclamationmark.triangle.fill"
             )
@@ -322,7 +322,7 @@ struct LargeGlanceWidgetView: View {
             )
         case .failed(let reason):
             shortState(
-                title: String(localized: "Read failures"),
+                title: String(localized: "Read failed"),
                 detail: reason + String(localized: " · Check Settings and retry"),
                 icon: "exclamationmark.triangle.fill"
             )

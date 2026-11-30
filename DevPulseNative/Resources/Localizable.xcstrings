@@ -6943,6 +6943,23 @@
         }
       }
     },
+    "Read failed": {
+      "comment": "Widget state title for a failed snapshot read. The metric row that counts read failures keeps the separate key \"Read failures\" (zh-Hans 读取失败).",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read failed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "读取失败"
+          }
+        }
+      }
+    },
     "Read failures": {
       "localizations": {
         "en": {
@@ -7380,6 +7397,7 @@
       }
     },
     "Repositories": {
+      "comment": "Dual use: the shell tab title (a plain noun) and two metric rows whose count is a separate value (settings diagnostics history, diagnostic run detail). The previous zh-Hans value 仓库数 read as a count label and was wrong as a tab title, so it is now the noun 仓库; both metric rows still read correctly because the number stands beside it.",
       "localizations": {
         "en": {
           "stringUnit": {
