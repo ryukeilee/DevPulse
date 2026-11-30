@@ -315,7 +315,7 @@ struct WorkspaceDetailView: View {
             Text("\(aggregation.conflictCount) repositories have conflicts:")
                 .font(.callout.weight(.medium))
                 .foregroundStyle(.red)
-            Text(aggregation.conflictRepositoryNames.joined(separator: "、"))
+            Text(aggregation.conflictRepositoryNames.joined(separator: String(localized: ", ")))
                 .font(.callout)
                 .lineLimit(1)
             Spacer()

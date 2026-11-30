@@ -1,70 +1,6 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "%1$@ · %2$lld repositories": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ · %2$lld repositories"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ · %2$lld 个仓库"
-          }
-        }
-      }
-    },
-    "%1$lld files · %2$lld modules": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld files · %2$lld modules"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld 文件 · %2$lld 模块"
-          }
-        }
-      }
-    },
-    "%1$lld repositories · %2$@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld repositories · %2$@"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld 个仓库 · %2$@"
-          }
-        }
-      }
-    },
-    "%1$lld repositories · %2$lld changes · %3$lld modules": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld repositories · %2$lld changes · %3$lld modules"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld 仓库 · %2$lld 变更 · %3$lld 模块"
-          }
-        }
-      }
-    },
     "%@ (Split)": {
       "localizations": {
         "en": {
@@ -94,6 +30,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ · %@"
+          }
+        }
+      }
+    },
+    "%@ · %lld repositories": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %lld repositories"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %lld 个仓库"
           }
         }
       }
@@ -190,6 +142,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld 文件"
+          }
+        }
+      }
+    },
+    "%lld files · %lld modules": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld files · %lld modules"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 文件 · %lld 模块"
           }
         }
       }
@@ -322,6 +290,38 @@
         }
       }
     },
+    "%lld repositories · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld repositories · %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 个仓库 · %@"
+          }
+        }
+      }
+    },
+    "%lld repositories · %lld changes · %lld modules": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld repositories · %lld changes · %lld modules"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 仓库 · %lld 变更 · %lld 模块"
+          }
+        }
+      }
+    },
     "%lld repositories · all clean": {
       "localizations": {
         "en": {
@@ -398,6 +398,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld 个状态待确认"
+          }
+        }
+      }
+    },
+    ", ": {
+      "comment": "Separator joining a list of repository names inside one sentence.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ", "
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "、"
           }
         }
       }
@@ -4450,18 +4467,18 @@
         }
       }
     },
-    "Restore %1$lld entries and skip %2$lld. Current data will be overwritten.": {
+    "Restore %lld entries and skip %lld. Current data will be overwritten.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Restore %1$lld entries and skip %2$lld. Current data will be overwritten."
+            "value": "Restore %lld entries and skip %lld. Current data will be overwritten."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "将恢复 %1$lld 项数据，跳过 %2$lld 项。当前数据将被覆盖。"
+            "value": "将恢复 %lld 项数据，跳过 %lld 项。当前数据将被覆盖。"
           }
         }
       }
@@ -4562,18 +4579,18 @@
         }
       }
     },
-    "Restored %1$lld/%2$lld entries.": {
+    "Restored %lld/%lld entries.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Restored %1$lld/%2$lld entries."
+            "value": "Restored %lld/%lld entries."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "已恢复 %1$lld/%2$lld 项数据。"
+            "value": "已恢复 %lld/%lld 项数据。"
           }
         }
       }
@@ -5106,18 +5123,18 @@
         }
       }
     },
-    "Source device: %1$@ → current device: %2$@": {
+    "Source device: %@ → current device: %@": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Source device: %1$@ → current device: %2$@"
+            "value": "Source device: %@ → current device: %@"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "来源设备：%1$@ → 当前设备：%2$@"
+            "value": "来源设备：%@ → 当前设备：%@"
           }
         }
       }
