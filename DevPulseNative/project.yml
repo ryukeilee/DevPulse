@@ -7,7 +7,10 @@ options:
   generateEmptyDirectories: true
   developmentLanguage: en
   # 修正 XcodeGen 2.46.0 将嵌套 target attributes 序列化为字符串的问题。
-  postGenCommand: bash ../scripts/ensure-app-groups-capability.sh
+  # 第二个钩子把 catalog 声明的语言写进 knownRegions：XcodeGen 2.49 只从
+  # .lproj 变体组推断区域，不会读取 .xcstrings 内的语言，否则工程会声称
+  # 自己只有英文本地化。
+  postGenCommand: bash ../scripts/ensure-app-groups-capability.sh && bash ../scripts/localize.sh regions
 
 settings:
   base:
@@ -23,8 +26,14 @@ targets:
       - path: Core
       - path: Utilities
       - path: Assets.xcassets
+      # String catalog shared by app and widget; see docs/localization.md.
+      - path: Resources/Localizable.xcstrings
     settings:
       base:
+        # Localization pipeline: emit source strings for catalog extraction and
+        # prefer .xcstrings over legacy .strings/.stringsdict.
+        SWIFT_EMIT_LOC_STRINGS: "YES"
+        LOCALIZATION_PREFERS_STRING_CATALOGS: "YES"
         INFOPLIST_FILE: App/Info.plist
         PRODUCT_BUNDLE_IDENTIFIER: local.devpulse.app
         PRODUCT_NAME: DevPulse
@@ -71,8 +80,13 @@ targets:
       - path: Core/PendingItem.swift
       - path: Core/SharedSnapshotStore.swift
       - path: Utilities/DateFormatting.swift
+      # Same catalog as the app target: the widget owns 79 user-facing strings
+      # that a later slice migrates into these keys.
+      - path: Resources/Localizable.xcstrings
     settings:
       base:
+        SWIFT_EMIT_LOC_STRINGS: "YES"
+        LOCALIZATION_PREFERS_STRING_CATALOGS: "YES"
         INFOPLIST_FILE: Widget/Info.plist
         PRODUCT_BUNDLE_IDENTIFIER: local.devpulse.app.widget
         PRODUCT_NAME: DevPulseWidgetExtension

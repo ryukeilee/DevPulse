@@ -9,6 +9,10 @@
 - [main-test-baseline.md](main-test-baseline.md)：某一 `main` 提交在指定机器上的既有测试失败集合，用于区分历史失败与性能改动引入的新失败。
 - [developer-feedback-cycle.md](developer-feedback-cycle.md)：`verify.sh build` + `test` 复用同一 DerivedData 的日常迭代方式，以及重复定向测试启动的测量。
 
+## 本地化
+
+- [localization.md](localization.md)：字符串目录（`Localizable.xcstrings`）的键命名规范、`zh-Hans` 逐字保留原则、`scripts/localize.sh` 的三道门禁（catalog 结构 / 工程接线 / 中文裸字面量棘轮），以及 App+Widget 951 条与 Core 1153 条文案的后续迁移路径。
+
 ## 故障排查
 
 - [widgetkit-troubleshooting.md](widgetkit-troubleshooting.md)：WidgetKit 扩展、App Group 与签名相关的常见本地调试问题，以及 `scripts/verify-widgetkit.sh` 的检查项。
