@@ -1,6 +1,57 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    " · Check Settings and retry": {
+      "comment": "detail suffix appended to reason, starts with the ' · ' separator",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · Check Settings and retry"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · 检查 Settings 后重试"
+          }
+        }
+      }
+    },
+    " · Tap Rescan Now to refresh again": {
+      "comment": "detail suffix appended to reason, starts with the ' · ' separator",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · Tap Rescan Now to refresh again"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · 点按 Rescan Now 重新刷新"
+          }
+        }
+      }
+    },
+    " · Tap Rescan to confirm again": {
+      "comment": "detail suffix appended to reason, starts with the ' · ' separator",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · Tap Rescan to confirm again"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · 点按 Rescan 重新确认"
+          }
+        }
+      }
+    },
     "%@ %@": {
       "comment": "A metadata label and its value joined by a space.",
       "localizations": {
@@ -213,6 +264,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld 次取消"
+          }
+        }
+      }
+    },
+    "%lld changed": {
+      "comment": "smallChangeLabel, current; Int count",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld changed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld改"
+          }
+        }
+      }
+    },
+    "%lld changed files": {
+      "comment": "widgetChangeCountLabel plural; Int count",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld changed files"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 处改动"
           }
         }
       }
@@ -878,6 +963,40 @@
         }
       }
     },
+    "1 changed file": {
+      "comment": "widgetChangeCountLabel singular",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 changed file"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 处改动"
+          }
+        }
+      }
+    },
+    "99+ changed": {
+      "comment": "smallChangeLabel, current + >99 files",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "99+ changed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "99+改"
+          }
+        }
+      }
+    },
     "Acknowledge": {
       "localizations": {
         "en": {
@@ -922,6 +1041,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "活跃"
+          }
+        }
+      }
+    },
+    "Active %@": {
+      "comment": "activityLabel; DateFormatting.relativeTime returns String",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "活跃 %@"
           }
         }
       }
@@ -1745,6 +1881,23 @@
         }
       }
     },
+    "Changes unknown": {
+      "comment": "smallChangeLabel, .unknown data source",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changes unknown"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "改动未知"
+          }
+        }
+      }
+    },
     "Changes: %lld files": {
       "localizations": {
         "en": {
@@ -1757,6 +1910,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "变更: %lld 文件"
+          }
+        }
+      }
+    },
+    "Check that the app and widget use the same Team / App Group, then open Diagnostics": {
+      "comment": "widgetDetail, .appGroupUnavailable; 'App'/'Widget' capitalized as product nouns",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check that the app and widget use the same Team / App Group, then open Diagnostics"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "检查 App 与 Widget 是否使用同一 Team / App Group，然后打开 Diagnostics"
           }
         }
       }
@@ -1789,6 +1959,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "请检查扫描目录或权限后重新刷新。"
+          }
+        }
+      }
+    },
+    "Check the scan directories, then refresh": {
+      "comment": "small family empty-state detail",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check the scan directories, then refresh"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "检查扫描目录后重新刷新"
           }
         }
       }
@@ -2595,6 +2782,40 @@
         }
       }
     },
+    "Data OK": {
+      "comment": "freshnessState reason when no trustAssessment",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data OK"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "数据正常"
+          }
+        }
+      }
+    },
+    "Data comes from a backup or migration": {
+      "comment": "footerText, .degraded",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data comes from a backup or migration"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "数据来自备份或迁移"
+          }
+        }
+      }
+    },
     "Data consistent": {
       "localizations": {
         "en": {
@@ -2627,6 +2848,23 @@
         }
       }
     },
+    "Data needs refresh": {
+      "comment": "footerText, .stale",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data needs refresh"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "数据需要刷新"
+          }
+        }
+      }
+    },
     "Data source: %@. %@": {
       "localizations": {
         "en": {
@@ -2639,6 +2877,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "数据来源：%@。%@"
+          }
+        }
+      }
+    },
+    "Data stale": {
+      "comment": "small family .stale title",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data stale"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "数据过期"
           }
         }
       }
@@ -3282,6 +3537,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "共享数据读取失败。"
+          }
+        }
+      }
+    },
+    "Failed to read shared snapshot": {
+      "comment": "small family .loadFailed fallback title",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failed to read shared snapshot"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共享快照读取失败"
           }
         }
       }
@@ -4040,6 +4312,74 @@
         }
       }
     },
+    "Last %lld changed": {
+      "comment": "smallChangeLabel, lastSuccessful; Int count",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last %lld changed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上次 %lld改"
+          }
+        }
+      }
+    },
+    "Last %lld changed files": {
+      "comment": "widgetChangeCountLabel lastSuccessful plural; Int count",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last %lld changed files"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上次 %lld 处改动"
+          }
+        }
+      }
+    },
+    "Last 1 changed file": {
+      "comment": "widgetChangeCountLabel lastSuccessful singular",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last 1 changed file"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上次 1 处改动"
+          }
+        }
+      }
+    },
+    "Last 99+ changed": {
+      "comment": "smallChangeLabel, lastSuccessful + >99 files",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last 99+ changed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上次 99+改"
+          }
+        }
+      }
+    },
     "Last Hour": {
       "comment": "TimeFilter.lastHour，分段控件宽度有限，用短表述",
       "localizations": {
@@ -4053,6 +4393,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "近 1 小时"
+          }
+        }
+      }
+    },
+    "Last attempt %@": {
+      "comment": "activityLabel, .unknown data source",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last attempt %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上次尝试 %@"
           }
         }
       }
@@ -4185,6 +4542,91 @@
         }
       }
     },
+    "Last reload: %@": {
+      "comment": "footerText, .snapshotMissing; nested value is a String",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last reload: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近刷新: %@"
+          }
+        }
+      }
+    },
+    "Last reload: shared container unavailable": {
+      "comment": "footerText, .appGroupUnavailable",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last reload: shared container unavailable"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近刷新: 共享容器不可用"
+          }
+        }
+      }
+    },
+    "Last reload: snapshot decode failed": {
+      "comment": "footerText, .decodeFailed",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last reload: snapshot decode failed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近刷新: snapshot 解码失败"
+          }
+        }
+      }
+    },
+    "Last reload: snapshot read failed": {
+      "comment": "footerText, .readFailed",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last reload: snapshot read failed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近刷新: snapshot 读取失败"
+          }
+        }
+      }
+    },
+    "Last reload: snapshot version mismatch": {
+      "comment": "footerText, .schemaMismatch",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last reload: snapshot version mismatch"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近刷新: snapshot 版本不匹配"
+          }
+        }
+      }
+    },
     "Last scan %@": {
       "localizations": {
         "en": {
@@ -4213,6 +4655,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "最近扫描完成"
+          }
+        }
+      }
+    },
+    "Last success %@": {
+      "comment": "activityLabel; DateFormatting.relativeTime returns String",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last success %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上次成功 %@"
+          }
+        }
+      }
+    },
+    "Last success time unknown": {
+      "comment": "activityLabel fallback",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last success time unknown"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上次成功时间未知"
           }
         }
       }
@@ -5435,6 +5911,23 @@
         }
       }
     },
+    "No repositories found": {
+      "comment": "small family empty-state title",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No repositories found"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有找到仓库"
+          }
+        }
+      }
+    },
     "No repositories in this workspace yet": {
       "localizations": {
         "en": {
@@ -5880,6 +6373,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "仅显示 Git 元数据中的文件名，不读取文件内容"
+          }
+        }
+      }
+    },
+    "Open DevPulse to check diagnostics": {
+      "comment": "footerText, .loadFailed fallback",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open DevPulse to check diagnostics"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 DevPulse 查看诊断"
+          }
+        }
+      }
+    },
+    "Open DevPulse to refresh": {
+      "comment": "footerText, .noSnapshot",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open DevPulse to refresh"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 DevPulse 执行刷新"
+          }
+        }
+      }
+    },
+    "Open Diagnostics to check the snapshot path, permissions and shared container": {
+      "comment": "widgetDetail, .readFailed",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Diagnostics to check the snapshot path, permissions and shared container"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 Diagnostics 检查 snapshot 路径、权限和共享容器状态"
           }
         }
       }
@@ -6382,6 +6926,23 @@
         }
       }
     },
+    "Read degraded": {
+      "comment": "small family .degraded title",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read degraded"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "读取降级"
+          }
+        }
+      }
+    },
     "Read failures": {
       "localizations": {
         "en": {
@@ -6430,6 +6991,23 @@
         }
       }
     },
+    "Reading shared snapshot": {
+      "comment": "accessory/inline family loading state",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading shared snapshot"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在读取共享快照"
+          }
+        }
+      }
+    },
     "Ready": {
       "localizations": {
         "en": {
@@ -6442,6 +7020,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "就绪"
+          }
+        }
+      }
+    },
+    "Rebuild the app and widget, then run Refresh Data": {
+      "comment": "widgetDetail, .schemaMismatch",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rebuild the app and widget, then run Refresh Data"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新构建 App 与 Widget 后，再执行 Refresh Data"
           }
         }
       }
@@ -6586,6 +7181,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "刷新可信度"
+          }
+        }
+      }
+    },
+    "Refreshing": {
+      "comment": "small family .refreshing title",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refreshing"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刷新中"
           }
         }
       }
@@ -7382,6 +7994,23 @@
         }
       }
     },
+    "Run Refresh Data in DevPulse to rewrite the shared snapshot": {
+      "comment": "widgetDetail, .decodeFailed",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run Refresh Data in DevPulse to rewrite the shared snapshot"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 DevPulse 执行 Refresh Data，重写共享 snapshot"
+          }
+        }
+      }
+    },
     "Run a scan to establish the repository baseline; afterwards only commit, change, branch, sync, conflict or read-state changes create records.": {
       "localizations": {
         "en": {
@@ -7490,6 +8119,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "扫描状态未知"
+          }
+        }
+      }
+    },
+    "Scanned %@": {
+      "comment": "activityLabel; DateFormatting.relativeTime returns String",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scanned %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "扫描 %@"
           }
         }
       }
@@ -7638,6 +8284,23 @@
         }
       }
     },
+    "See your local Git repositories at a glance.": {
+      "comment": "Widget gallery description (.description)",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See your local Git repositories at a glance."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一眼查看本地 Git 仓库状态。"
+          }
+        }
+      }
+    },
     "Select the repositories to move out:": {
       "localizations": {
         "en": {
@@ -7751,6 +8414,23 @@
         }
       }
     },
+    "Shared container unavailable": {
+      "comment": "widgetTitle, .appGroupUnavailable",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shared container unavailable"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共享容器不可用"
+          }
+        }
+      }
+    },
     "Shared pipeline": {
       "localizations": {
         "en": {
@@ -7779,6 +8459,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "共享读回"
+          }
+        }
+      }
+    },
+    "Shared snapshot is corrupted": {
+      "comment": "widgetTitle, .decodeFailed",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shared snapshot is corrupted"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共享快照损坏"
           }
         }
       }
@@ -8067,6 +8764,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "快照不可读"
+          }
+        }
+      }
+    },
+    "Snapshot version mismatch": {
+      "comment": "widgetTitle, .schemaMismatch",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snapshot version mismatch"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "快照版本不匹配"
           }
         }
       }
@@ -9820,6 +10534,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "查看完整趋势"
+          }
+        }
+      }
+    },
+    "Waiting for data": {
+      "comment": "footerText, .placeholder",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for data"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等待数据"
           }
         }
       }

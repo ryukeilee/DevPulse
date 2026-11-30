@@ -60,7 +60,7 @@ struct DevPulseWidget: Widget {
             DevPulseWidgetEntryView(entry: entry)
         }
         .configurationDisplayName("DevPulse")
-        .description("一眼查看本地 Git 仓库状态。")
+        .description("See your local Git repositories at a glance.")
         .containerBackgroundRemovable(false)
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
     }
