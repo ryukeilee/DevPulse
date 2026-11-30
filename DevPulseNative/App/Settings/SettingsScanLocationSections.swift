@@ -110,7 +110,7 @@ extension SettingsView {
         .settingsSectionSurface()
     }
 
-    // MARK: - Repository scan scope
+    // MARK: - Scan directory actions
 
     private func chooseDirectory() {
         let panel = NSOpenPanel()

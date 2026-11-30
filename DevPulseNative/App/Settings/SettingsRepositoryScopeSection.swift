@@ -1,6 +1,8 @@
 import SwiftUI
 
 extension SettingsView {
+    // MARK: - Repository scan scope
+
     var repositoryScanScopeSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             settingsSectionHeader(
@@ -139,6 +141,4 @@ extension SettingsView {
         .padding(.horizontal, 10)
         .padding(.vertical, 8)
     }
-
-    // MARK: - Launch At Login
 }

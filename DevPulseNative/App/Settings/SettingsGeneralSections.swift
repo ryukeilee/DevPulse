@@ -1,6 +1,8 @@
 import SwiftUI
 
 extension SettingsView {
+    // MARK: - Launch At Login
+
     var launchAtLoginSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             settingsSectionHeader(
@@ -123,7 +125,7 @@ extension SettingsView {
         .settingsSectionSurface()
     }
 
-    // MARK: - Diagnostics
+    // MARK: - Launch at login status
 
     private var launchAtLoginSeverity: DiagnosticsSeverity {
         switch launchAtLoginController.diagnostics.severity {

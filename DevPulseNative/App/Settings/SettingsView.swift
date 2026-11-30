@@ -1,4 +1,3 @@
-import AppKit
 import SwiftUI
 
 struct SettingsView: View {
@@ -51,6 +50,4 @@ struct SettingsView: View {
         }
         self.scrollTarget = nil
     }
-
-    // MARK: - Default scan locations
 }

@@ -1,6 +1,8 @@
 import SwiftUI
 
 extension SettingsView {
+    // MARK: - Diagnostics
+
     var diagnosticsSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top, spacing: 12) {
