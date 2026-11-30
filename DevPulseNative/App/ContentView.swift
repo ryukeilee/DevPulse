@@ -174,7 +174,7 @@ private struct AppSectionBar: View {
                 )
                 sectionButton(
                     tab: .pending,
-                    title: String(localized: "Wrap-up"),
+                    title: "Wrap-up",
                     systemImage: "tray.full"
                 )
                 sectionButton(
@@ -205,7 +205,10 @@ private struct AppSectionBar: View {
         .padding(.vertical, 8)
     }
 
-    private func sectionButton(tab: AppTab, title: String, systemImage: String) -> some View {
+    /// The tab titles are catalog keys rather than `String` values: a plain
+    /// `String` argument reaches `Label` and `help` as verbatim text, so the
+    /// title would never be looked up in `Localizable.xcstrings`.
+    private func sectionButton(tab: AppTab, title: LocalizedStringKey, systemImage: String) -> some View {
         let isSelected = selection == tab
 
         return Button {

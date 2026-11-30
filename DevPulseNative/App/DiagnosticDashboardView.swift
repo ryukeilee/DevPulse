@@ -9,9 +9,9 @@ enum TimeFilter: String, CaseIterable, Sendable {
 
     var label: String {
         switch self {
-        case .lastHour: return "Last Hour"
-        case .today: return "Today"
-        case .all: return "All"
+        case .lastHour: return String(localized: "Last Hour")
+        case .today: return String(localized: "Today")
+        case .all: return String(localized: "All")
         }
     }
 }
@@ -374,7 +374,7 @@ struct RunDetailView: View {
                         Divider()
 
                         labeledDeltaRow(
-                            label: "Duration",
+                            label: String(localized: "Duration"),
                             value: String(format: "%.2fs", observation.overallElapsed),
                             current: observation.overallElapsed,
                             previous: previousObservation?.overallElapsed,
@@ -383,7 +383,7 @@ struct RunDetailView: View {
                         )
 
                         labeledDeltaRow(
-                            label: "Git Calls",
+                            label: String(localized: "Git Calls"),
                             value: "\(observation.totalGitCalls)",
                             current: Double(observation.totalGitCalls),
                             previous: previousObservation.map { Double($0.totalGitCalls) },
@@ -442,13 +442,13 @@ struct CompareRunsView: View {
     var body: some View {
         HSplitView {
             CompareRunColumn(
-                observation: observation1, label: "Run A",
+                observation: observation1, label: String(localized: "Run A"),
                 other: observation2
             )
             .frame(minWidth: 280, idealWidth: 350)
 
             CompareRunColumn(
-                observation: observation2, label: "Run B",
+                observation: observation2, label: String(localized: "Run B"),
                 other: observation1
             )
             .frame(minWidth: 280, idealWidth: 350)
@@ -478,42 +478,42 @@ private struct CompareRunColumn: View {
                         Divider()
 
                         compareDeltaRow(
-                            label: "Duration",
+                            label: String(localized: "Duration"),
                             value: String(format: "%.2fs", observation.overallElapsed),
                             current: observation.overallElapsed,
                             other: other.overallElapsed
                         )
 
                         compareDeltaRow(
-                            label: "Git Calls",
+                            label: String(localized: "Git Calls"),
                             value: "\(observation.totalGitCalls)",
                             current: Double(observation.totalGitCalls),
                             other: Double(other.totalGitCalls)
                         )
 
                         compareDeltaRow(
-                            label: "Repos",
+                            label: String(localized: "Repos"),
                             value: "\(observation.repositoryCount)",
                             current: Double(observation.repositoryCount),
                             other: Double(other.repositoryCount)
                         )
 
                         compareDeltaRow(
-                            label: "Reused",
+                            label: String(localized: "Reused"),
                             value: "\(observation.reusedSnapshotCount)",
                             current: Double(observation.reusedSnapshotCount),
                             other: Double(other.reusedSnapshotCount)
                         )
 
                         compareDeltaRow(
-                            label: "CPU",
+                            label: String(localized: "CPU"),
                             value: String(format: "%.1fs", observation.totalCPU),
                             current: observation.totalCPU,
                             other: other.totalCPU
                         )
 
                         compareDeltaRow(
-                            label: "Peak Mem",
+                            label: String(localized: "Peak Mem"),
                             value: "\(observation.peakMemoryMB) MB",
                             current: Double(observation.peakMemoryMB),
                             other: Double(other.peakMemoryMB)
