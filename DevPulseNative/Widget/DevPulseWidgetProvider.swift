@@ -150,6 +150,9 @@ struct WidgetEntry: TimelineEntry {
             snapshot: snapshot,
             feed: feed,
             loadState: adjustedLoadState,
+            // 数据已恢复/数据已迁移 are asserted verbatim by DevPulseNativeTests. The
+            // card's detail and footer carry no assertion; they stay Chinese only so a
+            // degraded card is never rendered mixed-language.
             loadFailure: isDegraded
                 ? WidgetLoadFailurePresentation(
                     title: snapshot.persistenceState == .recovered
@@ -201,6 +204,11 @@ extension WidgetEntry {
     }
 
     func freshnessState(at now: Date) -> DataFreshnessState {
+        // 等待首次数据/没有共享快照/正在更新仓库状态 are asserted verbatim by
+        // DevPulseNativeTests, which compiles this file, so they stay literals until
+        // that test boundary moves. The 共享快照读取失败 fallback below stays a literal so
+        // the reason channel is never mixed-language (it feeds the same channel),
+        // while 数据正常 was free to move and now resolves through the catalog.
         switch loadState {
         case .placeholder:
             return .refreshing(reason: "等待首次数据")
@@ -224,7 +232,7 @@ extension WidgetEntry {
         }
 
         guard let ta = trustAssessment else {
-            return .normal(reason: "数据正常")
+            return .normal(reason: String(localized: "Data OK"))
         }
 
         switch ta.state {
@@ -249,21 +257,21 @@ extension WidgetEntry {
     var footerText: String {
         switch loadState {
         case .placeholder:
-            return "等待数据"
+            return String(localized: "Waiting for data")
         case .noSnapshot:
-            return "打开 DevPulse 执行刷新"
+            return String(localized: "Open DevPulse to refresh")
         case .loadFailed:
-            return loadFailure?.footerText ?? "打开 DevPulse 查看诊断"
+            return loadFailure?.footerText ?? String(localized: "Open DevPulse to check diagnostics")
         case .ready:
             switch freshnessState {
             case .normal(let reason):
                 return reason
             case .refreshing:
-                return "刷新中"
+                return String(localized: "Refreshing")
             case .stale:
-                return "数据需要刷新"
+                return String(localized: "Data needs refresh")
             case .degraded:
-                return "数据来自备份或迁移"
+                return String(localized: "Data comes from a backup or migration")
             case .failed(let reason):
                 return reason
             }

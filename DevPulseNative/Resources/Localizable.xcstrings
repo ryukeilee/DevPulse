@@ -1,6 +1,57 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    " · Check Settings and retry": {
+      "comment": "detail suffix appended to reason, starts with the ' · ' separator",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · Check Settings and retry"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · 检查 Settings 后重试"
+          }
+        }
+      }
+    },
+    " · Tap Rescan Now to refresh again": {
+      "comment": "detail suffix appended to reason, starts with the ' · ' separator",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · Tap Rescan Now to refresh again"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · 点按 Rescan Now 重新刷新"
+          }
+        }
+      }
+    },
+    " · Tap Rescan to confirm again": {
+      "comment": "detail suffix appended to reason, starts with the ' · ' separator",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · Tap Rescan to confirm again"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · 点按 Rescan 重新确认"
+          }
+        }
+      }
+    },
     "%@ %@": {
       "comment": "A metadata label and its value joined by a space.",
       "localizations": {
@@ -162,6 +213,91 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld 个备份"
+          }
+        }
+      }
+    },
+    "%lld cached": {
+      "comment": "该数字为 cacheHitCount，故按「缓存命中次数」表述而不是「已缓存」",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld cached"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 次缓存命中"
+          }
+        }
+      }
+    },
+    "%lld calls": {
+      "comment": "阶段调用次数",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld calls"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 次调用"
+          }
+        }
+      }
+    },
+    "%lld cancelled": {
+      "comment": "阶段取消次数",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld cancelled"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 次取消"
+          }
+        }
+      }
+    },
+    "%lld changed": {
+      "comment": "smallChangeLabel, current; Int count",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld changed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld改"
+          }
+        }
+      }
+    },
+    "%lld changed files": {
+      "comment": "widgetChangeCountLabel plural; Int count",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld changed files"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 处改动"
           }
         }
       }
@@ -502,6 +638,40 @@
         }
       }
     },
+    "%lld refresh run(s) recorded": {
+      "comment": "refresh run 统一译作「刷新」，中文无需复数形式",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld refresh run(s) recorded"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已记录 %lld 次刷新"
+          }
+        }
+      }
+    },
+    "%lld repos": {
+      "comment": "行副标题；单位空格对齐既有 '%lld repositories' → '%lld 个仓库'",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld repos"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 个仓库"
+          }
+        }
+      }
+    },
     "%lld repositories": {
       "localizations": {
         "en": {
@@ -630,6 +800,23 @@
         }
       }
     },
+    "%lld timeouts": {
+      "comment": "阶段超时次数",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld timeouts"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 次超时"
+          }
+        }
+      }
+    },
     "%lld times": {
       "localizations": {
         "en": {
@@ -710,6 +897,23 @@
         }
       }
     },
+    "%lldus stall": {
+      "comment": "原串把单位 us 直接粘在数字后；中文改写成「微秒」并保留占位符在前，避免出现 %lldus 这类夹杂写法",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lldus stall"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 微秒主线程停顿"
+          }
+        }
+      }
+    },
     ", ": {
       "comment": "Separator joining a list of repository names inside one sentence. Consumed only by WorkspaceDetailView's conflict alert (joined(separator: String(localized: \", \"))); keep it even though the key looks like stray punctuation.",
       "localizations": {
@@ -759,6 +963,40 @@
         }
       }
     },
+    "1 changed file": {
+      "comment": "widgetChangeCountLabel singular",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 changed file"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 处改动"
+          }
+        }
+      }
+    },
+    "99+ changed": {
+      "comment": "smallChangeLabel, current + >99 files",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "99+ changed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "99+改"
+          }
+        }
+      }
+    },
     "Acknowledge": {
       "localizations": {
         "en": {
@@ -803,6 +1041,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "活跃"
+          }
+        }
+      }
+    },
+    "Active %@": {
+      "comment": "activityLabel; DateFormatting.relativeTime returns String",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "活跃 %@"
           }
         }
       }
@@ -1191,6 +1446,23 @@
         }
       }
     },
+    "Backup": {
+      "comment": "Section bar tab title (AppSectionBar); existing copy already refers to the 备份 tab.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "备份"
+          }
+        }
+      }
+    },
     "Backup failed": {
       "localizations": {
         "en": {
@@ -1399,6 +1671,23 @@
         }
       }
     },
+    "CPU": {
+      "comment": "技术缩写，中英文一致；仍需入库，否则该标签无法进入 catalog",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CPU"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CPU"
+          }
+        }
+      }
+    },
     "Cancel": {
       "localizations": {
         "en": {
@@ -1411,6 +1700,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "取消"
+          }
+        }
+      }
+    },
+    "Cancelled": {
+      "comment": "状态标签",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelled"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已取消"
           }
         }
       }
@@ -1575,6 +1881,23 @@
         }
       }
     },
+    "Changes unknown": {
+      "comment": "smallChangeLabel, .unknown data source",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changes unknown"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "改动未知"
+          }
+        }
+      }
+    },
     "Changes: %lld files": {
       "localizations": {
         "en": {
@@ -1587,6 +1910,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "变更: %lld 文件"
+          }
+        }
+      }
+    },
+    "Check that the app and widget use the same Team / App Group, then open Diagnostics": {
+      "comment": "widgetDetail, .appGroupUnavailable; 'App'/'Widget' capitalized as product nouns",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check that the app and widget use the same Team / App Group, then open Diagnostics"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "检查 App 与 Widget 是否使用同一 Team / App Group，然后打开 Diagnostics"
           }
         }
       }
@@ -1619,6 +1959,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "请检查扫描目录或权限后重新刷新。"
+          }
+        }
+      }
+    },
+    "Check the scan directories, then refresh": {
+      "comment": "small family empty-state detail",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check the scan directories, then refresh"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "检查扫描目录后重新刷新"
           }
         }
       }
@@ -1891,6 +2248,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "立即压缩历史记录"
+          }
+        }
+      }
+    },
+    "Compare": {
+      "comment": "对比模式开关",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compare"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "对比"
+          }
+        }
+      }
+    },
+    "Compare two runs side by side": {
+      "comment": ".help 提示；run 译作「运行」",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compare two runs side by side"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "并排对比两次运行"
           }
         }
       }
@@ -2391,6 +2782,40 @@
         }
       }
     },
+    "Data OK": {
+      "comment": "freshnessState reason when no trustAssessment",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data OK"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "数据正常"
+          }
+        }
+      }
+    },
+    "Data comes from a backup or migration": {
+      "comment": "footerText, .degraded",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data comes from a backup or migration"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "数据来自备份或迁移"
+          }
+        }
+      }
+    },
     "Data consistent": {
       "localizations": {
         "en": {
@@ -2423,6 +2848,23 @@
         }
       }
     },
+    "Data needs refresh": {
+      "comment": "footerText, .stale",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data needs refresh"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "数据需要刷新"
+          }
+        }
+      }
+    },
     "Data source: %@. %@": {
       "localizations": {
         "en": {
@@ -2435,6 +2877,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "数据来源：%@。%@"
+          }
+        }
+      }
+    },
+    "Data stale": {
+      "comment": "small family .stale title",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data stale"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "数据过期"
           }
         }
       }
@@ -2711,6 +3170,23 @@
         }
       }
     },
+    "Diagnostic Dashboard": {
+      "comment": "视图标题",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diagnostic Dashboard"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "诊断仪表盘"
+          }
+        }
+      }
+    },
     "Direct changes (%lld)": {
       "localizations": {
         "en": {
@@ -2727,6 +3203,23 @@
         }
       }
     },
+    "Disk Writes": {
+      "comment": "值为 '%d KB' 拼接串（数据）",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disk Writes"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "磁盘写入"
+          }
+        }
+      }
+    },
     "Documents": {
       "localizations": {
         "en": {
@@ -2739,6 +3232,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "文稿"
+          }
+        }
+      }
+    },
+    "Duration": {
+      "comment": "labeledDeltaRow/compareDeltaRow 的标签参数",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duration"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "耗时"
           }
         }
       }
@@ -3031,6 +3541,23 @@
         }
       }
     },
+    "Failed to read shared snapshot": {
+      "comment": "small family .loadFailed fallback title",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failed to read shared snapshot"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共享快照读取失败"
+          }
+        }
+      }
+    },
     "Failed to read the widget snapshot.": {
       "localizations": {
         "en": {
@@ -3267,6 +3794,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "生成时间"
+          }
+        }
+      }
+    },
+    "Git Calls": {
+      "comment": "标签参数，值为调用计数",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Git Calls"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Git 调用次数"
           }
         }
       }
@@ -3527,6 +4071,23 @@
         }
       }
     },
+    "Impact": {
+      "comment": "Section bar tab title (AppSectionBar); the view it opens is titled 变更影响分析 via the key \"Change impact analysis\".",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impact"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "影响分析"
+          }
+        }
+      }
+    },
     "Import": {
       "localizations": {
         "en": {
@@ -3751,6 +4312,108 @@
         }
       }
     },
+    "Last %lld changed": {
+      "comment": "smallChangeLabel, lastSuccessful; Int count",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last %lld changed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上次 %lld改"
+          }
+        }
+      }
+    },
+    "Last %lld changed files": {
+      "comment": "widgetChangeCountLabel lastSuccessful plural; Int count",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last %lld changed files"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上次 %lld 处改动"
+          }
+        }
+      }
+    },
+    "Last 1 changed file": {
+      "comment": "widgetChangeCountLabel lastSuccessful singular",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last 1 changed file"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上次 1 处改动"
+          }
+        }
+      }
+    },
+    "Last 99+ changed": {
+      "comment": "smallChangeLabel, lastSuccessful + >99 files",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last 99+ changed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上次 99+改"
+          }
+        }
+      }
+    },
+    "Last Hour": {
+      "comment": "TimeFilter.lastHour，分段控件宽度有限，用短表述",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last Hour"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "近 1 小时"
+          }
+        }
+      }
+    },
+    "Last attempt %@": {
+      "comment": "activityLabel, .unknown data source",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last attempt %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上次尝试 %@"
+          }
+        }
+      }
+    },
     "Last compaction duration": {
       "localizations": {
         "en": {
@@ -3879,6 +4542,91 @@
         }
       }
     },
+    "Last reload: %@": {
+      "comment": "footerText, .snapshotMissing; nested value is a String",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last reload: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近刷新: %@"
+          }
+        }
+      }
+    },
+    "Last reload: shared container unavailable": {
+      "comment": "footerText, .appGroupUnavailable",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last reload: shared container unavailable"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近刷新: 共享容器不可用"
+          }
+        }
+      }
+    },
+    "Last reload: snapshot decode failed": {
+      "comment": "footerText, .decodeFailed",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last reload: snapshot decode failed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近刷新: snapshot 解码失败"
+          }
+        }
+      }
+    },
+    "Last reload: snapshot read failed": {
+      "comment": "footerText, .readFailed",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last reload: snapshot read failed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近刷新: snapshot 读取失败"
+          }
+        }
+      }
+    },
+    "Last reload: snapshot version mismatch": {
+      "comment": "footerText, .schemaMismatch",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last reload: snapshot version mismatch"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近刷新: snapshot 版本不匹配"
+          }
+        }
+      }
+    },
     "Last scan %@": {
       "localizations": {
         "en": {
@@ -3907,6 +4655,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "最近扫描完成"
+          }
+        }
+      }
+    },
+    "Last success %@": {
+      "comment": "activityLabel; DateFormatting.relativeTime returns String",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last success %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上次成功 %@"
+          }
+        }
+      }
+    },
+    "Last success time unknown": {
+      "comment": "activityLabel fallback",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last success time unknown"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上次成功时间未知"
           }
         }
       }
@@ -4775,6 +5557,23 @@
         }
       }
     },
+    "No diagnostic data yet. Perform a refresh to collect measurements.": {
+      "comment": "空状态；措辞对齐既有 'No diagnostic events yet.' → '还没有诊断事件。'",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No diagnostic data yet. Perform a refresh to collect measurements."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还没有诊断数据。执行一次刷新即可采集指标。"
+          }
+        }
+      }
+    },
     "No diagnostic events yet.": {
       "localizations": {
         "en": {
@@ -5015,6 +5814,23 @@
         }
       }
     },
+    "No per-repository timing data": {
+      "comment": "空状态",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No per-repository timing data"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂无各仓库耗时数据"
+          }
+        }
+      }
+    },
     "No project needs attention right now.": {
       "localizations": {
         "en": {
@@ -5091,6 +5907,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "没有可用的仓库"
+          }
+        }
+      }
+    },
+    "No repositories found": {
+      "comment": "small family empty-state title",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No repositories found"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有找到仓库"
           }
         }
       }
@@ -5219,6 +6052,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "还没有快照存储明细记录。"
+          }
+        }
+      }
+    },
+    "No stage data available": {
+      "comment": "空状态",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No stage data available"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂无阶段数据"
           }
         }
       }
@@ -5527,6 +6377,57 @@
         }
       }
     },
+    "Open DevPulse to check diagnostics": {
+      "comment": "footerText, .loadFailed fallback",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open DevPulse to check diagnostics"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 DevPulse 查看诊断"
+          }
+        }
+      }
+    },
+    "Open DevPulse to refresh": {
+      "comment": "footerText, .noSnapshot",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open DevPulse to refresh"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 DevPulse 执行刷新"
+          }
+        }
+      }
+    },
+    "Open Diagnostics to check the snapshot path, permissions and shared container": {
+      "comment": "widgetDetail, .readFailed",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Diagnostics to check the snapshot path, permissions and shared container"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 Diagnostics 检查 snapshot 路径、权限和共享容器状态"
+          }
+        }
+      }
+    },
     "Open System Settings": {
       "localizations": {
         "en": {
@@ -5683,6 +6584,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "路径不存在"
+          }
+        }
+      }
+    },
+    "Peak Mem": {
+      "comment": "对比列标签；中文与 'Peak Memory' 同译，宽度足够",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peak Mem"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "峰值内存"
+          }
+        }
+      }
+    },
+    "Peak Memory": {
+      "comment": "值为 '%d MB' 拼接串（数据，不翻译单位）",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peak Memory"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "峰值内存"
           }
         }
       }
@@ -5991,6 +6926,40 @@
         }
       }
     },
+    "Read degraded": {
+      "comment": "small family .degraded title",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read degraded"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "读取降级"
+          }
+        }
+      }
+    },
+    "Read failed": {
+      "comment": "Widget state title for a failed snapshot read. The metric row that counts read failures keeps the separate key \"Read failures\" (zh-Hans 读取失败).",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read failed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "读取失败"
+          }
+        }
+      }
+    },
     "Read failures": {
       "localizations": {
         "en": {
@@ -6039,6 +7008,23 @@
         }
       }
     },
+    "Reading shared snapshot": {
+      "comment": "accessory/inline family loading state",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading shared snapshot"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在读取共享快照"
+          }
+        }
+      }
+    },
     "Ready": {
       "localizations": {
         "en": {
@@ -6051,6 +7037,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "就绪"
+          }
+        }
+      }
+    },
+    "Rebuild the app and widget, then run Refresh Data": {
+      "comment": "widgetDetail, .schemaMismatch",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rebuild the app and widget, then run Refresh Data"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新构建 App 与 Widget 后，再执行 Refresh Data"
           }
         }
       }
@@ -6195,6 +7198,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "刷新可信度"
+          }
+        }
+      }
+    },
+    "Refreshing": {
+      "comment": "small family .refreshing title",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refreshing"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刷新中"
           }
         }
       }
@@ -6359,7 +7379,25 @@
         }
       }
     },
+    "Repos": {
+      "comment": "Compare-runs column label; the English abbreviation exists only for width, so the zh-Hans value is not abbreviated. Shares the noun 仓库 with \"Repositories\" because both appear on the diagnostics page and every use shows the count as a separate value.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repos"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仓库"
+          }
+        }
+      }
+    },
     "Repositories": {
+      "comment": "Dual use: the shell tab title (a plain noun) and two metric rows whose count is a separate value (settings diagnostics history, diagnostic run detail). The previous zh-Hans value 仓库数 read as a count label and was wrong as a tab title, so it is now the noun 仓库; both metric rows still read correctly because the number stands beside it.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -6370,7 +7408,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "仓库数"
+            "value": "仓库"
           }
         }
       }
@@ -6419,6 +7457,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "仓库扫描范围"
+          }
+        }
+      }
+    },
+    "Repository Timing": {
+      "comment": "区块标题",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repository Timing"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仓库耗时"
           }
         }
       }
@@ -6855,6 +7910,125 @@
         }
       }
     },
+    "Reused": {
+      "comment": "对比列标签",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reused"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复用数"
+          }
+        }
+      }
+    },
+    "Reused Snapshots": {
+      "comment": "值为复用快照计数",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reused Snapshots"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复用快照数"
+          }
+        }
+      }
+    },
+    "Run %@...": {
+      "comment": "行标题，%@ 为 runID 前 8 位；中文省略号按 catalog 习惯用单个 …",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run %@..."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "运行 %@…"
+          }
+        }
+      }
+    },
+    "Run A": {
+      "comment": "CompareRunColumn 的 label 参数",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run A"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "运行 A"
+          }
+        }
+      }
+    },
+    "Run B": {
+      "comment": "CompareRunColumn 的 label 参数",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run B"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "运行 B"
+          }
+        }
+      }
+    },
+    "Run ID": {
+      "comment": "详情与对比视图共用同一键",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run ID"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "运行 ID"
+          }
+        }
+      }
+    },
+    "Run Refresh Data in DevPulse to rewrite the shared snapshot": {
+      "comment": "widgetDetail, .decodeFailed",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run Refresh Data in DevPulse to rewrite the shared snapshot"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 DevPulse 执行 Refresh Data，重写共享 snapshot"
+          }
+        }
+      }
+    },
     "Run a scan to establish the repository baseline; afterwards only commit, change, branch, sync, conflict or read-state changes create records.": {
       "localizations": {
         "en": {
@@ -6963,6 +8137,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "扫描状态未知"
+          }
+        }
+      }
+    },
+    "Scanned %@": {
+      "comment": "activityLabel; DateFormatting.relativeTime returns String",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scanned %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "扫描 %@"
           }
         }
       }
@@ -7111,6 +8302,23 @@
         }
       }
     },
+    "See your local Git repositories at a glance.": {
+      "comment": "Widget gallery description (.description)",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See your local Git repositories at a glance."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一眼查看本地 Git 仓库状态。"
+          }
+        }
+      }
+    },
     "Select the repositories to move out:": {
       "localizations": {
         "en": {
@@ -7175,6 +8383,23 @@
         }
       }
     },
+    "Settings": {
+      "comment": "Section bar tab title (AppSectionBar).",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设置"
+          }
+        }
+      }
+    },
     "Severity": {
       "localizations": {
         "en": {
@@ -7207,6 +8432,23 @@
         }
       }
     },
+    "Shared container unavailable": {
+      "comment": "widgetTitle, .appGroupUnavailable",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shared container unavailable"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共享容器不可用"
+          }
+        }
+      }
+    },
     "Shared pipeline": {
       "localizations": {
         "en": {
@@ -7235,6 +8477,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "共享读回"
+          }
+        }
+      }
+    },
+    "Shared snapshot is corrupted": {
+      "comment": "widgetTitle, .decodeFailed",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shared snapshot is corrupted"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共享快照损坏"
           }
         }
       }
@@ -7527,6 +8786,23 @@
         }
       }
     },
+    "Snapshot version mismatch": {
+      "comment": "widgetTitle, .schemaMismatch",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snapshot version mismatch"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "快照版本不匹配"
+          }
+        }
+      }
+    },
     "Snapshot writable": {
       "localizations": {
         "en": {
@@ -7607,6 +8883,23 @@
         }
       }
     },
+    "Source": {
+      "comment": "术语对齐既有 'Source device: %@' → '来源设备：%@'",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Source"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "来源"
+          }
+        }
+      }
+    },
     "Source device: %@ → current device: %@": {
       "localizations": {
         "en": {
@@ -7667,6 +8960,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "拆分工作空间…"
+          }
+        }
+      }
+    },
+    "Stage Spans": {
+      "comment": "对比视图阶段分组标题",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stage Spans"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "阶段耗时"
+          }
+        }
+      }
+    },
+    "Stage Waterfall": {
+      "comment": "瀑布图区块标题",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stage Waterfall"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "阶段瀑布图"
           }
         }
       }
@@ -7763,6 +9090,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "开始恢复"
+          }
+        }
+      }
+    },
+    "Started": {
+      "comment": "值为 ISO8601 时间串；不复用 'Started at %@'（那条是整句）",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Started"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开始时间"
           }
         }
       }
@@ -8729,6 +10073,57 @@
         }
       }
     },
+    "Time Range": {
+      "comment": "Picker 标签（segmented 样式下不显示，但仍是可本地化键）",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time Range"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "时间范围"
+          }
+        }
+      }
+    },
+    "Timed Out": {
+      "comment": "状态标签",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Timed Out"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已超时"
+          }
+        }
+      }
+    },
+    "Today": {
+      "comment": "TimeFilter.today",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今天"
+          }
+        }
+      }
+    },
     "Today vs. the average active day of the last 7 days": {
       "localizations": {
         "en": {
@@ -9157,6 +10552,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "查看完整趋势"
+          }
+        }
+      }
+    },
+    "Waiting for data": {
+      "comment": "footerText, .placeholder",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for data"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等待数据"
           }
         }
       }

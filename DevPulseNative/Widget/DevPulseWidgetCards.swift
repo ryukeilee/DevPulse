@@ -289,12 +289,15 @@ struct WidgetSmallRepositoryFocus: View {
 
     private var smallChangeLabel: String {
         if item.resolvedDataSource == .unknown {
-            return "改动未知"
+            return String(localized: "Changes unknown")
         }
         if item.changedFileCount > 99 {
-            return item.resolvedDataSource == .lastSuccessful ? "上次 99+改" : "99+改"
+            return item.resolvedDataSource == .lastSuccessful
+                ? String(localized: "Last 99+ changed") : String(localized: "99+ changed")
         }
-        return item.resolvedDataSource == .lastSuccessful ? "上次 \(item.changedFileCount)改" : "\(item.changedFileCount)改"
+        return item.resolvedDataSource == .lastSuccessful
+            ? String(localized: "Last \(item.changedFileCount) changed")
+            : String(localized: "\(item.changedFileCount) changed")
     }
 
     private var shortReadinessLabel: String {
@@ -597,11 +600,13 @@ private extension ActivityTimelineItem {
     var widgetChangeCountLabel: String {
         switch resolvedDataSource {
         case .current:
-            return changedFileCount == 1 ? "1 处改动" : "\(changedFileCount) 处改动"
+            return changedFileCount == 1
+                ? String(localized: "1 changed file") : String(localized: "\(changedFileCount) changed files")
         case .lastSuccessful:
-            return changedFileCount == 1 ? "上次 1 处改动" : "上次 \(changedFileCount) 处改动"
+            return changedFileCount == 1
+                ? String(localized: "Last 1 changed file") : String(localized: "Last \(changedFileCount) changed files")
         case .unknown:
-            return "改动未知"
+            return String(localized: "Changes unknown")
         }
     }
 
@@ -609,16 +614,17 @@ private extension ActivityTimelineItem {
         switch resolvedDataSource {
         case .current:
             if let mostRecentActivityTimestamp {
-                return "活跃 \(DateFormatting.relativeTime(from: mostRecentActivityTimestamp))"
+                return String(localized: "Active \(DateFormatting.relativeTime(from: mostRecentActivityTimestamp))")
             }
-            return "扫描 \(DateFormatting.relativeTime(from: lastScannedAt))"
+            return String(localized: "Scanned \(DateFormatting.relativeTime(from: lastScannedAt))")
         case .lastSuccessful:
             if let resolvedLastSuccessfulScanAt {
-                return "上次成功 \(DateFormatting.relativeTime(from: resolvedLastSuccessfulScanAt))"
+                return String(
+                    localized: "Last success \(DateFormatting.relativeTime(from: resolvedLastSuccessfulScanAt))")
             }
-            return "上次成功时间未知"
+            return String(localized: "Last success time unknown")
         case .unknown:
-            return "上次尝试 \(DateFormatting.relativeTime(from: lastScannedAt))"
+            return String(localized: "Last attempt \(DateFormatting.relativeTime(from: lastScannedAt))")
         }
     }
 

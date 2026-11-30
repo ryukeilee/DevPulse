@@ -97,30 +97,31 @@ extension WidgetSnapshotLoadError {
     var widgetTitle: String {
         switch self {
         case .appGroupUnavailable:
-            return "共享容器不可用"
+            return String(localized: "Shared container unavailable")
         case .snapshotMissing:
             return WidgetRefreshCopy.waitingFirstRefreshTitle
         case .readFailed:
-            return "共享快照读取失败"
+            return String(localized: "Failed to read shared snapshot")
         case .decodeFailed:
-            return "共享快照损坏"
+            return String(localized: "Shared snapshot is corrupted")
         case .schemaMismatch:
-            return "快照版本不匹配"
+            return String(localized: "Snapshot version mismatch")
         }
     }
 
     var widgetDetail: String {
         switch self {
         case .appGroupUnavailable:
-            return "检查 App 与 Widget 是否使用同一 Team / App Group，然后打开 Diagnostics"
+            return String(
+                localized: "Check that the app and widget use the same Team / App Group, then open Diagnostics")
         case .snapshotMissing:
             return WidgetRefreshCopy.waitingFirstRefreshDetail
         case .readFailed:
-            return "打开 Diagnostics 检查 snapshot 路径、权限和共享容器状态"
+            return String(localized: "Open Diagnostics to check the snapshot path, permissions and shared container")
         case .decodeFailed:
-            return "在 DevPulse 执行 Refresh Data，重写共享 snapshot"
+            return String(localized: "Run Refresh Data in DevPulse to rewrite the shared snapshot")
         case .schemaMismatch:
-            return "重新构建 App 与 Widget 后，再执行 Refresh Data"
+            return String(localized: "Rebuild the app and widget, then run Refresh Data")
         }
     }
 
@@ -142,15 +143,15 @@ extension WidgetSnapshotLoadError {
     var footerText: String {
         switch self {
         case .appGroupUnavailable:
-            return "最近刷新: 共享容器不可用"
+            return String(localized: "Last reload: shared container unavailable")
         case .snapshotMissing:
-            return "最近刷新: \(WidgetRefreshCopy.waitingFirstRefreshTitle)"
+            return String(localized: "Last reload: \(WidgetRefreshCopy.waitingFirstRefreshTitle)")
         case .readFailed:
-            return "最近刷新: snapshot 读取失败"
+            return String(localized: "Last reload: snapshot read failed")
         case .decodeFailed:
-            return "最近刷新: snapshot 解码失败"
+            return String(localized: "Last reload: snapshot decode failed")
         case .schemaMismatch:
-            return "最近刷新: snapshot 版本不匹配"
+            return String(localized: "Last reload: snapshot version mismatch")
         }
     }
 }

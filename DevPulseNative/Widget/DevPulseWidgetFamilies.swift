@@ -34,7 +34,7 @@ struct SmallGlanceWidgetView: View {
             )
         case .loadFailed:
             shortState(
-                title: entry.loadFailure?.title ?? "共享快照读取失败",
+                title: entry.loadFailure?.title ?? String(localized: "Failed to read shared snapshot"),
                 detail: entry.loadFailure?.detail,
                 icon: entry.loadFailure?.icon ?? "exclamationmark.triangle.fill"
             )
@@ -50,26 +50,26 @@ struct SmallGlanceWidgetView: View {
             readyContent
         case .refreshing(let reason):
             shortState(
-                title: "刷新中",
+                title: String(localized: "Refreshing"),
                 detail: reason,
                 icon: "arrow.triangle.2.circlepath"
             )
         case .stale(let reason):
             shortState(
-                title: "数据过期",
-                detail: reason + " · 点按 Rescan Now 重新刷新",
+                title: String(localized: "Data stale"),
+                detail: reason + String(localized: " · Tap Rescan Now to refresh again"),
                 icon: "clock.badge.exclamationmark"
             )
         case .degraded(let reason):
             shortState(
-                title: "读取降级",
-                detail: reason + " · 点按 Rescan 重新确认",
+                title: String(localized: "Read degraded"),
+                detail: reason + String(localized: " · Tap Rescan to confirm again"),
                 icon: "clock.arrow.circlepath"
             )
         case .failed(let reason):
             shortState(
-                title: "读取失败",
-                detail: reason + " · 检查 Settings 后重试",
+                title: String(localized: "Read failed"),
+                detail: reason + String(localized: " · Check Settings and retry"),
                 icon: "exclamationmark.triangle.fill"
             )
         }
@@ -84,8 +84,8 @@ struct SmallGlanceWidgetView: View {
         ) {
         case .empty:
             shortState(
-                title: "没有找到仓库",
-                detail: "检查扫描目录后重新刷新",
+                title: String(localized: "No repositories found"),
+                detail: String(localized: "Check the scan directories, then refresh"),
                 icon: "folder"
             )
         case .repositories(let items):
@@ -156,7 +156,7 @@ struct MediumGlanceWidgetView: View {
             )
         case .loadFailed:
             shortState(
-                title: entry.loadFailure?.title ?? "共享快照读取失败",
+                title: entry.loadFailure?.title ?? String(localized: "Failed to read shared snapshot"),
                 detail: entry.loadFailure?.detail,
                 icon: entry.loadFailure?.icon ?? "exclamationmark.triangle.fill"
             )
@@ -172,26 +172,26 @@ struct MediumGlanceWidgetView: View {
             readyContent
         case .refreshing(let reason):
             shortState(
-                title: "刷新中",
+                title: String(localized: "Refreshing"),
                 detail: reason,
                 icon: "arrow.triangle.2.circlepath"
             )
         case .stale(let reason):
             shortState(
-                title: "数据过期",
-                detail: reason + " · 点按 Rescan Now 重新刷新",
+                title: String(localized: "Data stale"),
+                detail: reason + String(localized: " · Tap Rescan Now to refresh again"),
                 icon: "clock.badge.exclamationmark"
             )
         case .degraded(let reason):
             shortState(
-                title: "读取降级",
-                detail: reason + " · 点按 Rescan 重新确认",
+                title: String(localized: "Read degraded"),
+                detail: reason + String(localized: " · Tap Rescan to confirm again"),
                 icon: "clock.arrow.circlepath"
             )
         case .failed(let reason):
             shortState(
-                title: "读取失败",
-                detail: reason + " · 检查 Settings 后重试",
+                title: String(localized: "Read failed"),
+                detail: reason + String(localized: " · Check Settings and retry"),
                 icon: "exclamationmark.triangle.fill"
             )
         }
@@ -206,8 +206,8 @@ struct MediumGlanceWidgetView: View {
         ) {
         case .empty:
             shortState(
-                title: "没有找到仓库",
-                detail: "检查扫描目录后重新刷新",
+                title: String(localized: "No repositories found"),
+                detail: String(localized: "Check the scan directories, then refresh"),
                 icon: "folder"
             )
         case .repositories(let items):
@@ -288,7 +288,7 @@ struct LargeGlanceWidgetView: View {
             )
         case .loadFailed:
             shortState(
-                title: entry.loadFailure?.title ?? "共享快照读取失败",
+                title: entry.loadFailure?.title ?? String(localized: "Failed to read shared snapshot"),
                 detail: entry.loadFailure?.detail,
                 icon: entry.loadFailure?.icon ?? "exclamationmark.triangle.fill"
             )
@@ -304,26 +304,26 @@ struct LargeGlanceWidgetView: View {
             readyContent
         case .refreshing(let reason):
             shortState(
-                title: "刷新中",
+                title: String(localized: "Refreshing"),
                 detail: reason,
                 icon: "arrow.triangle.2.circlepath"
             )
         case .stale(let reason):
             shortState(
-                title: "数据过期",
-                detail: reason + " · 点按 Rescan Now 重新刷新",
+                title: String(localized: "Data stale"),
+                detail: reason + String(localized: " · Tap Rescan Now to refresh again"),
                 icon: "clock.badge.exclamationmark"
             )
         case .degraded(let reason):
             shortState(
-                title: "读取降级",
-                detail: reason + " · 点按 Rescan 重新确认",
+                title: String(localized: "Read degraded"),
+                detail: reason + String(localized: " · Tap Rescan to confirm again"),
                 icon: "clock.arrow.circlepath"
             )
         case .failed(let reason):
             shortState(
-                title: "读取失败",
-                detail: reason + " · 检查 Settings 后重试",
+                title: String(localized: "Read failed"),
+                detail: reason + String(localized: " · Check Settings and retry"),
                 icon: "exclamationmark.triangle.fill"
             )
         }
@@ -338,8 +338,8 @@ struct LargeGlanceWidgetView: View {
         ) {
         case .empty:
             shortState(
-                title: "没有找到仓库",
-                detail: "检查扫描目录后重新刷新",
+                title: String(localized: "No repositories found"),
+                detail: String(localized: "Check the scan directories, then refresh"),
                 icon: "folder"
             )
         case .repositories(let items):
@@ -403,7 +403,7 @@ private struct FallbackWidgetView: View {
         switch entry.loadState {
         case .placeholder:
             WidgetStateBlock(
-                title: "正在读取共享快照",
+                title: String(localized: "Reading shared snapshot"),
                 detail: nil,
                 icon: "clock",
                 prominent: false
@@ -417,7 +417,7 @@ private struct FallbackWidgetView: View {
             )
         case .loadFailed:
             WidgetStateBlock(
-                title: entry.loadFailure?.title ?? "共享快照读取失败",
+                title: entry.loadFailure?.title ?? String(localized: "Failed to read shared snapshot"),
                 detail: entry.loadFailure?.detail,
                 icon: entry.loadFailure?.icon ?? "exclamationmark.triangle.fill",
                 prominent: false
@@ -435,8 +435,8 @@ private struct FallbackWidgetView: View {
                 WidgetSmallRepositoryFocus(item: item)
             } else {
                 WidgetStateBlock(
-                    title: "没有找到仓库",
-                    detail: "检查扫描目录后重新刷新",
+                    title: String(localized: "No repositories found"),
+                    detail: String(localized: "Check the scan directories, then refresh"),
                     icon: "folder",
                     prominent: false
                 )
