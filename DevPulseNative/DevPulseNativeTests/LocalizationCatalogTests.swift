@@ -81,6 +81,8 @@ struct LocalizationCatalogTests {
 
     /// Repository root, derived from this file's compile-time path:
     /// `<root>/DevPulseNative/DevPulseNativeTests/LocalizationCatalogTests.swift`.
+    /// Moving this file (or changing the test target's folder depth) requires
+    /// updating the three `deletingLastPathComponent()` calls below.
     static let repositoryRoot = URL(filePath: #filePath)
         .deletingLastPathComponent()  // DevPulseNativeTests
         .deletingLastPathComponent()  // DevPulseNative
@@ -252,6 +254,8 @@ struct LocalizationCatalogTests {
     @Test("Widget extension ships the same catalog in its own resource phase")
     func widgetExtensionShipsCatalog() throws {
         let catalog = try Self.loadCatalog()
+        // Cheap structural proxy for the resource wiring; the compiled-catalog
+        // assertions below are the authoritative check.
         let project = try String(contentsOf: Self.projectFileURL, encoding: .utf8)
         let memberships =
             project.components(

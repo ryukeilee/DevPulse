@@ -51,6 +51,7 @@ PBXPROJ="${DEVPULSE_LOCALIZE_PBXPROJ:-$ROOT_DIR/DevPulseNative/DevPulseNative.xc
 PYTHON="${DEVPULSE_LOCALIZE_PYTHON:-python3}"
 APP_SOURCE_ROOT="$ROOT_DIR/DevPulseNative/App"
 WIDGET_SOURCE_ROOT="$ROOT_DIR/DevPulseNative/Widget"
+UTILITIES_SOURCE_ROOT="$ROOT_DIR/DevPulseNative/Utilities"
 
 info() { printf '\033[36m[localize]\033[0m %s\n' "$*" >&2; }
 ok()   { printf '\033[32m[localize]\033[0m %s\n' "$*" >&2; }
@@ -62,11 +63,15 @@ command -v "$PYTHON" >/dev/null 2>&1 \
 # ── Chinese bare-literal ratchet baseline ────────────────────────────
 #
 # Per-file count of Swift string literals that contain CJK characters, as
-# measured by `localize.sh baseline` on the S12 baseline commit. The gate is a
-# ratchet, not a zero-tolerance rule: this slice must not migrate the 951
-# App/Widget strings (that is S13–S16). Rules enforced by `ratchet`:
+# measured by `localize.sh baseline` on the S12 baseline commit. Scope: App/,
+# Widget/ and Utilities/ — Core is a documented exemption (see
+# docs/localization.md §6). The gate is a ratchet, not a zero-tolerance rule:
+# this slice must not migrate the 951 App/Widget strings (that is S13–S16).
+# Rules enforced by `ratchet`:
 #   * a listed file may not exceed its recorded count;
 #   * a file that is not listed may not contain any such literal.
+# Known limitation: CJK produced by string concatenation or an `\u{…}` escape
+# that this scanner cannot decode is out of scope; `\u{…}` is decoded.
 # Regenerate deliberately with `./scripts/localize.sh baseline` after a
 # migration slice lands, and review the diff: every line is a migration claim.
 LITERAL_BASELINE="$(cat <<'BASELINE'
@@ -91,6 +96,7 @@ DevPulseNative/App/Settings/SettingsView.swift	4
 DevPulseNative/App/TodayDevelopmentSummaryView.swift	33
 DevPulseNative/App/WorkspaceDetailView.swift	57
 DevPulseNative/App/WorkspaceListView.swift	48
+DevPulseNative/Utilities/DateFormatting.swift	4
 DevPulseNative/Widget/DevPulseWidget.swift	1
 DevPulseNative/Widget/DevPulseWidgetCards.swift	15
 DevPulseNative/Widget/DevPulseWidgetFamilies.swift	34
@@ -137,6 +143,9 @@ def load_catalog(path):
         raise CatalogError("duplicate object keys: " + ", ".join(sorted(set(duplicates))))
     if not isinstance(catalog, dict):
         raise CatalogError("catalog root must be a JSON object")
+    strings = catalog.get("strings")
+    if not isinstance(strings, dict):
+        raise CatalogError("catalog 'strings' must be an object")
     return catalog
 
 def unit_values(node, where):
@@ -196,6 +205,12 @@ def check_catalog(catalog, declared_languages):
     strings = catalog.get("strings")
     if not isinstance(strings, dict):
         raise CatalogError("'strings' must be an object")
+    if not strings:
+        # An empty catalog makes the per-key invariants vacuously true, and
+        # `regions` would then drop `zh-Hans` from knownRegions.
+        raise CatalogError("catalog has no keys")
+    if "zh-Hans" not in languages:
+        raise CatalogError("catalog does not declare zh-Hans")
     pairs = []
     for key, entry in strings.items():
         if not isinstance(key, str) or not key.strip():
@@ -306,11 +321,20 @@ for setting in REQUIRED_SETTINGS:
             f"project.pbxproj: {setting} = YES appears {occurrences} time(s), expected {expected} "
             f"(Debug+Release of {', '.join(REQUIRED_TARGETS)})"
         )
-resources = len(re.findall(r"/\* Localizable\.xcstrings in Resources \*/ = \{isa = PBXBuildFile", pbx))
+# Count catalog references inside the `files = ( … )` list of every
+# PBXResourcesBuildPhase. Counting PBXBuildFile definitions alone would still
+# pass when a reference is unlinked from its phase.
+resource_phases = re.findall(
+    r"isa = PBXResourcesBuildPhase;.*?files = \((.*?)\);", pbx, re.DOTALL
+)
+resources = sum(
+    phase.count("Localizable.xcstrings in Resources") for phase in resource_phases
+)
 if resources != len(REQUIRED_TARGETS):
     problems.append(
-        f"project.pbxproj: Localizable.xcstrings is in {resources} resource build phase(s), "
-        f"expected {len(REQUIRED_TARGETS)}"
+        f"project.pbxproj: Localizable.xcstrings is referenced by {resources} resource build "
+        f"phase(s), expected {len(REQUIRED_TARGETS)} "
+        f"(found {len(resource_phases)} resource phase(s) in total)"
     )
 
 try:
@@ -355,6 +379,8 @@ cmd_regions() {
     "$PYTHON" - "$CATALOG" "$PBXPROJ" <<PY
 $PY_HELPERS
 
+import os
+
 catalog_path, pbxproj = sys.argv[1:3]
 
 try:
@@ -371,9 +397,17 @@ if match is None:
     sys.exit(1)
 
 existing = [line.strip().strip(",").strip('"') for line in match.group(2).splitlines() if line.strip()]
-ordered = [region for region in existing if region in languages or region == "Base"]
-for language in sorted(languages - set(ordered)):
-    ordered.append(language)
+# Keep every region the project already declares (xcodegen can infer regions from
+# `.lproj` variant groups) and only append the catalog languages it is missing.
+ordered = []
+for region in existing:
+    if region not in ordered:
+        ordered.append(region)
+for language in sorted(languages):
+    if language not in ordered:
+        ordered.append(language)
+if "Base" not in ordered:
+    ordered.insert(0, "Base")
 if not ordered:
     print("regions: FAILED — refusing to write an empty knownRegions list", file=sys.stderr)
     sys.exit(1)
@@ -389,7 +423,13 @@ if updated == project_text:
     print(f"regions: knownRegions already up to date ({', '.join(ordered)})", file=sys.stderr)
     sys.exit(0)
 
-open(pbxproj, "w", encoding="utf-8").write(updated)
+# Write atomically: this runs inside xcodegen's postGenCommand, so an
+# interrupted write must not leave a truncated project.pbxproj behind.
+tmp_path = pbxproj + ".regions.tmp"
+with open(tmp_path, "w", encoding="utf-8") as handle:
+    handle.write(updated)
+os.chmod(tmp_path, os.stat(pbxproj).st_mode & 0o777)
+os.replace(tmp_path, pbxproj)
 print(f"regions: knownRegions set to {', '.join(ordered)}", file=sys.stderr)
 PY
 }
@@ -398,12 +438,12 @@ PY
 
 run_ratchet() {
     local baseline="$1" mode="${2:-check}"
-    "$PYTHON" - "$APP_SOURCE_ROOT" "$WIDGET_SOURCE_ROOT" "$baseline" "$ROOT_DIR" "$mode" <<'PY'
+    "$PYTHON" - "$APP_SOURCE_ROOT" "$WIDGET_SOURCE_ROOT" "$UTILITIES_SOURCE_ROOT" "$baseline" "$ROOT_DIR" "$mode" <<'PY'
 import os
 import re
 import sys
 
-APP_ROOT, WIDGET_ROOT, BASELINE_TEXT, ROOT, MODE = sys.argv[1:6]
+APP_ROOT, WIDGET_ROOT, UTILITIES_ROOT, BASELINE_TEXT, ROOT, MODE = sys.argv[1:7]
 CJK = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\U00020000-\U0003ffff]")
 
 def read_literal(src, quote_index, hashes):
@@ -429,6 +469,26 @@ def read_literal(src, quote_index, hashes):
             k = j
             while k < len(src) and depth:
                 ch = src[k]
+                if ch == "/" and k + 1 < len(src):
+                    # Comments inside an interpolation may contain ')' and
+                    # would otherwise close the interpolation early.
+                    if src[k + 1] == "/":
+                        end = src.find("\n", k)
+                        k = len(src) if end == -1 else end
+                        continue
+                    if src[k + 1] == "*":
+                        comment_depth = 1
+                        k += 2
+                        while k < len(src) and comment_depth:
+                            if src.startswith("/*", k):
+                                comment_depth += 1
+                                k += 2
+                            elif src.startswith("*/", k):
+                                comment_depth -= 1
+                                k += 2
+                            else:
+                                k += 1
+                        continue
                 if ch == "(":
                     depth += 1
                 elif ch == ")":
@@ -449,6 +509,15 @@ def read_literal(src, quote_index, hashes):
             i = k
             continue
         if not hashes and src.startswith("\\", i) and i + 1 < len(src):
+            # Decode `\u{…}` escapes so they cannot smuggle CJK past the gate.
+            escape = re.match(r"\\u\{([0-9A-Fa-f]{1,6})\}", src[i:])
+            if escape is not None:
+                try:
+                    text.append(chr(int(escape.group(1), 16)))
+                except (ValueError, OverflowError):
+                    text.append(escape.group(0))
+                i += escape.end()
+                continue
             text.append(src[i + 1])
             i += 2
             continue
@@ -506,7 +575,7 @@ def measure(root):
     return counts
 
 current = {}
-for root in (APP_ROOT, WIDGET_ROOT):
+for root in (APP_ROOT, WIDGET_ROOT, UTILITIES_ROOT):
     current.update(measure(root))
 
 baseline = {}
@@ -548,7 +617,7 @@ for path, allowed in sorted(baseline.items()):
 
 measured = sum(current.values())
 budget = sum(baseline.values())
-print(f"ratchet:            App/ + Widget/ bare Chinese literals")
+print("ratchet:            App/ + Widget/ + Utilities/ bare Chinese literals")
 print(f"measured:           {measured} literal(s) in {sum(1 for v in current.values() if v)} file(s)")
 print(f"baseline budget:    {budget} literal(s) in {sum(1 for v in baseline.values() if v)} file(s)")
 if failures:
@@ -566,7 +635,7 @@ PY
 
 cmd_ratchet() {
     run_ratchet "$LITERAL_BASELINE" check
-    ok "no new bare Chinese literal was introduced in App/ or Widget/"
+    ok "no new bare Chinese literal was introduced in App/, Widget/ or Utilities/"
 }
 
 cmd_baseline() {
@@ -604,7 +673,8 @@ case "${1:-verify}" in
         cmd_regions
         ;;
     help|-h|--help)
-        sed -n '2,45p' "$0" | sed 's/^# \{0,1\}//' >&2
+        # Print the comment header only (line 1 is the shebang, line 2 is `set`).
+        awk 'NR > 2 { if ($0 ~ /^#/) { sub(/^# ?/, ""); print; next } if ($0 ~ /^[[:space:]]*$/) next; exit }' "$0" >&2
         ;;
     *)
         fail "Unknown command: $1 (expected verify, catalog, config, ratchet, baseline, regions, help)"

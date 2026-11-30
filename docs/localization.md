@@ -16,7 +16,10 @@
 | 生成期修补 | `scripts/localize.sh regions` | 由 `project.yml` 的 `postGenCommand` 在每次 `xcodegen generate` 后调用，把 catalog 声明的语言写进 `project.pbxproj` 的 `knownRegions` |
 | 门禁 | `scripts/localize.sh verify` | catalog 结构、工程接线、中文裸字面量棘轮三道检查 |
 | 测试 | `DevPulseNative/DevPulseNativeTests/LocalizationCatalogTests.swift` | 源码级不变量 + 构建产物级事实 |
-| 棘轮基线 | `scripts/localize.sh` 内 `LITERAL_BASELINE` | 逐文件的中文裸字面量上限 |
+| 棘轮基线 | `scripts/localize.sh` 内 `LITERAL_BASELINE` | 逐文件的中文裸字面量上限（`App/`、`Widget/`、`Utilities/`） |
+
+> `localize.sh verify` **尚未接入** `scripts/verify.sh` 与 CI（本切片的边界禁止改动这两处的语义），
+> 目前是显式调用的独立门禁；S13 开始前应把它接进 CI，否则只能靠人工执行。
 
 ### 为什么需要 `regions` 这一步
 
@@ -76,22 +79,24 @@ xcodebuild -exportLocalizations -project DevPulseNative/DevPulseNative.xcodeproj
 
 三段检查，全部通过才退出 0：
 
-1. **catalog**：`sourceLanguage == "en"`、`version == "1.0"`；JSON 无重复对象键（用
+1. **catalog**：`sourceLanguage == "en"`、`version == "1.0"`；`strings` 必须是非空对象（空 catalog 会让「每键成对」真空成立）；必须至少声明 `zh-Hans`；JSON 无重复对象键（用
    `object_pairs_hook` 检测，`json.load` 本身会静默去重）；键非空；每个键
    `en`（显式 `localizations.en` 或键本身）与 `zh-Hans` 成对；任何 string unit 不为空、
    无 `state: new`；语言集合只允许 `{en, zh-Hans}`。
 2. **config**：`project.yml` 中 app 与 widget 两个 target 都设了那两个开关并把 catalog
    列入 `sources`；生成的 `project.pbxproj` 里两个开关各出现 4 次（2 target × Debug/Release）、
-   catalog 出现在 2 个资源构建阶段、`knownRegions` 覆盖 catalog 声明的语言。
+   catalog 被 **2 个 `PBXResourcesBuildPhase` 的 `files` 列表**引用（只数 `PBXBuildFile`
+   定义会漏掉「定义还在、但已从资源阶段解绑」的情况）、`knownRegions` 覆盖 catalog 声明的语言。
 3. **ratchet**：见下节。
 
 另有 `catalog`、`config`、`ratchet`、`baseline`、`regions` 子命令用于分段排查。
 
 ### 中文裸字面量棘轮
 
-`./scripts/localize.sh ratchet` 统计 `DevPulseNative/App/**` 与 `DevPulseNative/Widget/**`
-中「字符串字面量文本含 CJK」的出现次数。扫描器会跳过行注释、块注释（含嵌套）、
-处理 `"""` 多行串、`#"..."#` 原始串与 `\( … )` 插值（插值里的嵌套字面量单独计数）。
+`./scripts/localize.sh ratchet` 统计 `DevPulseNative/App/**`、`DevPulseNative/Widget/**` 与
+`DevPulseNative/Utilities/**` 中「字符串字面量文本含 CJK」的出现次数。扫描器会跳过行注释、
+块注释（含嵌套，插值体内的注释也跳过）、处理 `"""` 多行串、`#"…"#` 原始串与 `\( … )` 插值
+（插值里的嵌套字面量单独计数），并解码 `\u{…}` 转义，避免用转义绕过门禁。
 
 基线（`11ff1e39a3a3ee7cb65790b910896b7493916073`，本工具实测）：
 
@@ -99,7 +104,11 @@ xcodebuild -exportLocalizations -project DevPulseNative/DevPulseNative.xcodeproj
 |---|---|
 | `DevPulseNative/App/**` | 727 |
 | `DevPulseNative/Widget/**` | 79 |
-| 合计 | 806（25 个文件） |
+| `DevPulseNative/Utilities/**` | 4 |
+| 合计 | 810（26 个文件） |
+
+已知限制：由字符串拼接、或多级转义拼出的 CJK 不在扫描范围内（本仓库当前无此写法）。
+`Core/` 不在棘轮内，原因见第 6 节。
 
 规则是**棘轮**，不是零容忍：
 
@@ -114,13 +123,26 @@ xcodebuild -exportLocalizations -project DevPulseNative/DevPulseNative.xcodeproj
 
 ## 5. 后续切片的分摊
 
-| 切片 | 范围 | 文案量 |
-|---|---|---|
-| S13 | `App/SettingsView.swift` 及其拆分文件（`App/Settings/*`） | 306（264 中 + 42 英） |
-| S14 | Workspace / Impact / Backup 视图 | 248（含 14 条英文） |
-| S15 | Repository 四视图、Pending 两视图、Today、ActivityTimeline、ScanStatus、ContentView | 256 |
-| S16 | DiagnosticDashboard 余量、shell 文案与 widget 79 条 | 48 + 11 + 79 |
-| S17 | 16 个纯图标按钮与图表/组合行的 VoiceOver 标签（直接以 catalog 键形式加入） | 新增键 |
+两套口径必须分开看，否则数字会互相矛盾：
+
+- **方案口径 951 条**（§4 原文，按可提取字符串统计，含纯英文文案）：S13 306 / S14 248 /
+  S15 256 / S16 48+11+79。原文列项合计为 948，与 951 差 3，属方案内部口径不一致；
+  本组不修改方案数字，只在此标注。
+- **本门禁口径 806 条**（`localize.sh` 的 CJK 字面量计数，只统计含中文字面量，不含纯英文）：
+  按同一分组实测为 Settings 组 274、Workspace/Impact/Backup 221、
+  Repository/Pending/Today/Timeline/ScanStatus/ContentView 232、DiagnosticDashboard 与 shell 0、
+  Widget 79。
+
+| 切片 | 范围 | 方案口径 | 本门禁口径 |
+|---|---|---|---|
+| S13 | `App/SettingsView.swift` 及其拆分文件（`App/Settings/*`） | 306（264 中 + 42 英） | 274 |
+| S14 | Workspace / Impact / Backup 视图 | 248（含 14 条英文） | 221 |
+| S15 | Repository 四视图、Pending 两视图、Today、ActivityTimeline、ScanStatus、ContentView | 256 | 232 |
+| S16 | DiagnosticDashboard 余量、shell 文案与 widget 79 条 | 48 + 11 + 79 | 0 + 0 + 79 |
+| S17 | 16 个纯图标按钮与图表/组合行的 VoiceOver 标签（直接以 catalog 键形式加入） | 新增键 | 新增键 |
+
+每迁移完一个切片，用 `./scripts/localize.sh baseline` 复核该组的实际降幅，不要把方案口径
+数字直接当作棘轮预算。
 
 每个切片的固定动作：改源码为英文键 → 把原中文逐字写入 `zh-Hans` → `localize.sh verify`
 → `format.sh --check` → 以 `-AppleLanguages '(zh-Hans)'` 与 `'(en)'` 各启动一次人工核对
@@ -129,8 +151,9 @@ xcodebuild -exportLocalizations -project DevPulseNative/DevPulseNative.xcodeproj
 ## 6. Core 的 1153 条展示文案：迁移路径（独立立项，不在本阶段范围）
 
 Core 层目前直接在返回值里拼中文（`RepositoryHealthEngine`、`CommitReadinessEngine`、
-`PendingItem`、`ChangeImpact*` 等，实测 1153 条展示文案）。它**不能**和 UI 文案一起迁移，
-原因是测试里有 301 条中文断言把它们当成了行为契约：
+`PendingItem`、`ChangeImpact*` 等；方案口径 **1153** 条展示文案，本仓库扫描器同口径实测
+**1164** 条）。它**不能**和 UI 文案一起迁移，原因是测试里有 **301** 条中文断言把它们当成了
+行为契约（该数字用本仓库扫描器在测试目录复核，精确复现）：
 
 ```swift
 #expect(engine.summary == "3 个仓库超过 7 天无活动")
@@ -148,16 +171,17 @@ Core 层目前直接在返回值里拼中文（`RepositoryHealthEngine`、`Commi
    即在测试里固定 locale（`Locale(identifier: "zh-Hans")` + `String(localized:table:bundle:locale:)`
    或注入一个 locale 显式的渲染器），断言「同一个 code 在 zh-Hans/en 下分别得到
    预期的两条文案」。断言从「文案等于某句中文」变成「文案由 code 决定且两语言都非空」。
-4. **收口门禁**：Core 迁移完成后，把棘轮范围从 `App/`、`Widget/` 扩到 `Core/`，
+4. **收口门禁**：Core 迁移完成后，把棘轮范围从 `App/`、`Widget/`、`Utilities/` 扩到 `Core/`，
    `localize.sh verify` 一并覆盖；在此之前 Core 的中文字面量是**已知豁免**，
-   `LITERAL_BASELINE` 不统计它，避免把 1153 条历史债务混进 UI 文案的棘轮预算。
+   `LITERAL_BASELINE` 不统计它，避免把 1164 条历史债务混进 UI 文案的棘轮预算。
 
 ## 7. 常见故障
 
 | 现象 | 原因与处理 |
 |---|---|
 | `localize.sh verify` 报 `knownRegions is missing zh-Hans` | 手工改过 `project.pbxproj`，或生成后没跑修补：执行 `cd DevPulseNative && xcodegen generate`（`postGenCommand` 会自动修补） |
-| `verify` 报 `missing zh-Hans localization` | 刚跑过 `-exportLocalizations`，catalog 里出现 `extractionState: extracted` 的待翻译键。逐个翻译或丢弃这些键后再跑 |
+| `verify` 报 `missing zh-Hans localization` / `empty string key` | 刚跑过 `-exportLocalizations`，catalog 里出现 `extractionState: extracted` 的待翻译键。注意导出还会产生一个**空字符串键** `""`，它会使 `verify` 首报 `empty string key`（先删掉它，再逐个翻译其余键或整体丢弃这些提取项） |
+| `verify` 报 `catalog has no keys` / `catalog does not declare zh-Hans` | catalog 被清空或丢了中文语言声明。恢复 `strings` 内容；这两条同时保护 `regions` 不会把 `zh-Hans` 从 `knownRegions` 里删掉 |
 | `verify` 报某文件「Chinese literal(s) exceeds the baseline」 | 新增了中文字面量。把它搬进 catalog（见第 2、3 节），不要抬基线 |
 | 构建产物里没有 `zh-Hans.lproj` | catalog 没进 target 资源，或 `LOCALIZATION_PREFERS_STRING_CATALOGS` 被覆盖；先看 `localize.sh config` 的输出 |
 | `xcodebuild -exportLocalizations` 只产出 `en.xcloc` | Xcode 27 默认只导出开发语言，显式传 `-exportLanguage zh-Hans` |
