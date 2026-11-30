@@ -4,8 +4,10 @@
 键命名规范、`zh-Hans` 的处理原则、`scripts/localize.sh` 的门禁语义，以及尚未迁移的
 文案（App/Widget 951 条、Core 1153 条）的后续路径。
 
-当前状态：**只建管道，不做文案迁移**。catalog 里只有 3 个 `infrastructure.example.*`
-脚手架键，用于让管道端到端可观测；它们不被产品代码消费，后续切片也不得依赖。
+当前状态：**管道已建，文案迁移按屏幕分批进行**。S13（`l10n-settings`）已把设置页
+232 个键（231 条文案 + 1 条占位符拼接键 `%@ · %@`）迁入 catalog，其余视图的文案尚未迁移。
+catalog 里另有 3 个 `infrastructure.example.*` 脚手架键，用于让管道端到端可观测；
+它们不被产品代码消费，后续切片也不得依赖。
 
 ## 1. 管道组成
 
@@ -107,6 +109,9 @@ xcodebuild -exportLocalizations -project DevPulseNative/DevPulseNative.xcodeproj
 | `DevPulseNative/Utilities/**` | 4 |
 | 合计 | 810（26 个文件） |
 
+S13 迁移后实测：`App/**` 453、`Widget/**` 79、`Utilities/**` 4，合计 **536（20 个文件）**；
+`App/Settings/*` 六个文件全部降到 0，`LITERAL_BASELINE` 已同步收紧。
+
 已知限制：由字符串拼接、或多级转义拼出的 CJK 不在扫描范围内（本仓库当前无此写法）。
 `Core/` 不在棘轮内，原因见第 6 节。
 
@@ -135,7 +140,7 @@ xcodebuild -exportLocalizations -project DevPulseNative/DevPulseNative.xcodeproj
 
 | 切片 | 范围 | 方案口径 | 本门禁口径 |
 |---|---|---|---|
-| S13 | `App/SettingsView.swift` 及其拆分文件（`App/Settings/*`） | 306（264 中 + 42 英） | 274 |
+| S13 | `App/SettingsView.swift` 及其拆分文件（`App/Settings/*`） | 306（264 中 + 42 英） | 274 → 0（已迁移） |
 | S14 | Workspace / Impact / Backup 视图 | 248（含 14 条英文） | 221 |
 | S15 | Repository 四视图、Pending 两视图、Today、ActivityTimeline、ScanStatus、ContentView | 256 | 232 |
 | S16 | DiagnosticDashboard 余量、shell 文案与 widget 79 条 | 48 + 11 + 79 | 0 + 0 + 79 |

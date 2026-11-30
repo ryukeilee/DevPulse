@@ -6,8 +6,11 @@ extension SettingsView {
     var launchAtLoginSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             settingsSectionHeader(
-                title: "登录后启动",
-                subtitle: "控制 DevPulse 是否在登录 macOS 后自动运行。",
+                title: String(localized: "Launch at Login"),
+                subtitle: String(
+                    localized:
+                        "Control whether DevPulse starts automatically after you log in to macOS."
+                ),
                 systemImage: "power.circle"
             )
 
@@ -19,7 +22,7 @@ extension SettingsView {
                     )
                 ) {
                     VStack(alignment: .leading, spacing: 3) {
-                        Text("自动启动 DevPulse")
+                        Text("Start DevPulse automatically")
                             .font(.caption.weight(.semibold))
                         Text(launchAtLoginStatusDetail)
                             .font(.caption2)
@@ -38,7 +41,7 @@ extension SettingsView {
                     .fixedSize()
 
                 if launchAtLoginController.status == .requiresApproval || launchAtLoginController.status == .notFound {
-                    Button("打开系统设置") {
+                    Button("Open System Settings") {
                         launchAtLoginController.openSystemSettings()
                     }
                     .buttonStyle(SettingsCompactButtonStyle(tint: severityColor(launchAtLoginSeverity)))
@@ -58,13 +61,16 @@ extension SettingsView {
     var backupSettingsSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             settingsSectionHeader(
-                title: "数据备份",
-                subtitle: "管理本地备份、恢复与自动备份策略。所有数据仅保存在本机。",
+                title: String(localized: "Data Backup"),
+                subtitle: String(
+                    localized:
+                        "Manage local backups, restores and automatic backup policies. All data stays on this Mac."
+                ),
                 systemImage: "externaldrive.badge.checkmark"
             )
 
             HStack {
-                Text("自动备份")
+                Text("Automatic backups")
                     .font(.caption)
                 Spacer()
                 Toggle("", isOn: .constant(true))
@@ -77,12 +83,12 @@ extension SettingsView {
             .clipShape(RoundedRectangle(cornerRadius: 6))
 
             HStack {
-                Text("备份模式")
+                Text("Backup mode")
                     .font(.caption)
                 Spacer()
                 Picker("", selection: .constant(BackupPrivacyMode.standard)) {
-                    Text("标准（脱敏）").tag(BackupPrivacyMode.standard)
-                    Text("完整").tag(BackupPrivacyMode.full)
+                    Text("Standard (redacted)").tag(BackupPrivacyMode.standard)
+                    Text("Full").tag(BackupPrivacyMode.full)
                 }
                 .pickerStyle(.segmented)
                 .frame(width: 200)
@@ -93,10 +99,10 @@ extension SettingsView {
             .clipShape(RoundedRectangle(cornerRadius: 6))
 
             HStack {
-                Text("保留数量")
+                Text("Retention count")
                     .font(.caption)
                 Spacer()
-                Text("最多 10 个")
+                Text("Up to 10")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -106,10 +112,10 @@ extension SettingsView {
             .clipShape(RoundedRectangle(cornerRadius: 6))
 
             HStack {
-                Text("自动备份间隔")
+                Text("Backup interval")
                     .font(.caption)
                 Spacer()
-                Text("每天")
+                Text("Daily")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -118,9 +124,11 @@ extension SettingsView {
             .background(DevPulseVisualStyle.surface)
             .clipShape(RoundedRectangle(cornerRadius: 6))
 
-            Text("备份存储在本地 App 支持目录，不会离开本机。转到「备份」标签页管理备份文件。")
-                .font(.caption2)
-                .foregroundStyle(.secondary)
+            Text(
+                "Backups are stored in the local Application Support folder and never leave this Mac. Open the Backup tab to manage backup files."
+            )
+            .font(.caption2)
+            .foregroundStyle(.secondary)
         }
         .settingsSectionSurface()
     }
@@ -141,21 +149,21 @@ extension SettingsView {
     private var launchAtLoginStatusLabel: String {
         switch launchAtLoginController.status {
         case .enabled:
-            return "已启用"
+            return String(localized: "Enabled")
         case .requiresApproval:
-            return "等待批准"
+            return String(localized: "Awaiting approval")
         case .notRegistered:
-            return "未启用"
+            return String(localized: "Not enabled")
         case .notFound:
-            return "未找到应用"
+            return String(localized: "App not found")
         case .unknown:
-            return "状态未知"
+            return String(localized: "Unknown status")
         }
     }
 
     private var launchAtLoginStatusDetail: String {
         if launchAtLoginController.isUpdating {
-            return "正在更新系统登录项状态。"
+            return String(localized: "Updating the system login item status.")
         }
         return launchAtLoginController.diagnostics.detail
     }

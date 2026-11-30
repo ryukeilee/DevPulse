@@ -60,12 +60,14 @@ extension SettingsView {
     }
 
     func snapshotTimeLabel(_ date: Date?) -> String {
-        guard let date else { return "未知" }
+        guard let date else { return String(localized: "Unknown") }
         return formattedDate(date)
     }
 
     func snapshotTimeLabel(_ iso: String?) -> String {
-        guard let iso, let date = DateFormatting.date(from: iso) else { return "未知" }
+        guard let iso, let date = DateFormatting.date(from: iso) else {
+            return String(localized: "Unknown")
+        }
         return formattedDate(date)
     }
 

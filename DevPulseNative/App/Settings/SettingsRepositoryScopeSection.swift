@@ -6,28 +6,31 @@ extension SettingsView {
     var repositoryScanScopeSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             settingsSectionHeader(
-                title: "仓库扫描范围",
-                subtitle: "从当前扫描结果中忽略不需要关注的仓库，也可随时恢复。",
+                title: String(localized: "Repository Scan Scope"),
+                subtitle: String(
+                    localized:
+                        "Ignore repositories you do not care about from the current scan results, and restore them at any time."
+                ),
                 systemImage: "line.3.horizontal.decrease.circle"
             )
 
             VStack(alignment: .leading, spacing: 8) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text("当前扫描中的仓库")
+                    Text("Repositories in the current scan")
                         .font(.caption.weight(.semibold))
                     Spacer()
                     if scheduler.isScanning {
                         ProgressView()
                             .controlSize(.small)
-                            .accessibilityLabel("正在扫描")
+                            .accessibilityLabel("Scanning")
                     }
-                    Text("\(scheduler.lastResult.repositories.count) 个")
+                    Text("\(scheduler.lastResult.repositories.count) items")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
 
                 if scheduler.lastResult.repositories.isEmpty {
-                    Text("最近一次扫描还没有可管理的仓库。")
+                    Text("The last scan has no repositories to manage yet.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 } else {
@@ -49,16 +52,16 @@ extension SettingsView {
 
             VStack(alignment: .leading, spacing: 8) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text("已忽略仓库")
+                    Text("Ignored repositories")
                         .font(.caption.weight(.semibold))
                     Spacer()
-                    Text("\(scheduler.ignoredRepositories.count) 个")
+                    Text("\(scheduler.ignoredRepositories.count) items")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
 
                 if scheduler.ignoredRepositories.isEmpty {
-                    Text("还没有忽略的仓库。")
+                    Text("No ignored repositories yet.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 } else {
@@ -100,12 +103,12 @@ extension SettingsView {
 
             Spacer(minLength: 8)
 
-            Button("忽略", role: .destructive) {
+            Button("Ignore", role: .destructive) {
                 pendingIgnoreRepository = repository
             }
             .buttonStyle(SettingsCompactButtonStyle(tint: .orange))
-            .help("忽略此仓库")
-            .accessibilityLabel("忽略仓库：\(repository.name)")
+            .help("Ignore this repository")
+            .accessibilityLabel("Ignore repository: \(repository.name)")
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 8)
@@ -131,12 +134,12 @@ extension SettingsView {
 
             Spacer(minLength: 8)
 
-            Button("恢复") {
+            Button("Restore") {
                 scheduler.restoreIgnoredRepository(path: ignored.path)
             }
             .buttonStyle(SettingsCompactButtonStyle())
-            .help("恢复并立即重新扫描此仓库")
-            .accessibilityLabel("恢复仓库：\(ignored.name)")
+            .help("Restore and rescan this repository immediately")
+            .accessibilityLabel("Restore repository: \(ignored.name)")
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 8)

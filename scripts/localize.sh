@@ -38,10 +38,12 @@ set -euo pipefail
 # Chinese on Xcode 27 — that command still defaults to the development
 # language and needs `-exportLanguage zh-Hans`. See docs/localization.md.
 #
-# ── Scope of this slice ──────────────────────────────────────────────
-# Infrastructure only. No user-visible string is migrated here; the catalog
-# holds three `infrastructure.example.*` scaffolding keys so the pipeline is
-# observable end to end. See docs/localization.md.
+# ── Scope ───────────────────────────────────────────────────────────
+# Infrastructure plus the per-screen migrations. S13 (`l10n-settings`) moved
+# the settings page into the catalog; S14–S16 cover the remaining views and the
+# widget, so most of `App/` and `Widget/` is still Chinese literals. The three
+# `infrastructure.example.*` keys remain pipeline scaffolding only. See
+# docs/localization.md.
 # ──────────────────────────────────────────────────────────────────────
 
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
@@ -76,6 +78,8 @@ command -v "$PYTHON" >/dev/null 2>&1 \
 # migration slice lands, and review the diff: every line is a migration claim.
 LITERAL_BASELINE="$(cat <<'BASELINE'
 # Measured on baseline 11ff1e39a3a3ee7cb65790b910896b7493916073
+# Settings group tightened to 0 by the l10n-settings slice (S13); the other
+# entries are unchanged since the S12 baseline.
 DevPulseNative/App/ActivityTimelineView.swift	16
 DevPulseNative/App/BackupManagementView.swift	61
 DevPulseNative/App/ContentView.swift	3
@@ -87,12 +91,12 @@ DevPulseNative/App/RepositoryHealthOverviewView.swift	23
 DevPulseNative/App/RepositoryHealthView.swift	24
 DevPulseNative/App/RepositoryListView.swift	41
 DevPulseNative/App/ScanStatusView.swift	7
-DevPulseNative/App/Settings/SettingsDiagnosticsSection.swift	186
-DevPulseNative/App/Settings/SettingsGeneralSections.swift	21
-DevPulseNative/App/Settings/SettingsRepositoryScopeSection.swift	15
-DevPulseNative/App/Settings/SettingsScanLocationSections.swift	46
-DevPulseNative/App/Settings/SettingsSharedComponents.swift	2
-DevPulseNative/App/Settings/SettingsView.swift	4
+DevPulseNative/App/Settings/SettingsDiagnosticsSection.swift	0
+DevPulseNative/App/Settings/SettingsGeneralSections.swift	0
+DevPulseNative/App/Settings/SettingsRepositoryScopeSection.swift	0
+DevPulseNative/App/Settings/SettingsScanLocationSections.swift	0
+DevPulseNative/App/Settings/SettingsSharedComponents.swift	0
+DevPulseNative/App/Settings/SettingsView.swift	0
 DevPulseNative/App/TodayDevelopmentSummaryView.swift	33
 DevPulseNative/App/WorkspaceDetailView.swift	57
 DevPulseNative/App/WorkspaceListView.swift	48

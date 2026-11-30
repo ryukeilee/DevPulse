@@ -33,12 +33,14 @@ struct SettingsView: View {
             }
             .alert(item: $pendingIgnoreRepository) { repository in
                 Alert(
-                    title: Text("忽略 \(repository.name)？"),
-                    message: Text("确认后，DevPulse 将不再扫描或显示此仓库；可在本页恢复。"),
-                    primaryButton: .destructive(Text("忽略")) {
+                    title: Text("Ignore \(repository.name)?"),
+                    message: Text(
+                        "DevPulse will stop scanning and showing this repository. You can restore it on this page."
+                    ),
+                    primaryButton: .destructive(Text("Ignore")) {
                         scheduler.ignoreRepository(path: repository.path)
                     },
-                    secondaryButton: .cancel(Text("取消"))
+                    secondaryButton: .cancel(Text("Cancel"))
                 )
             }
         }
