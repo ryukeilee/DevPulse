@@ -8524,7 +8524,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld projects have read failures; the summary may be incomplete"
+            "value": "The summary may be incomplete: %lld projects had read failures"
           }
         },
         "zh-Hans": {
@@ -9321,22 +9321,6 @@
         }
       }
     },
-    "Workspace type": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Workspace type"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "工作区"
-          }
-        }
-      }
-    },
     "Workspace type: %@": {
       "localizations": {
         "en": {
@@ -9406,7 +9390,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pending items"
+            "value": "Wrap-up items"
           }
         },
         "zh-Hans": {
