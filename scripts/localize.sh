@@ -78,12 +78,13 @@ command -v "$PYTHON" >/dev/null 2>&1 \
 # migration slice lands, and review the diff: every line is a migration claim.
 LITERAL_BASELINE="$(cat <<'BASELINE'
 # Measured on baseline 11ff1e39a3a3ee7cb65790b910896b7493916073
-# Settings group tightened to 0 by the l10n-settings slice (S13); the other
-# entries are unchanged since the S12 baseline.
+# Settings group tightened to 0 by the l10n-settings slice (S13), the
+# Workspace/Impact/Backup group by the l10n-workspace-impact-backup slice (S14);
+# the other entries are unchanged since the S12 baseline.
 DevPulseNative/App/ActivityTimelineView.swift	16
-DevPulseNative/App/BackupManagementView.swift	61
+DevPulseNative/App/BackupManagementView.swift	0
 DevPulseNative/App/ContentView.swift	3
-DevPulseNative/App/ImpactOverviewView.swift	55
+DevPulseNative/App/ImpactOverviewView.swift	0
 DevPulseNative/App/PendingCenterView.swift	17
 DevPulseNative/App/PendingItemDetailView.swift	22
 DevPulseNative/App/RepositoryDetailView.swift	46
@@ -98,8 +99,8 @@ DevPulseNative/App/Settings/SettingsScanLocationSections.swift	0
 DevPulseNative/App/Settings/SettingsSharedComponents.swift	0
 DevPulseNative/App/Settings/SettingsView.swift	0
 DevPulseNative/App/TodayDevelopmentSummaryView.swift	33
-DevPulseNative/App/WorkspaceDetailView.swift	57
-DevPulseNative/App/WorkspaceListView.swift	48
+DevPulseNative/App/WorkspaceDetailView.swift	0
+DevPulseNative/App/WorkspaceListView.swift	0
 DevPulseNative/Utilities/DateFormatting.swift	4
 DevPulseNative/Widget/DevPulseWidget.swift	1
 DevPulseNative/Widget/DevPulseWidgetCards.swift	15

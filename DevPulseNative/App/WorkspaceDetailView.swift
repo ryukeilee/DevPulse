@@ -35,15 +35,15 @@ struct WorkspaceDetailView: View {
                 HStack {
                     Image(systemName: "magnifyingglass")
                         .foregroundStyle(.secondary)
-                    TextField("搜索仓库…", text: $searchText)
+                    TextField("Search repositories…", text: $searchText)
                         .textFieldStyle(.plain)
                 }
                 .padding(6)
                 .background(DevPulseVisualStyle.surface)
                 .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
 
-                Picker("筛选", selection: $filterHealth) {
-                    Text("全部").tag(nil as WorkspaceHealthFilter?)
+                Picker("Filter", selection: $filterHealth) {
+                    Text("All").tag(nil as WorkspaceHealthFilter?)
                     ForEach(WorkspaceHealthFilter.allCases, id: \.self) { filter in
                         Text(filter.displayName).tag(filter as WorkspaceHealthFilter?)
                     }
@@ -77,7 +77,7 @@ struct WorkspaceDetailView: View {
                     Image(systemName: "tray")
                         .font(.system(size: 28))
                         .foregroundStyle(.secondary)
-                    Text(repos.isEmpty ? "工作空间中还没有仓库" : "没有匹配的仓库")
+                    Text(repos.isEmpty ? "No repositories in this workspace yet" : "No matching repositories")
                         .foregroundStyle(.secondary)
                     Spacer()
                 }
@@ -93,14 +93,14 @@ struct WorkspaceDetailView: View {
                                     selectedRepository = RepositoryDetailSelection(repository: repo)
                                 }
                                 .contextMenu {
-                                    Button("从工作空间移除") {
+                                    Button("Remove from workspace") {
                                         scheduler.moveRepositoryToWorkspace(
                                             repositoryID: repo.id,
                                             fromWorkspaceID: workspace.id,
                                             toWorkspaceID: nil
                                         )
                                     }
-                                    Button("移至其它工作空间…") {
+                                    Button("Move to another workspace…") {
                                         showMoveRepoSheet = true
                                     }
                                 }
@@ -120,13 +120,13 @@ struct WorkspaceDetailView: View {
             RepositoryDetailView(selection: selection)
                 .environmentObject(scheduler)
         }
-        .alert("删除工作空间", isPresented: $showDeleteConfirmation) {
-            Button("删除", role: .destructive) {
+        .alert("Delete workspace", isPresented: $showDeleteConfirmation) {
+            Button("Delete", role: .destructive) {
                 scheduler.deleteWorkspace(id: workspace.id)
             }
-            Button("取消", role: .cancel) {}
+            Button("Cancel", role: .cancel) {}
         } message: {
-            Text("确定删除工作空间「\(workspace.name)」？仓库本身不会被删除。")
+            Text("Delete the workspace “\(workspace.name)”? The repositories themselves are kept.")
         }
         .sheet(isPresented: $showMergeSheet) {
             mergeSheet
@@ -153,7 +153,7 @@ struct WorkspaceDetailView: View {
                 Text(workspace.name)
                     .font(.title2.weight(.semibold))
                 HStack(spacing: 4) {
-                    Text("\(repoCount) 个仓库")
+                    Text("\(repoCount) repositories")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     Text("·")
@@ -171,20 +171,20 @@ struct WorkspaceDetailView: View {
                     scheduler.toggleWorkspacePin(id: workspace.id)
                 } label: {
                     Label(
-                        workspace.isPinned ? "取消置顶" : "置顶",
+                        workspace.isPinned ? "Unpin" : "Pin",
                         systemImage: workspace.isPinned ? "pin.slash" : "pin")
                 }
-                Button("重命名") {
+                Button("Rename") {
                     renameWorkspace()
                 }
-                Button("合并工作空间…") {
+                Button("Merge workspace…") {
                     showMergeSheet = true
                 }
-                Button("拆分工作空间…") {
+                Button("Split workspace…") {
                     showSplitSheet = true
                 }
                 Divider()
-                Button("删除", role: .destructive) {
+                Button("Delete", role: .destructive) {
                     showDeleteConfirmation = true
                 }
             } label: {
@@ -203,49 +203,49 @@ struct WorkspaceDetailView: View {
         LazyVGrid(columns: Array(repeating: .init(.flexible()), count: 4), spacing: 8) {
             statItem(
                 value: "\(aggregation.activeRepositories)",
-                label: "活跃",
+                label: String(localized: "Active"),
                 icon: "bolt.fill",
                 color: .orange
             )
             statItem(
                 value: "\(aggregation.totalChangedFiles)",
-                label: "改动文件",
+                label: String(localized: "Changed files"),
                 icon: "doc.text",
                 color: .orange
             )
             statItem(
                 value: "\(aggregation.unpushedCommitCount)",
-                label: "未推送提交",
+                label: String(localized: "Unpushed commits"),
                 icon: "arrow.up.doc",
                 color: .blue
             )
             statItem(
                 value: "\(aggregation.unpulledCommitCount)",
-                label: "落后提交",
+                label: String(localized: "Behind commits"),
                 icon: "arrow.down.doc",
                 color: .purple
             )
             statItem(
                 value: "\(aggregation.totalConflictedFiles)",
-                label: "冲突",
+                label: String(localized: "Conflicts"),
                 icon: "exclamationmark.triangle",
                 color: .red
             )
             statItem(
                 value: "\(aggregation.readErrorCount)",
-                label: "读取失败",
+                label: String(localized: "Read failures"),
                 icon: "xmark.octagon",
                 color: .red
             )
             statItem(
                 value: "\(aggregation.staleRepositoryCount)",
-                label: "长期无活动",
+                label: String(localized: "Stale"),
                 icon: "clock",
                 color: .secondary
             )
             statItem(
                 value: "\(aggregation.unavailableRepositoryCount)",
-                label: "不可用",
+                label: String(localized: "Unavailable"),
                 icon: "questionmark",
                 color: .gray
             )
@@ -280,7 +280,7 @@ struct WorkspaceDetailView: View {
                 HStack(spacing: 3) {
                     Image(systemName: "flame.fill")
                         .font(.caption2)
-                    Text("\(aggregation.highRiskCount) 个高风险")
+                    Text("\(aggregation.highRiskCount) high risk")
                 }
                 .foregroundStyle(.red)
                 .padding(.horizontal, 8)
@@ -292,7 +292,7 @@ struct WorkspaceDetailView: View {
                 HStack(spacing: 3) {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .font(.caption2)
-                    Text("\(aggregation.warningCount) 个待关注")
+                    Text("\(aggregation.warningCount) need attention")
                 }
                 .foregroundStyle(.orange)
                 .padding(.horizontal, 8)
@@ -312,7 +312,7 @@ struct WorkspaceDetailView: View {
         HStack(spacing: 8) {
             Image(systemName: "exclamationmark.triangle.fill")
                 .foregroundStyle(.red)
-            Text("\(aggregation.conflictCount) 个仓库存在冲突：")
+            Text("\(aggregation.conflictCount) repositories have conflicts:")
                 .font(.callout.weight(.medium))
                 .foregroundStyle(.red)
             Text(aggregation.conflictRepositoryNames.joined(separator: "、"))
@@ -332,7 +332,7 @@ struct WorkspaceDetailView: View {
             HStack(spacing: 4) {
                 Image(systemName: "clock.badge.exclamationmark")
                     .font(.caption)
-                Text("\(aggregation.staleRepositoryCount) 个仓库超过 7 天无活动")
+                Text("\(aggregation.staleRepositoryCount) repositories have had no activity for over 7 days")
                     .font(.caption.weight(.medium))
             }
             .foregroundStyle(.secondary)
@@ -353,10 +353,10 @@ struct WorkspaceDetailView: View {
         let otherWorkspaces = scheduler.workspaces.filter { $0.id != workspace.id && $0.autoSuggestConfirmed }
         return VStack(spacing: 0) {
             HStack {
-                Text("合并到其它工作空间")
+                Text("Merge into another workspace")
                     .font(.title3.weight(.semibold))
                 Spacer()
-                Button("取消") {
+                Button("Cancel") {
                     showMergeSheet = false
                 }
             }
@@ -367,7 +367,7 @@ struct WorkspaceDetailView: View {
             if otherWorkspaces.isEmpty {
                 VStack {
                     Spacer()
-                    Text("没有其它工作空间可供合并")
+                    Text("No other workspace to merge into")
                         .foregroundStyle(.secondary)
                     Spacer()
                 }
@@ -383,7 +383,7 @@ struct WorkspaceDetailView: View {
                                     Text(target.name)
                                         .foregroundStyle(.primary)
                                     Spacer()
-                                    Text("\(target.repositoryIDs.count) 个仓库")
+                                    Text("\(target.repositoryIDs.count) repositories")
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                 }
@@ -404,15 +404,15 @@ struct WorkspaceDetailView: View {
 
     private var splitSheet: some View {
         let repos = scheduler.lastResult.repositories.filter { workspace.repositoryIDs.contains($0.id) }
-        @State var splitName: String = "\(workspace.name) (拆分)"
+        @State var splitName: String = String(localized: "\(workspace.name) (Split)")
         @State var selectedIDs: Set<String> = []
 
         return VStack(spacing: 0) {
             HStack {
-                Text("拆分工作空间")
+                Text("Split workspace")
                     .font(.title3.weight(.semibold))
                 Spacer()
-                Button("取消") {
+                Button("Cancel") {
                     showSplitSheet = false
                 }
             }
@@ -420,13 +420,13 @@ struct WorkspaceDetailView: View {
 
             Divider()
 
-            TextField("新工作空间名称", text: $splitName)
+            TextField("New workspace name", text: $splitName)
                 .textFieldStyle(.roundedBorder)
                 .padding()
 
             Divider()
 
-            Text("选择要移出的仓库：")
+            Text("Select the repositories to move out:")
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .padding(.horizontal)
@@ -463,11 +463,11 @@ struct WorkspaceDetailView: View {
             Divider()
 
             HStack {
-                Text("将移出 \(selectedIDs.count) 个仓库")
+                Text("Moving out \(selectedIDs.count) repositories")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Spacer()
-                Button("拆分") {
+                Button("Split") {
                     let name = splitName.trimmingCharacters(in: .whitespacesAndNewlines)
                     guard !name.isEmpty, !selectedIDs.isEmpty else { return }
                     scheduler.splitWorkspace(
@@ -497,10 +497,10 @@ struct WorkspaceDetailView: View {
 
         return VStack(spacing: 0) {
             HStack {
-                Text("移动仓库")
+                Text("Move repository")
                     .font(.title3.weight(.semibold))
                 Spacer()
-                Button("取消") {
+                Button("Cancel") {
                     showMoveRepoSheet = false
                 }
             }
@@ -509,24 +509,24 @@ struct WorkspaceDetailView: View {
             Divider()
 
             VStack(spacing: 8) {
-                Text("选择要移动的仓库：")
+                Text("Select the repository to move:")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
-                Picker("仓库", selection: $selectedRepoID) {
+                Picker("Repository", selection: $selectedRepoID) {
                     ForEach(repos) { repo in
                         Text(repo.name).tag(repo.id as String?)
                     }
                 }
                 .pickerStyle(.menu)
 
-                Text("目标工作空间：")
+                Text("Target workspace:")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
-                Picker("目标", selection: $targetWorkspaceID) {
+                Picker("Target", selection: $targetWorkspaceID) {
                     ForEach(otherWorkspaces) { ws in
                         Text(ws.name).tag(ws.id as String?)
                     }
@@ -539,7 +539,7 @@ struct WorkspaceDetailView: View {
 
             HStack {
                 Spacer()
-                Button("移动") {
+                Button("Move") {
                     if let repoID = selectedRepoID, let targetID = targetWorkspaceID {
                         scheduler.moveRepositoryToWorkspace(
                             repositoryID: repoID,
@@ -593,13 +593,13 @@ struct WorkspaceDetailView: View {
 
     private func renameWorkspace() {
         let alert = NSAlert()
-        alert.messageText = "重命名工作空间"
-        alert.informativeText = "输入新名称"
+        alert.messageText = String(localized: "Rename workspace")
+        alert.informativeText = String(localized: "Enter a new name")
         let input = NSTextField(frame: NSRect(x: 0, y: 0, width: 250, height: 22))
         input.stringValue = workspace.name
         alert.accessoryView = input
-        alert.addButton(withTitle: "确定")
-        alert.addButton(withTitle: "取消")
+        alert.addButton(withTitle: String(localized: "OK"))
+        alert.addButton(withTitle: String(localized: "Cancel"))
         if alert.runModal() == .alertFirstButtonReturn {
             let newName = input.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
             if !newName.isEmpty {
@@ -620,11 +620,11 @@ enum WorkspaceHealthFilter: String, CaseIterable {
 
     var displayName: String {
         switch self {
-        case .changed: return "有改动"
-        case .error: return "有错误"
-        case .pinned: return "已置顶"
-        case .conflicted: return "有冲突"
-        case .unpushed: return "未推送"
+        case .changed: return String(localized: "Changed")
+        case .error: return String(localized: "Error")
+        case .pinned: return String(localized: "Pinned")
+        case .conflicted: return String(localized: "Conflicted")
+        case .unpushed: return String(localized: "Unpushed")
         }
     }
 }

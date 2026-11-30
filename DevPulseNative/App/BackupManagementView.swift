@@ -19,7 +19,7 @@ struct BackupManagementView: View {
 
             if viewModel.isLoading {
                 Spacer()
-                ProgressView("加载备份…")
+                ProgressView("Loading backups…")
                     .controlSize(.large)
                 Spacer()
             } else if viewModel.backups.isEmpty {
@@ -53,22 +53,22 @@ struct BackupManagementView: View {
             Alert(
                 title: Text(item.title),
                 message: Text(item.message),
-                dismissButton: .default(Text("确定"))
+                dismissButton: .default(Text("OK"))
             )
         }
         .confirmationDialog(
-            "确认删除备份？",
+            "Delete this backup?",
             isPresented: $showDeleteConfirmation,
             titleVisibility: .visible
         ) {
-            Button("删除", role: .destructive) {
+            Button("Delete", role: .destructive) {
                 if let backup = selectedBackup {
                     viewModel.deleteBackup(backup)
                 }
             }
-            Button("取消", role: .cancel) {}
+            Button("Cancel", role: .cancel) {}
         } message: {
-            Text("删除后无法恢复。备份文件将被永久移除。")
+            Text("This cannot be undone. The backup file will be permanently removed.")
         }
         .onAppear {
             viewModel.refresh()
@@ -82,7 +82,7 @@ struct BackupManagementView: View {
             Image(systemName: "externaldrive.badge.checkmark")
                 .font(.title3)
                 .foregroundStyle(.tint)
-            Text("数据备份")
+            Text("Data Backup")
                 .font(.headline)
             Spacer()
 
@@ -91,25 +91,25 @@ struct BackupManagementView: View {
             Button {
                 showCreateBackupSheet = true
             } label: {
-                Label("新建备份", systemImage: "plus.circle")
+                Label("New backup", systemImage: "plus.circle")
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.small)
-            .help("创建完整数据备份")
+            .help("Create a full data backup")
 
             Button {
                 showImportPicker = true
             } label: {
-                Label("导入", systemImage: "square.and.arrow.down")
+                Label("Import", systemImage: "square.and.arrow.down")
             }
             .buttonStyle(.bordered)
             .controlSize(.small)
-            .help("导入备份文件")
+            .help("Import a backup file")
 
             Button {
                 viewModel.refresh()
             } label: {
-                Label("刷新", systemImage: "arrow.clockwise")
+                Label("Refresh", systemImage: "arrow.clockwise")
             }
             .buttonStyle(.borderless)
             .controlSize(.small)
@@ -118,7 +118,7 @@ struct BackupManagementView: View {
     }
 
     private var backupCountLabel: some View {
-        Text("\(viewModel.backups.count) 个备份")
+        Text("\(viewModel.backups.count) backups")
             .font(.caption)
             .foregroundStyle(.secondary)
             .padding(.horizontal, 8)
@@ -137,19 +137,21 @@ struct BackupManagementView: View {
                 .font(.system(size: 48))
                 .foregroundStyle(.secondary)
 
-            Text("还没有备份")
+            Text("No backups yet")
                 .font(.title3.weight(.medium))
 
-            Text("创建备份以保护你的仓库设置、工作空间和偏好。\n备份存储在本地，不会上传到任何网络服务。")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .lineSpacing(4)
+            Text(
+                "Create a backup to protect your repository settings, workspaces and preferences.\nBackups are stored locally and never uploaded to any network service."
+            )
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .multilineTextAlignment(.center)
+            .lineSpacing(4)
 
             Button {
                 showCreateBackupSheet = true
             } label: {
-                Label("创建第一个备份", systemImage: "externaldrive.badge.plus")
+                Label("Create your first backup", systemImage: "externaldrive.badge.plus")
                     .font(.callout)
             }
             .buttonStyle(.borderedProminent)
@@ -215,7 +217,7 @@ struct BackupRowView: View {
                         Text(formattedDate)
                             .font(.callout.weight(.medium))
                         if backup.isIncremental {
-                            Text("增量")
+                            Text("Incremental")
                                 .font(.caption2.weight(.medium))
                                 .foregroundStyle(.orange)
                                 .padding(.horizontal, 5)
@@ -225,14 +227,14 @@ struct BackupRowView: View {
                         }
                     }
                     HStack(spacing: 12) {
-                        Label("\(backup.entryCount) 项", systemImage: "doc.on.doc")
+                        Label("\(backup.entryCount) entries", systemImage: "doc.on.doc")
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                         Label(formattedSize, systemImage: "arrow.down.circle.dotted")
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                         if !backup.isCompatible {
-                            Text("不兼容")
+                            Text("Incompatible")
                                 .font(.caption2.weight(.medium))
                                 .foregroundStyle(.red)
                         }
@@ -247,27 +249,27 @@ struct BackupRowView: View {
                         Image(systemName: "arrow.uturn.backward.circle")
                     }
                     .buttonStyle(.plain)
-                    .help("恢复")
+                    .help("Restore")
                     .disabled(!backup.isCompatible)
 
                     Button(action: onVerify) {
                         Image(systemName: "checkmark.shield")
                     }
                     .buttonStyle(.plain)
-                    .help("验证完整性")
+                    .help("Verify integrity")
 
                     Button(action: onExport) {
                         Image(systemName: "square.and.arrow.up")
                     }
                     .buttonStyle(.plain)
-                    .help("导出")
+                    .help("Export")
 
                     Button(action: onDelete) {
                         Image(systemName: "trash")
                             .foregroundStyle(.red)
                     }
                     .buttonStyle(.plain)
-                    .help("删除")
+                    .help("Delete")
                 }
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -327,22 +329,24 @@ struct CreateBackupView: View {
                 .font(.system(size: 40))
                 .foregroundStyle(.tint)
 
-            Text("新建备份")
+            Text("New backup")
                 .font(.title2.weight(.semibold))
 
-            Text("备份将包含当前所有仓库数据、工作空间配置、\n待处理事项和偏好设置。存储在本地。")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
+            Text(
+                "The backup includes all repository data, workspace configuration,\npending items and preferences. It is stored locally."
+            )
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .multilineTextAlignment(.center)
 
-            TextField("添加备注（可选）", text: $notes)
+            TextField("Add a note (optional)", text: $notes)
                 .textFieldStyle(.plain)
                 .padding(10)
                 .background(DevPulseVisualStyle.strongerSurface)
                 .clipShape(RoundedRectangle(cornerRadius: 8))
 
             HStack(spacing: 12) {
-                Button("取消") {
+                Button("Cancel") {
                     dismiss()
                 }
                 .buttonStyle(.bordered)
@@ -355,7 +359,7 @@ struct CreateBackupView: View {
                         ProgressView()
                             .controlSize(.small)
                     } else {
-                        Text("开始备份")
+                        Text("Start backup")
                     }
                 }
                 .buttonStyle(.borderedProminent)
@@ -391,10 +395,10 @@ struct RestorePreviewView: View {
             HStack {
                 Image(systemName: "arrow.uturn.backward.circle")
                     .font(.title3)
-                Text("从备份恢复")
+                Text("Restore from backup")
                     .font(.headline)
                 Spacer()
-                Button("取消") { dismiss() }
+                Button("Cancel") { dismiss() }
                     .buttonStyle(.bordered)
                     .controlSize(.small)
             }
@@ -404,7 +408,7 @@ struct RestorePreviewView: View {
 
             if isPrechecking {
                 Spacer()
-                ProgressView("正在检查备份兼容性…")
+                ProgressView("Checking backup compatibility…")
                     .controlSize(.large)
                 Spacer()
             } else if let result = precheckResult {
@@ -424,13 +428,13 @@ struct RestorePreviewView: View {
                         // Action buttons
                         HStack(spacing: 12) {
                             Spacer()
-                            Button("取消") { dismiss() }
+                            Button("Cancel") { dismiss() }
                                 .buttonStyle(.bordered)
 
                             Button(role: .destructive) {
                                 confirmRestore = true
                             } label: {
-                                Text("开始恢复")
+                                Text("Start restore")
                             }
                             .buttonStyle(.borderedProminent)
                             .disabled(!result.isCompatible)
@@ -442,7 +446,7 @@ struct RestorePreviewView: View {
             }
 
             Divider()
-            Text("恢复前将自动备份当前数据，失败时可回滚。")
+            Text("Current data is backed up automatically before restoring, so a failure can be rolled back.")
                 .font(.caption2)
                 .foregroundStyle(.secondary)
                 .padding(8)
@@ -455,19 +459,19 @@ struct RestorePreviewView: View {
             }
         }
         .confirmationDialog(
-            "确认恢复？",
+            "Restore now?",
             isPresented: $confirmRestore,
             titleVisibility: .visible
         ) {
-            Button("确认恢复") {
+            Button("Confirm restore") {
                 viewModel.executeRestore(backup: backup)
                 dismiss()
             }
-            Button("取消", role: .cancel) {}
+            Button("Cancel", role: .cancel) {}
         } message: {
             if let result = precheckResult {
                 Text(
-                    "将恢复 \(result.entriesToCreate.count + result.entriesToOverwrite.count + result.entriesToMerge.count) 项数据，跳过 \(result.entriesToSkip.count) 项。当前数据将被覆盖。"
+                    "Restore \(result.entriesToCreate.count + result.entriesToOverwrite.count + result.entriesToMerge.count) entries and skip \(result.entriesToSkip.count). Current data will be overwritten."
                 )
             }
         }
@@ -475,18 +479,22 @@ struct RestorePreviewView: View {
 
     private func compatibilitySection(_ result: RestorePrecheckResult) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Label("兼容性检查", systemImage: "checkmark.shield")
+            Label("Compatibility check", systemImage: "checkmark.shield")
                 .font(.callout.weight(.semibold))
 
             HStack {
                 Image(systemName: result.isCompatible ? "checkmark.circle.fill" : "xmark.circle.fill")
                     .foregroundStyle(result.isCompatible ? .green : .red)
-                Text(result.isCompatible ? "备份兼容当前 App 版本" : (result.incompatibleReason ?? "不兼容"))
-                    .font(.caption)
+                Text(
+                    result.isCompatible
+                        ? String(localized: "Backup is compatible with the current app version")
+                        : (result.incompatibleReason ?? String(localized: "Incompatible"))
+                )
+                .font(.caption)
             }
 
             if let source = result.sourceDeviceName, let target = result.targetDeviceName {
-                Text("来源设备：\(source) → 当前设备：\(target)")
+                Text("Source device: \(source) → current device: \(target)")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
@@ -504,14 +512,15 @@ struct RestorePreviewView: View {
 
     private func diffSummarySection(_ result: RestorePrecheckResult) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Label("变更预览", systemImage: "doc.text.magnifyingglass")
+            Label("Change preview", systemImage: "doc.text.magnifyingglass")
                 .font(.callout.weight(.semibold))
 
             HStack(spacing: 16) {
-                DiffBadge(count: result.entriesToCreate.count, label: "新增", color: .green)
-                DiffBadge(count: result.entriesToOverwrite.count, label: "覆盖", color: .orange)
-                DiffBadge(count: result.entriesToMerge.count, label: "合并", color: .blue)
-                DiffBadge(count: result.entriesToSkip.count, label: "跳过", color: .secondary)
+                DiffBadge(count: result.entriesToCreate.count, label: String(localized: "Added"), color: .green)
+                DiffBadge(
+                    count: result.entriesToOverwrite.count, label: String(localized: "Overwritten"), color: .orange)
+                DiffBadge(count: result.entriesToMerge.count, label: String(localized: "Merged"), color: .blue)
+                DiffBadge(count: result.entriesToSkip.count, label: String(localized: "Skipped"), color: .secondary)
             }
         }
         .padding(12)
@@ -521,7 +530,7 @@ struct RestorePreviewView: View {
 
     private func conflictSection(_ result: RestorePrecheckResult) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Label("需关注的冲突", systemImage: "exclamationmark.triangle")
+            Label("Conflicts to review", systemImage: "exclamationmark.triangle")
                 .font(.callout.weight(.semibold))
                 .foregroundStyle(.orange)
 
@@ -533,7 +542,7 @@ struct RestorePreviewView: View {
                     Text(conflict.displayDescription)
                         .font(.caption)
                     Spacer()
-                    Text(conflict.resolution?.displayName ?? "待决定")
+                    Text(conflict.resolution?.displayName ?? String(localized: "Pending decision"))
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
@@ -633,7 +642,7 @@ final class BackupViewModel: ObservableObject {
             } catch {
                 let message = error.localizedDescription
                 Task { @MainActor [weak self] in
-                    self?.alertItem = BackupAlertItem(title: "备份失败", message: message)
+                    self?.alertItem = BackupAlertItem(title: String(localized: "Backup failed"), message: message)
                     completion()
                 }
             }
@@ -647,10 +656,13 @@ final class BackupViewModel: ObservableObject {
         DispatchQueue.global(qos: .utility).async { [weak self] in
             guard self != nil else { return }
             let result = manager.verifyIntegrity(backupID: backupID, config: config)
-            let title = result.overallIntegrity ? "完整性验证通过" : "完整性验证失败"
+            let title =
+                result.overallIntegrity
+                ? String(localized: "Integrity check passed")
+                : String(localized: "Integrity check failed")
             let message =
                 result.overallIntegrity
-                ? "备份 \(backupID) 所有文件完整且校验一致。"
+                ? String(localized: "All files in backup \(backupID) are intact and their checksums match.")
                 : result.errors.joined(separator: "\n")
             Task { @MainActor [weak self] in
                 guard let self else { return }
@@ -688,11 +700,11 @@ final class BackupViewModel: ObservableObject {
                     do {
                         try bm.exportBackup(backupID: backupID, to: url, config: cfg)
                         DispatchQueue.main.async {
-                            print("导出成功：\(url.lastPathComponent)")
+                            print("Exported \(url.lastPathComponent)")
                         }
                     } catch {
                         DispatchQueue.main.async {
-                            print("导出失败：\(error.localizedDescription)")
+                            print("Export failed: \(error.localizedDescription)")
                         }
                     }
                 }
@@ -711,13 +723,14 @@ final class BackupViewModel: ObservableObject {
                     guard let self else { return }
                     self.refresh()
                     self.alertItem = BackupAlertItem(
-                        title: "导入成功", message: "备份「\(backupID)」已导入。"
+                        title: String(localized: "Import succeeded"),
+                        message: String(localized: "Backup “\(backupID)” has been imported.")
                     )
                 }
             } catch {
                 let message = error.localizedDescription
                 Task { @MainActor [weak self] in
-                    self?.alertItem = BackupAlertItem(title: "导入失败", message: message)
+                    self?.alertItem = BackupAlertItem(title: String(localized: "Import failed"), message: message)
                 }
             }
         }
@@ -763,15 +776,15 @@ final class BackupViewModel: ObservableObject {
                 Task { @MainActor [weak self] in
                     guard let self else { return }
                     self.alertItem = BackupAlertItem(
-                        title: "恢复完成",
-                        message: "已恢复 \(restoredCount)/\(totalCount) 项数据。"
+                        title: String(localized: "Restore complete"),
+                        message: String(localized: "Restored \(restoredCount)/\(totalCount) entries.")
                     )
                     self.refresh()
                 }
             } catch {
                 let message = error.localizedDescription
                 Task { @MainActor [weak self] in
-                    self?.alertItem = BackupAlertItem(title: "恢复失败", message: message)
+                    self?.alertItem = BackupAlertItem(title: String(localized: "Restore failed"), message: message)
                 }
             }
         }

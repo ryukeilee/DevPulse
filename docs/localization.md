@@ -5,8 +5,10 @@
 文案（App/Widget 951 条、Core 1153 条）的后续路径。
 
 当前状态：**管道已建，文案迁移按屏幕分批进行**。S13（`l10n-settings`）已把设置页
-232 个键（231 条文案 + 1 条占位符拼接键 `%@ · %@`）迁入 catalog，其余视图的文案尚未迁移。
-catalog 里另有 3 个 `infrastructure.example.*` 脚手架键，用于让管道端到端可观测；
+232 个键（231 条文案 + 1 条占位符拼接键 `%@ · %@`）迁入 catalog；S14
+（`l10n-workspace-impact-backup`）把 Workspace / Impact / Backup 三个视图的
+170 个新键迁入（另有 8 个键复用既有 catalog 条目），其余视图的文案尚未迁移。
+catalog 当前共 405 个键，其中 3 个 `infrastructure.example.*` 脚手架键用于让管道端到端可观测；
 它们不被产品代码消费，后续切片也不得依赖。
 
 ## 1. 管道组成
@@ -112,6 +114,11 @@ xcodebuild -exportLocalizations -project DevPulseNative/DevPulseNative.xcodeproj
 S13 迁移后实测：`App/**` 453、`Widget/**` 79、`Utilities/**` 4，合计 **536（20 个文件）**；
 `App/Settings/*` 六个文件全部降到 0，`LITERAL_BASELINE` 已同步收紧。
 
+S14 迁移后实测：`App/**` 232、`Widget/**` 79、`Utilities/**` 4，合计 **315（16 个文件）**；
+`App/WorkspaceListView.swift`、`App/WorkspaceDetailView.swift`、`App/ImpactOverviewView.swift`、
+`App/BackupManagementView.swift` 四个文件降到 0，`LITERAL_BASELINE` 已同步收紧。
+两个 `print()` 调试行（导出成功/失败）也改成了英文，它们不是 UI 文案，因此不产生 catalog 键。
+
 已知限制：由字符串拼接、或多级转义拼出的 CJK 不在扫描范围内（本仓库当前无此写法）。
 `Core/` 不在棘轮内，原因见第 6 节。
 
@@ -141,7 +148,7 @@ S13 迁移后实测：`App/**` 453、`Widget/**` 79、`Utilities/**` 4，合计 
 | 切片 | 范围 | 方案口径 | 本门禁口径 |
 |---|---|---|---|
 | S13 | `App/SettingsView.swift` 及其拆分文件（`App/Settings/*`） | 306（264 中 + 42 英） | 274 → 0（已迁移） |
-| S14 | Workspace / Impact / Backup 视图 | 248（含 14 条英文） | 221 |
+| S14 | Workspace / Impact / Backup 视图 | 248（含 14 条英文） | 221 → 0（已迁移） |
 | S15 | Repository 四视图、Pending 两视图、Today、ActivityTimeline、ScanStatus、ContentView | 256 | 232 |
 | S16 | DiagnosticDashboard 余量、shell 文案与 widget 79 条 | 48 + 11 + 79 | 0 + 0 + 79 |
 | S17 | 16 个纯图标按钮与图表/组合行的 VoiceOver 标签（直接以 catalog 键形式加入） | 新增键 | 新增键 |
