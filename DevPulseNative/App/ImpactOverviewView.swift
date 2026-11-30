@@ -116,6 +116,7 @@ struct ImpactOverviewView: View {
             Image(systemName: systemImage)
                 .font(.title3)
                 .foregroundStyle(color)
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 1) {
                 Text(value)
                     .font(.title2.weight(.semibold))
@@ -125,6 +126,8 @@ struct ImpactOverviewView: View {
                     .foregroundStyle(.secondary)
             }
         }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(value) \(title)")
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(DevPulseVisualStyle.surface)
@@ -138,6 +141,7 @@ struct ImpactOverviewView: View {
             HStack {
                 Image(systemName: "magnifyingglass")
                     .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
                 TextField("Search repositories…", text: $searchText)
                     .textFieldStyle(.plain)
             }
@@ -173,6 +177,7 @@ struct ImpactOverviewView: View {
                 Image(systemName: level.systemImage)
                     .font(.title3)
                     .foregroundStyle(readinessColor(level))
+                    .accessibilityHidden(true)
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(repo.name)
@@ -207,8 +212,11 @@ struct ImpactOverviewView: View {
                 Image(systemName: "chevron.right")
                     .font(.caption)
                     .foregroundStyle(.tertiary)
+                    .accessibilityHidden(true)
             }
             .padding(10)
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel(impactRepoAccessibilityLabel(repo: repo, level: level, analysis: analysis))
             .background(DevPulseVisualStyle.surface)
             .clipShape(RoundedRectangle(cornerRadius: DevPulseVisualStyle.sectionCornerRadius))
         }
@@ -280,6 +288,28 @@ struct ImpactOverviewView: View {
             case .ready: return level == .ready
             }
         }
+    }
+
+    private func impactRepoAccessibilityLabel(
+        repo: RepositorySnapshot, level: ReleaseReadinessLevel, analysis: ChangeImpactSnapshot?
+    ) -> String {
+        let levelText: String
+        switch level {
+        case .ready: levelText = String(localized: "Release ready")
+        case .attention: levelText = String(localized: "Needs attention")
+        case .blocked: levelText = String(localized: "Release blocked")
+        case .unknown: levelText = String(localized: "Unknown")
+        }
+        var parts: [String] = [repo.name, levelText]
+        if let analysis {
+            parts.append(String(localized: "\(analysis.changedFileCount) files"))
+            if analysis.affectedModuleCount > 0 {
+                parts.append(String(localized: "\(analysis.affectedModuleCount) modules"))
+            }
+        } else if repo.changedFileCount > 0 {
+            parts.append(String(localized: "\(repo.changedFileCount) files"))
+        }
+        return parts.joined(separator: String(localized: ", "))
     }
 
     private func readinessColor(_ level: ReleaseReadinessLevel) -> Color {
@@ -383,6 +413,7 @@ struct RepositoryImpactView: View {
                 Image(systemName: "chart.bar.doc.horizontal")
                     .font(.title3)
                     .foregroundStyle(Color.accentColor)
+                    .accessibilityHidden(true)
                 Text("Change impact analysis")
                     .font(.headline)
             }
@@ -706,6 +737,7 @@ struct RepositoryImpactView: View {
                     Image(systemName: self.systemImage(for: module.kind))
                         .font(.caption)
                         .foregroundStyle(.secondary)
+                        .accessibilityHidden(true)
                     Text(module.name)
                         .fontWeight(.medium)
                     Text(module.kind.displayName)
@@ -780,6 +812,7 @@ struct RepositoryImpactView: View {
             Image(systemName: "chart.bar.doc.horizontal")
                 .font(.system(size: 36))
                 .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
             Text("No change impact analysis data yet")
                 .font(.headline)
                 .foregroundStyle(.secondary)
@@ -832,6 +865,7 @@ struct WorkspaceImpactView: View {
                 Image(systemName: overallLevel.systemImage)
                     .font(.title3)
                     .foregroundStyle(readinessColor(overallLevel))
+                    .accessibilityLabel(workspaceImpactLevelLabel(overallLevel))
                 Text("Workspace impact analysis")
                     .font(.headline)
                 Spacer()
@@ -864,8 +898,18 @@ struct WorkspaceImpactView: View {
             }
         }
         .padding(10)
+        .accessibilityElement(children: .combine)
         .background(DevPulseVisualStyle.surface)
         .clipShape(RoundedRectangle(cornerRadius: DevPulseVisualStyle.sectionCornerRadius))
+    }
+
+    private func workspaceImpactLevelLabel(_ level: ReleaseReadinessLevel) -> String {
+        switch level {
+        case .ready: return String(localized: "Release ready")
+        case .attention: return String(localized: "Needs attention")
+        case .blocked: return String(localized: "Release blocked")
+        case .unknown: return String(localized: "Unknown")
+        }
     }
 
     private func aggregateReadinessLevel() -> ReleaseReadinessLevel {

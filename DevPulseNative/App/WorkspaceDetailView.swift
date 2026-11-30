@@ -35,6 +35,7 @@ struct WorkspaceDetailView: View {
                 HStack {
                     Image(systemName: "magnifyingglass")
                         .foregroundStyle(.secondary)
+                        .accessibilityHidden(true)
                     TextField("Search repositories…", text: $searchText)
                         .textFieldStyle(.plain)
                 }
@@ -147,6 +148,7 @@ struct WorkspaceDetailView: View {
                 Image(systemName: aggregation.overallHealth.systemImage)
                     .font(.title2)
                     .foregroundStyle(healthColor(aggregation.overallHealth))
+                    .accessibilityLabel(healthAccessibilityLabel(aggregation.overallHealth))
             }
 
             VStack(alignment: .leading, spacing: 2) {
@@ -190,6 +192,7 @@ struct WorkspaceDetailView: View {
             } label: {
                 Image(systemName: "ellipsis.circle")
                     .font(.title3)
+                    .accessibilityLabel(String(localized: "Workspace actions"))
             }
             .menuStyle(.borderlessButton)
             .frame(width: 28)
@@ -258,6 +261,7 @@ struct WorkspaceDetailView: View {
             HStack(spacing: 3) {
                 Image(systemName: icon)
                     .font(.caption2)
+                    .accessibilityHidden(true)
                 Text(value)
                     .font(.title3.weight(.semibold))
             }
@@ -266,6 +270,8 @@ struct WorkspaceDetailView: View {
                 .font(.caption2)
                 .foregroundStyle(.secondary)
         }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(value) \(label)")
         .padding(8)
         .frame(maxWidth: .infinity)
         .background(DevPulseVisualStyle.surface)
@@ -280,6 +286,7 @@ struct WorkspaceDetailView: View {
                 HStack(spacing: 3) {
                     Image(systemName: "flame.fill")
                         .font(.caption2)
+                        .accessibilityHidden(true)
                     Text("\(aggregation.highRiskCount) high risk")
                 }
                 .foregroundStyle(.red)
@@ -292,6 +299,7 @@ struct WorkspaceDetailView: View {
                 HStack(spacing: 3) {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .font(.caption2)
+                        .accessibilityHidden(true)
                     Text("\(aggregation.warningCount) need attention")
                 }
                 .foregroundStyle(.orange)
@@ -312,6 +320,7 @@ struct WorkspaceDetailView: View {
         HStack(spacing: 8) {
             Image(systemName: "exclamationmark.triangle.fill")
                 .foregroundStyle(.red)
+                .accessibilityHidden(true)
             Text("\(aggregation.conflictCount) repositories have conflicts:")
                 .font(.callout.weight(.medium))
                 .foregroundStyle(.red)
@@ -332,6 +341,7 @@ struct WorkspaceDetailView: View {
             HStack(spacing: 4) {
                 Image(systemName: "clock.badge.exclamationmark")
                     .font(.caption)
+                    .accessibilityHidden(true)
                 Text("\(aggregation.staleRepositoryCount) repositories have had no activity for over 7 days")
                     .font(.caption.weight(.medium))
             }
@@ -580,6 +590,15 @@ struct WorkspaceDetailView: View {
             }
         }
         return result.sorted { $0.name < $1.name }
+    }
+
+    private func healthAccessibilityLabel(_ health: WorkspaceHealthLevel) -> String {
+        switch health {
+        case .healthy: return String(localized: "Healthy")
+        case .warning: return String(localized: "Warning")
+        case .critical: return String(localized: "Critical")
+        case .unknown: return String(localized: "Unknown")
+        }
     }
 
     private func healthColor(_ health: WorkspaceHealthLevel) -> Color {

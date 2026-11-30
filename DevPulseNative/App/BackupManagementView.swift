@@ -82,6 +82,7 @@ struct BackupManagementView: View {
             Image(systemName: "externaldrive.badge.checkmark")
                 .font(.title3)
                 .foregroundStyle(.tint)
+                .accessibilityHidden(true)
             Text("Data Backup")
                 .font(.headline)
             Spacer()
@@ -136,6 +137,7 @@ struct BackupManagementView: View {
             Image(systemName: "externaldrive")
                 .font(.system(size: 48))
                 .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
 
             Text("No backups yet")
                 .font(.title3.weight(.medium))
@@ -210,6 +212,7 @@ struct BackupRowView: View {
                     .font(.title3)
                     .foregroundStyle(statusColor)
                     .frame(width: 28)
+                    .accessibilityHidden(true)
 
                 // Info
                 VStack(alignment: .leading, spacing: 3) {
@@ -240,6 +243,8 @@ struct BackupRowView: View {
                         }
                     }
                 }
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel(backupRowAccessibilityLabel)
 
                 Spacer()
 
@@ -250,6 +255,7 @@ struct BackupRowView: View {
                     }
                     .buttonStyle(.plain)
                     .help("Restore")
+                    .accessibilityLabel(String(localized: "Restore this backup"))
                     .disabled(!backup.isCompatible)
 
                     Button(action: onVerify) {
@@ -257,12 +263,14 @@ struct BackupRowView: View {
                     }
                     .buttonStyle(.plain)
                     .help("Verify integrity")
+                    .accessibilityLabel(String(localized: "Verify backup integrity"))
 
                     Button(action: onExport) {
                         Image(systemName: "square.and.arrow.up")
                     }
                     .buttonStyle(.plain)
                     .help("Export")
+                    .accessibilityLabel(String(localized: "Export this backup"))
 
                     Button(action: onDelete) {
                         Image(systemName: "trash")
@@ -270,6 +278,7 @@ struct BackupRowView: View {
                     }
                     .buttonStyle(.plain)
                     .help("Delete")
+                    .accessibilityLabel(String(localized: "Delete this backup"))
                 }
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -297,6 +306,26 @@ struct BackupRowView: View {
     private var statusColor: Color {
         if !backup.integrityVerified { return .secondary }
         return backup.integrityError == nil ? .green : .red
+    }
+
+    private var backupStatusAccessibilityLabel: String {
+        if !backup.integrityVerified { return String(localized: "Not verified") }
+        return backup.integrityError == nil
+            ? String(localized: "Verified")
+            : String(localized: "Verification failed")
+    }
+
+    private var backupRowAccessibilityLabel: String {
+        var parts: [String] = [backupStatusAccessibilityLabel, formattedDate]
+        parts.append(String(localized: "\(backup.entryCount) entries"))
+        parts.append(formattedSize)
+        if backup.isIncremental {
+            parts.append(String(localized: "Incremental"))
+        }
+        if !backup.isCompatible {
+            parts.append(String(localized: "Incompatible"))
+        }
+        return parts.joined(separator: String(localized: ", "))
     }
 
     private var formattedDate: String {
@@ -358,6 +387,7 @@ struct CreateBackupView: View {
                     if isCreating {
                         ProgressView()
                             .controlSize(.small)
+                            .accessibilityLabel(String(localized: "Creating backup"))
                     } else {
                         Text("Start backup")
                     }
@@ -395,6 +425,7 @@ struct RestorePreviewView: View {
             HStack {
                 Image(systemName: "arrow.uturn.backward.circle")
                     .font(.title3)
+                    .accessibilityHidden(true)
                 Text("Restore from backup")
                     .font(.headline)
                 Spacer()
@@ -485,6 +516,7 @@ struct RestorePreviewView: View {
             HStack {
                 Image(systemName: result.isCompatible ? "checkmark.circle.fill" : "xmark.circle.fill")
                     .foregroundStyle(result.isCompatible ? .green : .red)
+                    .accessibilityHidden(true)
                 Text(
                     result.isCompatible
                         ? String(localized: "Backup is compatible with the current app version")
@@ -571,6 +603,8 @@ struct DiffBadge: View {
                 .font(.caption2)
                 .foregroundStyle(.secondary)
         }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(count) \(label)")
         .frame(minWidth: 48)
         .padding(8)
         .background(color.opacity(0.06))
