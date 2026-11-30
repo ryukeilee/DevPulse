@@ -125,7 +125,7 @@ extension SettingsView {
         .settingsSectionSurface()
     }
 
-    // MARK: - Launch at login status
+    // MARK: - Launch At Login status
 
     private var launchAtLoginSeverity: DiagnosticsSeverity {
         switch launchAtLoginController.diagnostics.severity {

@@ -2,6 +2,8 @@ import AppKit
 import SwiftUI
 
 extension SettingsView {
+    // MARK: - Default scan locations
+
     var defaultScanLocationsSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             settingsSectionHeader(

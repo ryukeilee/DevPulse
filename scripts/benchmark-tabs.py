@@ -47,7 +47,12 @@ def prepare(directory, ref):
                 target.write_bytes(source.read_bytes())
     app = directory / "DevPulseNative/App"
     for filename, structs in PAGES.items():
-        path = app / filename
+        # Resolve by basename: pages may live in subdirectories (e.g. App/Settings/),
+        # and older baseline refs still use the flat App/ layout.
+        matches = sorted(app.rglob(filename))
+        if len(matches) != 1:
+            raise SystemExit(f"expected exactly one {filename} under {app}, found {len(matches)}")
+        path = matches[0]
         code = path.read_text()
         for name in structs:
             start = code.index(f"struct {name}: View")
