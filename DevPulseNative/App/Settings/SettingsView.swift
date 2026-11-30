@@ -9,6 +9,7 @@ struct SettingsView: View {
     @State var customPathError: String?
     @State var expandedDefaultScanPaths: Set<String> = []
     @State var pendingIgnoreRepository: RepositorySnapshot?
+
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView {

@@ -46,6 +46,7 @@ def prepare(directory, ref):
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(source.read_bytes())
     app = directory / "DevPulseNative/App"
+    resolved = {}
     for filename, structs in PAGES.items():
         # Resolve by basename: pages may live in subdirectories (e.g. App/Settings/),
         # and older baseline refs still use the flat App/ layout.
@@ -53,6 +54,7 @@ def prepare(directory, ref):
         if len(matches) != 1:
             raise SystemExit(f"expected exactly one {filename} under {app}, found {len(matches)}")
         path = matches[0]
+        resolved[filename] = path
         code = path.read_text()
         for name in structs:
             start = code.index(f"struct {name}: View")
@@ -65,7 +67,7 @@ def prepare(directory, ref):
             code = code.replace("let preferences = preferencesStore.load()",
                                 'BenchMetrics.record("preferencesLoad")\n        let preferences = preferencesStore.load()')
         path.write_text(code)
-    backup = app / "BackupManagementView.swift"
+    backup = resolved["BackupManagementView.swift"]
     backup.write_text(backup.read_text().replace(
         "private let config: BackupIntegrationConfiguration = .default",
         "private let config: BackupIntegrationConfiguration = BenchFixture.backupConfig"))
