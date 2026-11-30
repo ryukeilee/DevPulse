@@ -64,7 +64,9 @@ xcodebuild -exportLocalizations -project DevPulseNative/DevPulseNative.xcodeproj
   `key=%@ · %lld repositories`），`String(localized:)` 同理。因此**不要**把键改写成
   `%1$@`、`%2$lld` 这种位置化形式：`xcodebuild -exportLocalizations` 会为尚未入库的
   字符串产出位置化形式（导出器行为），那**不是**运行期键；照抄进 catalog 会让该条在
-  `zh-Hans` 下静默回退成英文。只有在译文需要调换参数顺序时才在**译文**里用位置化占位符。
+  `zh-Hans` 下静默回退成英文。只有在译文需要调换参数顺序时才在**译文**里用位置化占位符，
+  且必须把该译文的**全部**占位符一次性改成位置化形式（`%1$@` 与 `%@` 混用是未定义行为，
+  即使某个版本恰好能格式化）。
 - 只有确实无法用英文文案表达、或需要与被消费代码解耦的场景，才使用点分标识符
   （当前仅 `infrastructure.example.*` 脚手架键属于此类，且显式标注了
   `extractionState: manual`）。

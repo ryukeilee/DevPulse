@@ -403,7 +403,7 @@
       }
     },
     ", ": {
-      "comment": "Separator joining a list of repository names inside one sentence.",
+      "comment": "Separator joining a list of repository names inside one sentence. Consumed only by WorkspaceDetailView's conflict alert (joined(separator: String(localized: \", \"))); keep it even though the key looks like stray punctuation.",
       "localizations": {
         "en": {
           "stringUnit": {
