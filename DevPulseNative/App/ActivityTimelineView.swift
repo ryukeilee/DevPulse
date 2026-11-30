@@ -72,25 +72,27 @@ struct ActivityTimelineView: View {
     private func header(displayedEvents: [ActivityEvent]) -> some View {
         HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("最近变化")
+                Text("Recent changes")
                     .font(.headline)
-                Text("按扫描发现时间排列；开发变化与读取状态变化来自同一份活动记录。")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                Text(
+                    "Ordered by scan discovery time; development changes and read-state changes come from the same activity record."
+                )
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
             }
 
             Spacer(minLength: 8)
 
             if !events.isEmpty {
                 VStack(alignment: .trailing, spacing: 3) {
-                    Text("最近 \(displayedEvents.count) 条 · 共 \(events.count) 条")
+                    Text("Latest \(displayedEvents.count) · \(events.count) total")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
 
                     if events.count > Self.initialDisplayedEventCount {
-                        Button(showsAllEvents ? "收起" : "显示全部") {
+                        Button(showsAllEvents ? "Collapse" : "Show all") {
                             withAnimation(.easeOut(duration: 0.16)) {
                                 showsAllEvents.toggle()
                             }
@@ -107,21 +109,21 @@ struct ActivityTimelineView: View {
     private func attentionNotice(displayedCount: Int, additionalCount: Int) -> some View {
         if displayedCount > 0 && additionalCount > 0 {
             Label(
-                "列表中有 \(displayedCount) 条冲突或读取异常（另有 \(additionalCount) 条在较早记录中），建议优先确认",
+                "The list has \(displayedCount) conflicts or read failures (\(additionalCount) more in earlier records); review them first",
                 systemImage: "exclamationmark.triangle.fill"
             )
             .font(.caption.weight(.medium))
             .foregroundStyle(.orange)
         } else if displayedCount > 0 {
             Label(
-                "列表中有 \(displayedCount) 条冲突或读取异常，建议优先确认",
+                "The list has \(displayedCount) conflicts or read failures; review them first",
                 systemImage: "exclamationmark.triangle.fill"
             )
             .font(.caption.weight(.medium))
             .foregroundStyle(.orange)
         } else if additionalCount > 0 {
             Label(
-                "较早记录中有 \(additionalCount) 条冲突或读取异常，展开后建议优先确认",
+                "Earlier records hold \(additionalCount) conflicts or read failures; review them after expanding",
                 systemImage: "exclamationmark.triangle.fill"
             )
             .font(.caption.weight(.medium))
@@ -132,28 +134,30 @@ struct ActivityTimelineView: View {
     private var emptyState: some View {
         VStack(alignment: .leading, spacing: 8) {
             if isScanning {
-                Label("正在扫描最近变化", systemImage: "arrow.triangle.2.circlepath")
+                Label("Scanning for recent changes", systemImage: "arrow.triangle.2.circlepath")
                     .font(.subheadline.weight(.semibold))
 
-                Text("本轮扫描完成后，新的提交、改动、分支或读取状态变化会出现在这里。")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                Text(
+                    "New commits, changes, branches or read-state changes appear here when this scan finishes."
+                )
+                .font(.caption)
+                .foregroundStyle(.secondary)
             } else {
                 Label(
-                    lastScanAt == nil ? "尚未建立活动基线" : "暂无增量变化",
+                    lastScanAt == nil ? "No activity baseline yet" : "No incremental changes",
                     systemImage: lastScanAt == nil ? "clock.badge.questionmark" : "checkmark.circle"
                 )
                 .font(.subheadline.weight(.semibold))
 
                 Text(
                     lastScanAt == nil
-                        ? "执行一次扫描建立仓库状态基线；后续只有提交、改动、分支、同步、冲突或读取状态变化才会生成记录。"
-                        : "最近扫描没有发现新的变化。跨日记录会继续保留，直到达到本地容量上限。"
+                        ? "Run a scan to establish the repository baseline; afterwards only commit, change, branch, sync, conflict or read-state changes create records."
+                        : "The latest scan found no new changes. Records are kept across days until the local capacity limit."
                 )
                 .font(.caption)
                 .foregroundStyle(.secondary)
 
-                Button("重新扫描", action: onRescan)
+                Button("Rescan", action: onRescan)
                     .buttonStyle(.bordered)
                     .controlSize(.small)
                     .disabled(isScanning)
@@ -210,7 +214,7 @@ struct ActivityEventRow: View {
                 .fixedSize(horizontal: false, vertical: true)
 
                 if let decision, decision.primaryAction.kind != .noActionNeeded {
-                    Label("当前建议 · \(decision.primaryAction.title)", systemImage: "arrow.right.circle")
+                    Label("Current suggestion · \(decision.primaryAction.title)", systemImage: "arrow.right.circle")
                         .font(.caption2.weight(.medium))
                         .foregroundStyle(.secondary)
                         .help(decision.explanation)

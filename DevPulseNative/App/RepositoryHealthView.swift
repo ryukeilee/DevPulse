@@ -25,7 +25,7 @@ struct HealthSignalRow: View {
                     .fixedSize(horizontal: false, vertical: true)
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("证据：\(signal.evidence)")
+                    Text("Evidence: \(signal.evidence)")
                         .font(.caption2)
                         .foregroundStyle(.tertiary)
 
@@ -35,7 +35,7 @@ struct HealthSignalRow: View {
                             .foregroundStyle(.secondary)
 
                         if let threshold = signal.threshold {
-                            Label("阈值：\(threshold)", systemImage: "line.diagonal")
+                            Label("Threshold: \(threshold)", systemImage: "line.diagonal")
                                 .font(.caption2)
                                 .foregroundStyle(.secondary)
                         }
@@ -64,9 +64,9 @@ struct HealthSignalRow: View {
 
     private var riskLabel: String {
         switch signal.level {
-        case .high: return "高风险"
-        case .medium: return "中风险"
-        case .low: return "低风险"
+        case .high: return String(localized: "High risk")
+        case .medium: return String(localized: "Medium risk")
+        case .low: return String(localized: "Low risk")
         }
     }
 
@@ -102,7 +102,7 @@ struct HealthAssessmentCard: View {
                     .foregroundStyle(overallTint)
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("健康趋势")
+                    Text("Health trend")
                         .font(.headline)
                     Text(assessment.summary)
                         .font(.caption)
@@ -112,7 +112,7 @@ struct HealthAssessmentCard: View {
                 Spacer(minLength: 0)
 
                 if !assessment.hasSufficientHistory {
-                    Text("数据不足")
+                    Text("Insufficient data")
                         .font(.caption2.weight(.semibold))
                         .foregroundStyle(.orange)
                         .padding(.horizontal, 8)
@@ -129,7 +129,7 @@ struct HealthAssessmentCard: View {
                             .font(.caption)
                     }
                     .buttonStyle(.plain)
-                    .help("重新评估健康趋势")
+                    .help("Re-assess the health trend")
                 }
             }
 
@@ -152,7 +152,7 @@ struct HealthAssessmentCard: View {
                     Image(systemName: "checkmark.circle")
                         .font(.system(size: 28))
                         .foregroundStyle(.green)
-                    Text("近期无风险预警")
+                    Text("No risk warnings recently")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                 }
@@ -211,9 +211,9 @@ struct HealthAssessmentCard: View {
 
     private var riskLabel: String {
         switch assessment.overallRisk {
-        case .high: return "高风险"
-        case .medium: return "需关注"
-        case .low: return "正常"
+        case .high: return String(localized: "High risk")
+        case .medium: return String(localized: "Needs attention")
+        case .low: return String(localized: "Normal")
         }
     }
 }
@@ -259,9 +259,9 @@ struct TrendMiniIndicator: View {
 
     private var helpText: String {
         switch risk {
-        case .high: return "\(signalCount) 个风险信号"
-        case .medium: return "需关注"
-        case .low: return "趋势正常"
+        case .high: return String(localized: "\(signalCount) risk signals")
+        case .medium: return String(localized: "Needs attention")
+        case .low: return String(localized: "Trend normal")
         }
     }
 }
@@ -286,8 +286,8 @@ struct HealthRatingBar: View {
                     .foregroundStyle(.secondary)
             }
         }
-        .accessibilityLabel("健康趋势：\(riskLabel)")
-        .help("\(riskLabel) · \(signalCount) 个信号")
+        .accessibilityLabel("Health trend: \(riskLabel)")
+        .help("\(riskLabel) · \(signalCount) signals")
     }
 
     private func fillColor(for index: Int) -> Color {
@@ -312,9 +312,9 @@ struct HealthRatingBar: View {
 
     private var riskLabel: String {
         switch overallRisk {
-        case .low: return "正常"
-        case .medium: return "需关注"
-        case .high: return "高风险"
+        case .low: return String(localized: "Normal")
+        case .medium: return String(localized: "Needs attention")
+        case .high: return String(localized: "High risk")
         }
     }
 }
@@ -336,16 +336,16 @@ struct RepositoryTrendSheet: View {
                 Image(systemName: "chart.xyaxis.line")
                     .font(.title2)
                     .foregroundStyle(Color.accentColor)
-                Text("健康趋势")
+                Text("Health trend")
                     .font(.title3.weight(.semibold))
                 Spacer()
                 if historyCount > 0 {
-                    Text("\(historyCount) 条记录")
+                    Text("\(historyCount) records")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
                 if !isLoading {
-                    Button("刷新") {
+                    Button("Refresh") {
                         loadAssessment()
                     }
                     .buttonStyle(.borderless)
@@ -357,7 +357,7 @@ struct RepositoryTrendSheet: View {
                 VStack(spacing: 10) {
                     ProgressView()
                         .controlSize(.small)
-                    Text("正在评估趋势…")
+                    Text("Assessing trend…")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

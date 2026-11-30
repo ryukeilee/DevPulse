@@ -1,6 +1,23 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%@ %@": {
+      "comment": "A metadata label and its value joined by a space.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@"
+          }
+        }
+      }
+    },
     "%@ (Split)": {
       "localizations": {
         "en": {
@@ -30,6 +47,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ · %@"
+          }
+        }
+      }
+    },
+    "%@ · %@ · %@": {
+      "comment": "Three already-localized values joined with middle dots; the separator is locale-neutral.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %@ · %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %@ · %@"
           }
         }
       }
@@ -66,6 +100,56 @@
         }
       }
     },
+    "%@ · %lld signals": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %lld signals"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %lld 个信号"
+          }
+        }
+      }
+    },
+    "%@, %@": {
+      "comment": "A status and its detail joined into one sentence; zh-Hans keeps its full-width comma.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@，%@"
+          }
+        }
+      }
+    },
+    "%@: %@": {
+      "comment": "A label and its value joined by a colon; zh-Hans uses the full-width colon.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@：%@"
+          }
+        }
+      }
+    },
     "%lld backups": {
       "localizations": {
         "en": {
@@ -78,6 +162,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld 个备份"
+          }
+        }
+      }
+    },
+    "%lld changes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld changes"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 次变化"
           }
         }
       }
@@ -110,6 +210,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld 个冲突"
+          }
+        }
+      }
+    },
+    "%lld d ago": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld d ago"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 天前"
           }
         }
       }
@@ -162,6 +278,70 @@
         }
       }
     },
+    "%lld h": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld h"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 小时"
+          }
+        }
+      }
+    },
+    "%lld h %lld min": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld h %lld min"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 小时 %lld 分钟"
+          }
+        }
+      }
+    },
+    "%lld h ago": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld h ago"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 小时前"
+          }
+        }
+      }
+    },
+    "%lld healthy": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld healthy"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 个健康"
+          }
+        }
+      }
+    },
     "%lld high risk": {
       "localizations": {
         "en": {
@@ -194,6 +374,54 @@
         }
       }
     },
+    "%lld items · %lld projects": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld items · %lld projects"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 个事项 · %lld 个项目"
+          }
+        }
+      }
+    },
+    "%lld min": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld min"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 分钟"
+          }
+        }
+      }
+    },
+    "%lld min ago": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld min ago"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 分钟前"
+          }
+        }
+      }
+    },
     "%lld modules": {
       "localizations": {
         "en": {
@@ -222,6 +450,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld 个待关注"
+          }
+        }
+      }
+    },
+    "%lld needs attention": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld needs attention"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 个需关注"
+          }
+        }
+      }
+    },
+    "%lld projects · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld projects · %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共 %lld 个项目 · %@"
           }
         }
       }
@@ -338,6 +598,38 @@
         }
       }
     },
+    "%lld risk signals": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld risk signals"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 个风险信号"
+          }
+        }
+      }
+    },
+    "%lld signals": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld signals"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 个信号"
+          }
+        }
+      }
+    },
     "%lld times": {
       "localizations": {
         "en": {
@@ -386,6 +678,22 @@
         }
       }
     },
+    "%lld with unconfirmed data": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld with unconfirmed data"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 个数据待确认"
+          }
+        }
+      }
+    },
     "%lld with unconfirmed status": {
       "localizations": {
         "en": {
@@ -419,6 +727,22 @@
         }
       }
     },
+    "0 min": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0 min"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0 分钟"
+          }
+        }
+      }
+    },
     "0 repositories": {
       "localizations": {
         "en": {
@@ -435,6 +759,38 @@
         }
       }
     },
+    "Acknowledge": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acknowledge"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "标记已知"
+          }
+        }
+      }
+    },
+    "Actions": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actions"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "处理"
+          }
+        }
+      }
+    },
     "Active": {
       "localizations": {
         "en": {
@@ -447,6 +803,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "活跃"
+          }
+        }
+      }
+    },
+    "Active projects": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active projects"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "活跃项目"
           }
         }
       }
@@ -579,6 +951,38 @@
         }
       }
     },
+    "After a scan, every detected item is collected here.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After a scan, every detected item is collected here."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "扫描完成后，识别到的事项会集中显示在这里。"
+          }
+        }
+      }
+    },
+    "After the first successful scan, detected commits and project changes appear here.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After the first successful scan, detected commits and project changes appear here."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成首次成功扫描后，这里会显示检测到的提交和项目变化。"
+          }
+        }
+      }
+    },
     "All": {
       "localizations": {
         "en": {
@@ -687,6 +1091,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "未找到应用"
+          }
+        }
+      }
+    },
+    "Assessing trend…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assessing trend…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在评估趋势…"
           }
         }
       }
@@ -947,6 +1367,38 @@
         }
       }
     },
+    "Branch: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Branch: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分支：%@"
+          }
+        }
+      }
+    },
+    "Building repository health": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Building repository health"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在建立项目健康状态"
+          }
+        }
+      }
+    },
     "Cancel": {
       "localizations": {
         "en": {
@@ -1091,6 +1543,22 @@
         }
       }
     },
+    "Changed file name preview": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changed file name preview"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "变更文件名预览"
+          }
+        }
+      }
+    },
     "Changed files": {
       "localizations": {
         "en": {
@@ -1135,6 +1603,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "检查权限声明与签名配置。"
+          }
+        }
+      }
+    },
+    "Check the scan directories or permissions, then refresh again.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check the scan directories or permissions, then refresh again."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请检查扫描目录或权限后重新刷新。"
           }
         }
       }
@@ -1203,6 +1687,38 @@
         }
       }
     },
+    "Clean up and stop tracking": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clean up and stop tracking"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清理并移除跟踪"
+          }
+        }
+      }
+    },
+    "Clear search and filters": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear search and filters"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清除搜索和筛选"
+          }
+        }
+      }
+    },
     "Close": {
       "localizations": {
         "en": {
@@ -1231,6 +1747,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "代码"
+          }
+        }
+      }
+    },
+    "Collapse": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collapse"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "收起"
           }
         }
       }
@@ -1279,6 +1811,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "提交时间未知"
+          }
+        }
+      }
+    },
+    "Commits": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commits"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "提交"
           }
         }
       }
@@ -1359,6 +1907,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "兼容性检查"
+          }
+        }
+      }
+    },
+    "Completed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Completed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已完成"
           }
         }
       }
@@ -1667,6 +2231,38 @@
         }
       }
     },
+    "Current": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前"
+          }
+        }
+      }
+    },
+    "Current branch": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current branch"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前分支"
+          }
+        }
+      }
+    },
     "Current data is backed up automatically before restoring, so a failure can be rolled back.": {
       "localizations": {
         "en": {
@@ -1711,6 +2307,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "当前扫描 · %@"
+          }
+        }
+      }
+    },
+    "Current status": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current status"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前状态"
+          }
+        }
+      }
+    },
+    "Current suggestion · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current suggestion · %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前建议 · %@"
           }
         }
       }
@@ -1791,6 +2419,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "数据不一致"
+          }
+        }
+      }
+    },
+    "Data source: %@. %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data source: %@. %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "数据来源：%@。%@"
           }
         }
       }
@@ -1907,6 +2551,22 @@
         }
       }
     },
+    "Deleted": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleted"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除"
+          }
+        }
+      }
+    },
     "Dependency propagation path": {
       "localizations": {
         "en": {
@@ -1935,6 +2595,54 @@
           "stringUnit": {
             "state": "translated",
             "value": "桌面"
+          }
+        }
+      }
+    },
+    "Details will not keep showing stale state; go back to the list and select the repository again.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Details will not keep showing stale state; go back to the list and select the repository again."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "详情不会继续显示旧状态；请返回列表后重新选择仓库。"
+          }
+        }
+      }
+    },
+    "DevPulse only offers suggestions; it never commits, pulls, pushes or modifies the repository.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DevPulse only offers suggestions; it never commits, pulls, pushes or modifies the repository."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DevPulse 只提供建议，不会自动提交、拉取、推送或修改仓库。"
+          }
+        }
+      }
+    },
+    "DevPulse will stop scanning and showing this repository. You can restore it in Settings.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DevPulse will stop scanning and showing this repository. You can restore it in Settings."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "确认后，DevPulse 将不再扫描或显示此仓库；可在 Settings 中恢复。"
           }
         }
       }
@@ -1987,6 +2695,22 @@
         }
       }
     },
+    "Development trend": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Development trend"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开发趋势"
+          }
+        }
+      }
+    },
     "Direct changes (%lld)": {
       "localizations": {
         "en": {
@@ -2015,6 +2739,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "文稿"
+          }
+        }
+      }
+    },
+    "Each project's health appears here after one successful refresh.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each project's health appears here after one successful refresh."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成一次成功刷新后，这里会展示每个项目的健康状态。"
+          }
+        }
+      }
+    },
+    "Earlier records hold %lld conflicts or read failures; review them after expanding": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Earlier records hold %lld conflicts or read failures; review them after expanding"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "较早记录中有 %lld 条冲突或读取异常，展开后建议优先确认"
           }
         }
       }
@@ -2131,6 +2887,54 @@
         }
       }
     },
+    "Errors": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Errors"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "异常"
+          }
+        }
+      }
+    },
+    "Estimated from activity intervals": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimated from activity intervals"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "活动间隔估算"
+          }
+        }
+      }
+    },
+    "Evidence": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evidence"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "识别依据"
+          }
+        }
+      }
+    },
     "Evidence trail": {
       "localizations": {
         "en": {
@@ -2143,6 +2947,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "证据溯源"
+          }
+        }
+      }
+    },
+    "Evidence: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evidence: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "证据：%@"
           }
         }
       }
@@ -2243,6 +3063,70 @@
         }
       }
     },
+    "Favorite": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Favorite"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "收藏"
+          }
+        }
+      }
+    },
+    "Favorite %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Favorite %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "收藏 %@"
+          }
+        }
+      }
+    },
+    "File name preview unavailable": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File name preview unavailable"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文件名预览不可用"
+          }
+        }
+      }
+    },
+    "Files": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Files"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文件"
+          }
+        }
+      }
+    },
     "Filter": {
       "localizations": {
         "en": {
@@ -2255,6 +3139,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "筛选"
+          }
+        }
+      }
+    },
+    "First detected: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First detected: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "首次发现：%@"
+          }
+        }
+      }
+    },
+    "Focus": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Focus"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "专注"
+          }
+        }
+      }
+    },
+    "Focus time (estimated)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Focus time (estimated)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "专注时间（估算）"
+          }
+        }
+      }
+    },
+    "Focus time is estimated from activity intervals found by scans; the trend compares only days with activity in the last 7 days.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Focus time is estimated from activity intervals found by scans; the trend compares only days with activity in the last 7 days."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "专注时间按扫描发现的活动间隔估算；趋势只与近 7 天内有活动的日期比较。"
           }
         }
       }
@@ -2351,6 +3299,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "健康度"
+          }
+        }
+      }
+    },
+    "Health scores and the reasons a project needs attention appear here when this scan finishes.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Health scores and the reasons a project needs attention appear here when this scan finishes."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本轮扫描完成后，这里会展示项目健康分和需要确认的原因。"
+          }
+        }
+      }
+    },
+    "Health trend": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Health trend"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "健康趋势"
+          }
+        }
+      }
+    },
+    "Health trend: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Health trend: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "健康趋势：%@"
+          }
+        }
+      }
+    },
+    "High risk": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "High risk"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高风险"
           }
         }
       }
@@ -2479,6 +3491,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "忽略此仓库"
+          }
+        }
+      }
+    },
+    "Ignore this repository in the scan results": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ignore this repository in the scan results"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从扫描结果中忽略此仓库"
           }
         }
       }
@@ -2627,6 +3655,22 @@
         }
       }
     },
+    "Insufficient data": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Insufficient data"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "数据不足"
+          }
+        }
+      }
+    },
     "Integrity check failed": {
       "localizations": {
         "en": {
@@ -2659,6 +3703,54 @@
         }
       }
     },
+    "Item details": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Item details"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "事项说明"
+          }
+        }
+      }
+    },
+    "Items that recovered automatically or were permanently ignored stay here.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Items that recovered automatically or were permanently ignored stay here."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动恢复或永久忽略的事项会保留在这里。"
+          }
+        }
+      }
+    },
+    "Just now": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Just now"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刚刚"
+          }
+        }
+      }
+    },
     "Last compaction duration": {
       "localizations": {
         "en": {
@@ -2671,6 +3763,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "最近压缩耗时"
+          }
+        }
+      }
+    },
+    "Last confirmed: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last confirmed: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近确认：%@"
           }
         }
       }
@@ -2867,6 +3975,38 @@
         }
       }
     },
+    "Latest %lld · %lld total": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Latest %lld · %lld total"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近 %lld 条 · 共 %lld 条"
+          }
+        }
+      }
+    },
+    "Latest commit": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Latest commit"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近提交"
+          }
+        }
+      }
+    },
     "Latest commit · %@": {
       "localizations": {
         "en": {
@@ -2915,6 +4055,22 @@
         }
       }
     },
+    "Load more…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Load more…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加载更多…"
+          }
+        }
+      }
+    },
     "Loading backups…": {
       "localizations": {
         "en": {
@@ -2927,6 +4083,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "加载备份…"
+          }
+        }
+      }
+    },
+    "Loading trend data…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading trend data…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在加载趋势数据…"
+          }
+        }
+      }
+    },
+    "Local": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本地"
+          }
+        }
+      }
+    },
+    "Local changes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local changes"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本地改动"
+          }
+        }
+      }
+    },
+    "Low risk": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Low risk"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "低风险"
           }
         }
       }
@@ -2959,6 +4179,54 @@
           "stringUnit": {
             "state": "translated",
             "value": "手动"
+          }
+        }
+      }
+    },
+    "Medium risk": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medium risk"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中风险"
+          }
+        }
+      }
+    },
+    "Member repositories have no pending or restored alerts right now.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Member repositories have no pending or restored alerts right now."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "成员仓库当前没有待处理或已恢复提醒的事项。"
+          }
+        }
+      }
+    },
+    "Member repository items (%lld)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Member repository items (%lld)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "成员仓库待处理事项（%lld）"
           }
         }
       }
@@ -3027,6 +4295,22 @@
         }
       }
     },
+    "Modified": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modified"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "修改"
+          }
+        }
+      }
+    },
     "Module evidence": {
       "localizations": {
         "en": {
@@ -3055,6 +4339,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "更多"
+          }
+        }
+      }
+    },
+    "Most active project today": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Most active project today"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日最活跃项目"
           }
         }
       }
@@ -3203,6 +4503,38 @@
         }
       }
     },
+    "New commits found": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New commits found"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "发现新提交"
+          }
+        }
+      }
+    },
+    "New commits, changes, branches or read-state changes appear here when this scan finishes.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New commits, changes, branches or read-state changes appear here when this scan finishes."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本轮扫描完成后，新的提交、改动、分支或读取状态变化会出现在这里。"
+          }
+        }
+      }
+    },
     "New workspace name": {
       "localizations": {
         "en": {
@@ -3215,6 +4547,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "新工作空间名称"
+          }
+        }
+      }
+    },
+    "Next step": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next step"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下一步建议"
           }
         }
       }
@@ -3235,6 +4583,22 @@
         }
       }
     },
+    "No Git commands are run": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Git commands are run"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不会执行 Git 命令"
+          }
+        }
+      }
+    },
     "No accessible scan roots right now.": {
       "localizations": {
         "en": {
@@ -3247,6 +4611,54 @@
           "stringUnit": {
             "state": "translated",
             "value": "当前没有可访问的扫描根目录。"
+          }
+        }
+      }
+    },
+    "No activity baseline yet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No activity baseline yet"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚未建立活动基线"
+          }
+        }
+      }
+    },
+    "No activity recorded": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No activity recorded"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无活动记录"
+          }
+        }
+      }
+    },
+    "No additional evidence": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No additional evidence"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂无额外依据"
           }
         }
       }
@@ -3315,6 +4727,54 @@
         }
       }
     },
+    "No confirmed development changes today": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No confirmed development changes today"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今天暂无可确认的开发变化"
+          }
+        }
+      }
+    },
+    "No data to assess": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No data to assess"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂无可评估数据"
+          }
+        }
+      }
+    },
+    "No development changes today": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No development changes today"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今天暂无开发变化"
+          }
+        }
+      }
+    },
     "No diagnostic events yet.": {
       "localizations": {
         "en": {
@@ -3363,6 +4823,22 @@
         }
       }
     },
+    "No history yet; the trend appears as scan records accumulate": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No history yet; the trend appears as scan records accumulate"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂无历史变化，趋势会在扫描记录积累后显示"
+          }
+        }
+      }
+    },
     "No ignored repositories yet.": {
       "localizations": {
         "en": {
@@ -3375,6 +4851,86 @@
           "stringUnit": {
             "state": "translated",
             "value": "还没有忽略的仓库。"
+          }
+        }
+      }
+    },
+    "No incremental activity recorded for this repository yet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No incremental activity recorded for this repository yet"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚未记录该仓库的增量活动"
+          }
+        }
+      }
+    },
+    "No incremental changes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No incremental changes"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂无增量变化"
+          }
+        }
+      }
+    },
+    "No locally changed files": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No locally changed files"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有本地变更文件"
+          }
+        }
+      }
+    },
+    "No locally changed files at the last success": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No locally changed files at the last success"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上次成功时没有本地变更文件"
+          }
+        }
+      }
+    },
+    "No matching items": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No matching items"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有匹配的事项"
           }
         }
       }
@@ -3439,6 +4995,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "没有其它工作空间可供合并"
+          }
+        }
+      }
+    },
+    "No pending items": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No pending items"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有待收尾事项"
+          }
+        }
+      }
+    },
+    "No project needs attention right now.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No project needs attention right now."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前项目没有明显需要优先处理的问题。"
           }
         }
       }
@@ -3523,6 +5111,86 @@
         }
       }
     },
+    "No repository health data is available; judge the state after one fully successful refresh.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No repository health data is available; judge the state after one fully successful refresh."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前没有可用的项目健康数据；请完成一次完整成功刷新后再判断状态。"
+          }
+        }
+      }
+    },
+    "No repository in the current snapshot belongs to “%@”.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No repository in the current snapshot belongs to “%@”."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前快照中没有属于“%@”的仓库。"
+          }
+        }
+      }
+    },
+    "No repository in the current snapshot has a name or path matching “%@”.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No repository in the current snapshot has a name or path matching “%@”."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前快照中没有项目名或路径匹配“%@”的仓库。"
+          }
+        }
+      }
+    },
+    "No repository in the current snapshot matches “%@” and belongs to “%@”.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No repository in the current snapshot matches “%@” and belongs to “%@”."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前快照中没有名称或路径匹配“%@”且属于“%@”的仓库。"
+          }
+        }
+      }
+    },
+    "No risk warnings recently": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No risk warnings recently"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "近期无风险预警"
+          }
+        }
+      }
+    },
     "No snapshot path has been resolved yet.": {
       "localizations": {
         "en": {
@@ -3551,6 +5219,54 @@
           "stringUnit": {
             "state": "translated",
             "value": "还没有快照存储明细记录。"
+          }
+        }
+      }
+    },
+    "No successful scan today yet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No successful scan today yet"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今天尚未完成成功扫描"
+          }
+        }
+      }
+    },
+    "No successful scan today yet, so no trend comparison": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No successful scan today yet, so no trend comparison"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日尚未完成成功扫描，暂不对比历史趋势"
+          }
+        }
+      }
+    },
+    "No trustworthy file name preview right now": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No trustworthy file name preview right now"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前没有可信的文件名预览"
           }
         }
       }
@@ -3615,6 +5331,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "还没有记录写入时间。"
+          }
+        }
+      }
+    },
+    "Normal": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normal"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正常"
           }
         }
       }
@@ -3731,6 +5463,22 @@
         }
       }
     },
+    "Nothing needs wrapping up right now": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing needs wrapping up right now"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前没有需要收尾的事项"
+          }
+        }
+      }
+    },
     "OK": {
       "localizations": {
         "en": {
@@ -3747,6 +5495,38 @@
         }
       }
     },
+    "Ongoing for %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ongoing for %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已持续 %@"
+          }
+        }
+      }
+    },
+    "Only file names from Git metadata are shown; file contents are never read": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only file names from Git metadata are shown; file contents are never read"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅显示 Git 元数据中的文件名，不读取文件内容"
+          }
+        }
+      }
+    },
     "Open System Settings": {
       "localizations": {
         "en": {
@@ -3759,6 +5539,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "打开系统设置"
+          }
+        }
+      }
+    },
+    "Open in Finder": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open in Finder"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Finder 中打开"
+          }
+        }
+      }
+    },
+    "Open in Terminal": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open in Terminal"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在终端中打开"
+          }
+        }
+      }
+    },
+    "Open read-only repository details": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open read-only repository details"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开只读仓库详情"
+          }
+        }
+      }
+    },
+    "Ordered by scan discovery time; development changes and read-state changes come from the same activity record.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordered by scan discovery time; development changes and read-state changes come from the same activity record."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按扫描发现时间排列；开发变化与读取状态变化来自同一份活动记录。"
           }
         }
       }
@@ -4019,6 +5863,38 @@
         }
       }
     },
+    "Projects needing attention come first; health scores use the current available snapshot.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projects needing attention come first; health scores use the current available snapshot."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "优先显示需要确认的项目；健康分基于当前可用快照。"
+          }
+        }
+      }
+    },
+    "Projects that failed to read are not counted in today's development changes or trend.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projects that failed to read are not counted in today's development changes or trend."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "读取失败的项目不会计入今日开发变化和趋势。"
+          }
+        }
+      }
+    },
     "Propagated from: %@": {
       "localizations": {
         "en": {
@@ -4067,6 +5943,54 @@
         }
       }
     },
+    "Re-assess the health trend": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Re-assess the health trend"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新评估健康趋势"
+          }
+        }
+      }
+    },
+    "Re-read only %@; other repositories are not blocked": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Re-read only %@; other repositories are not blocked"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只重新读取 %@，不会阻塞其他仓库"
+          }
+        }
+      }
+    },
+    "Re-read the current repository state": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Re-read the current repository state"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新读取当前仓库状态"
+          }
+        }
+      }
+    },
     "Read failures": {
       "localizations": {
         "en": {
@@ -4079,6 +6003,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "读取失败"
+          }
+        }
+      }
+    },
+    "Read-only repository details": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read-only repository details"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只读仓库详情"
           }
         }
       }
@@ -4115,6 +6055,38 @@
         }
       }
     },
+    "Recent activity": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recent activity"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "近期活动"
+          }
+        }
+      }
+    },
+    "Recent changes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recent changes"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近变化"
+          }
+        }
+      }
+    },
     "Recent events": {
       "localizations": {
         "en": {
@@ -4127,6 +6099,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "最近事件"
+          }
+        }
+      }
+    },
+    "Rediscover and read every repository": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rediscover and read every repository"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新发现并读取全部仓库"
           }
         }
       }
@@ -4435,6 +6423,118 @@
         }
       }
     },
+    "Repository count": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repository count"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仓库"
+          }
+        }
+      }
+    },
+    "Repository filter": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repository filter"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "项目筛选"
+          }
+        }
+      }
+    },
+    "Repository health": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repository health"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "项目健康状态"
+          }
+        }
+      }
+    },
+    "Repository health overview": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repository health overview"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "项目健康概览"
+          }
+        }
+      }
+    },
+    "Repository read failure: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repository read failure: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仓库读取异常：%@"
+          }
+        }
+      }
+    },
+    "Repository sort order": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repository sort order"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "项目排序"
+          }
+        }
+      }
+    },
+    "Repository status": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repository status"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仓库状态"
+          }
+        }
+      }
+    },
     "Requested": {
       "localizations": {
         "en": {
@@ -4447,6 +6547,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "已请求"
+          }
+        }
+      }
+    },
+    "Rescan": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rescan"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新扫描"
+          }
+        }
+      }
+    },
+    "Rescan all repositories": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rescan all repositories"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新扫描全部仓库"
           }
         }
       }
@@ -4479,6 +6611,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "将恢复 %lld 项数据，跳过 %lld 项。当前数据将被覆盖。"
+          }
+        }
+      }
+    },
+    "Restore alerts": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore alerts"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复提醒"
           }
         }
       }
@@ -4627,6 +6775,134 @@
         }
       }
     },
+    "Retry": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retry"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重试"
+          }
+        }
+      }
+    },
+    "Retry read": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retry read"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重试读取"
+          }
+        }
+      }
+    },
+    "Retry reading %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retry reading %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重试读取 %@"
+          }
+        }
+      }
+    },
+    "Retry reading every repository's status": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retry reading every repository's status"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新尝试读取全部仓库状态"
+          }
+        }
+      }
+    },
+    "Retrying": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retrying"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重试中"
+          }
+        }
+      }
+    },
+    "Run a scan to establish the repository baseline; afterwards only commit, change, branch, sync, conflict or read-state changes create records.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run a scan to establish the repository baseline; afterwards only commit, change, branch, sync, conflict or read-state changes create records."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "执行一次扫描建立仓库状态基线；后续只有提交、改动、分支、同步、冲突或读取状态变化才会生成记录。"
+          }
+        }
+      }
+    },
+    "Scan changes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan changes"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "扫描变化"
+          }
+        }
+      }
+    },
+    "Scan info: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan info: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "扫描信息：%@"
+          }
+        }
+      }
+    },
     "Scan refresh": {
       "localizations": {
         "en": {
@@ -4707,6 +6983,86 @@
         }
       }
     },
+    "Scanning for recent changes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scanning for recent changes"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在扫描最近变化"
+          }
+        }
+      }
+    },
+    "Scanning; today's summary updates when this pass finishes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scanning; today's summary updates when this pass finishes"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在扫描，今日摘要将在本轮完成后更新"
+          }
+        }
+      }
+    },
+    "Scope": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scope"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "范围"
+          }
+        }
+      }
+    },
+    "Search by repository name or path": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search by repository name or path"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按项目名或路径搜索"
+          }
+        }
+      }
+    },
+    "Search projects or items…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search projects or items…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "搜索项目或事项…"
+          }
+        }
+      }
+    },
     "Search repositories…": {
       "localizations": {
         "en": {
@@ -4719,6 +7075,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "搜索仓库…"
+          }
+        }
+      }
+    },
+    "Search repository name or path": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search repository name or path"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "搜索项目名或路径"
           }
         }
       }
@@ -4803,6 +7175,22 @@
         }
       }
     },
+    "Severity": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Severity"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "严重程度"
+          }
+        }
+      }
+    },
     "Shared container": {
       "localizations": {
         "en": {
@@ -4867,6 +7255,22 @@
         }
       }
     },
+    "Show all": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show all"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示全部"
+          }
+        }
+      }
+    },
     "Show details": {
       "localizations": {
         "en": {
@@ -4927,6 +7331,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "查看完整事件日志"
+          }
+        }
+      }
+    },
+    "Showing %lld of %lld repositories": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Showing %lld of %lld repositories"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示 %lld / %lld 个仓库"
+          }
+        }
+      }
+    },
+    "Showing %lld/%lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Showing %lld/%lld"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示 %lld/%lld"
           }
         }
       }
@@ -5107,6 +7543,38 @@
         }
       }
     },
+    "Some project data is unconfirmed; health scores do not replace the current state.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Some project data is unconfirmed; health scores do not replace the current state."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "部分项目数据待确认，健康分不会替代当前状态。"
+          }
+        }
+      }
+    },
+    "Some projects failed to read, so “no changes” does not mean every project is unchanged.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Some projects failed to read, so “no changes” does not mean every project is unchanged."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "部分项目读取失败，当前的“暂无变化”不能代表所有项目都没有变化。"
+          }
+        }
+      }
+    },
     "Sort": {
       "localizations": {
         "en": {
@@ -5119,6 +7587,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "排序"
+          }
+        }
+      }
+    },
+    "Sorted by attention level; handle the top projects first.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sorted by attention level; handle the top projects first."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已按需关注程度排序，先处理前面的项目。"
           }
         }
       }
@@ -5183,6 +7667,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "拆分工作空间…"
+          }
+        }
+      }
+    },
+    "Staged": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Staged"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已暂存"
           }
         }
       }
@@ -5459,6 +7959,22 @@
         }
       }
     },
+    "Suggested action: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suggested action: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "建议操作：%@"
+          }
+        }
+      }
+    },
     "Suggestions (%lld)": {
       "localizations": {
         "en": {
@@ -5471,6 +7987,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "建议 (%lld)"
+          }
+        }
+      }
+    },
+    "Sync": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sync"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同步"
+          }
+        }
+      }
+    },
+    "Sync status": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sync status"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同步状态"
           }
         }
       }
@@ -5535,6 +8083,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "备份将包含当前所有仓库数据、工作空间配置、\n待处理事项和偏好设置。存储在本地。"
+          }
+        }
+      }
+    },
+    "The current snapshot has no projects to assess": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The current snapshot has no projects to assess"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前快照没有可评估项目"
           }
         }
       }
@@ -5683,6 +8247,38 @@
         }
       }
     },
+    "The last successful file name preview is unavailable": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The last successful file name preview is unavailable"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上次成功的文件名预览不可用"
+          }
+        }
+      }
+    },
+    "The latest scan found no new changes. Records are kept across days until the local capacity limit.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The latest scan found no new changes. Records are kept across days until the local capacity limit."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近扫描没有发现新的变化。跨日记录会继续保留，直到达到本地容量上限。"
+          }
+        }
+      }
+    },
     "The latest snapshot has no repositories yet.": {
       "localizations": {
         "en": {
@@ -5699,6 +8295,54 @@
         }
       }
     },
+    "The latest successful refresh found no readable Git repositories; check the scan directories in Settings.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The latest successful refresh found no readable Git repositories; check the scan directories in Settings."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近一次成功刷新没有发现可读取的 Git 仓库；可在 Settings 检查扫描目录。"
+          }
+        }
+      }
+    },
+    "The list has %lld conflicts or read failures (%lld more in earlier records); review them first": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The list has %lld conflicts or read failures (%lld more in earlier records); review them first"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "列表中有 %lld 条冲突或读取异常（另有 %lld 条在较早记录中），建议优先确认"
+          }
+        }
+      }
+    },
+    "The list has %lld conflicts or read failures; review them first": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The list has %lld conflicts or read failures; review them first"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "列表中有 %lld 条冲突或读取异常，建议优先确认"
+          }
+        }
+      }
+    },
     "The resolved App Group container path.": {
       "localizations": {
         "en": {
@@ -5711,6 +8355,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "当前解析到的共享组容器路径。"
+          }
+        }
+      }
+    },
+    "The scan did not finish, so projects cannot be assessed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The scan did not finish, so projects cannot be assessed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "扫描未完成，暂时无法评估项目"
+          }
+        }
+      }
+    },
+    "The scan partially completed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The scan partially completed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "扫描部分完成"
           }
         }
       }
@@ -5827,6 +8503,70 @@
         }
       }
     },
+    "The summary is waiting for a successful scan today; the previous scan does not prove there are no changes today.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The summary is waiting for a successful scan today; the previous scan does not prove there are no changes today."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "摘要等待今天的成功扫描；上次扫描不代表今天没有开发变化。"
+          }
+        }
+      }
+    },
+    "The summary may be incomplete: %lld projects had read failures": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The summary may be incomplete: %lld projects had read failures"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前有 %lld 个项目读取异常，统计可能不完整"
+          }
+        }
+      }
+    },
+    "The summary only records changes found by scans; no changes does not mean the scan failed.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The summary only records changes found by scans; no changes does not mean the scan failed."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "摘要只记录扫描发现的变化；没有变化不代表扫描失败。"
+          }
+        }
+      }
+    },
+    "The trend appears automatically as scans accumulate": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The trend appears automatically as scans accumulate"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "扫描积累后将自动显示趋势"
+          }
+        }
+      }
+    },
     "The widget extension's bundle identifier.": {
       "localizations": {
         "en": {
@@ -5839,6 +8579,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "小组件扩展的标识符。"
+          }
+        }
+      }
+    },
+    "The widget has not reported a provable, fully successful refresh time yet.": {
+      "comment": "ContentView copy keeps the existing “Widget 侧” wording verbatim, so it cannot share the settings page key whose zh-Hans says 小组件侧.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The widget has not reported a provable, fully successful refresh time yet."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget 侧还没有拿到可证明的完整成功刷新时间。"
+          }
+        }
+      }
+    },
+    "The widget has not reported a usable snapshot time yet.": {
+      "comment": "ContentView copy keeps the existing “Widget 侧” wording verbatim, so it cannot share the settings page key whose zh-Hans says 小组件侧.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The widget has not reported a usable snapshot time yet."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget 侧还没有拿到可用快照时间。"
           }
         }
       }
@@ -5907,6 +8681,22 @@
         }
       }
     },
+    "This repository is no longer in the trusted snapshot": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This repository is no longer in the trusted snapshot"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仓库已不在当前可信快照中"
+          }
+        }
+      }
+    },
     "This repository is ready for release": {
       "localizations": {
         "en": {
@@ -5919,6 +8709,54 @@
           "stringUnit": {
             "state": "translated",
             "value": "此仓库已准备好发布"
+          }
+        }
+      }
+    },
+    "Threshold: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Threshold: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "阈值：%@"
+          }
+        }
+      }
+    },
+    "Today vs. the average active day of the last 7 days": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today vs. the average active day of the last 7 days"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日相对近 7 天有活动日均"
+          }
+        }
+      }
+    },
+    "Today's development summary": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today's development summary"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日开发摘要"
           }
         }
       }
@@ -5971,6 +8809,22 @@
         }
       }
     },
+    "Trend normal": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trend normal"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "趋势正常"
+          }
+        }
+      }
+    },
     "Trigger": {
       "localizations": {
         "en": {
@@ -5983,6 +8837,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "触发来源"
+          }
+        }
+      }
+    },
+    "Try a different keyword or another scope.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try a different keyword or another scope."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尝试更换关键词或查看其他范围。"
           }
         }
       }
@@ -6019,6 +8889,22 @@
         }
       }
     },
+    "Uncommitted changes, unpushed commits and other unfinished states appear here automatically after a scan.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uncommitted changes, unpushed commits and other unfinished states appear here automatically after a scan."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未提交改动、未推送提交和其他未完成状态会在扫描后自动出现在这里。"
+          }
+        }
+      }
+    },
     "Unconfirmed suggestions (%lld)": {
       "localizations": {
         "en": {
@@ -6035,6 +8921,38 @@
         }
       }
     },
+    "Unfavorite": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unfavorite"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消收藏"
+          }
+        }
+      }
+    },
+    "Unfavorite %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unfavorite %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消收藏 %@"
+          }
+        }
+      }
+    },
     "Unknown": {
       "localizations": {
         "en": {
@@ -6047,6 +8965,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "未知"
+          }
+        }
+      }
+    },
+    "Unknown repository": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unknown repository"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未知仓库"
           }
         }
       }
@@ -6115,6 +9049,38 @@
         }
       }
     },
+    "Unstaged": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unstaged"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未暂存"
+          }
+        }
+      }
+    },
+    "Untracked": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Untracked"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未跟踪"
+          }
+        }
+      }
+    },
     "Up to 10": {
       "localizations": {
         "en": {
@@ -6175,6 +9141,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "验证完整性"
+          }
+        }
+      }
+    },
+    "View full trend": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View full trend"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看完整趋势"
+          }
+        }
+      }
+    },
+    "Waiting for the first successful scan": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for the first successful scan"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等待首次成功扫描"
           }
         }
       }
@@ -6259,6 +9257,22 @@
         }
       }
     },
+    "With development changes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With development changes"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有开发变化"
+          }
+        }
+      }
+    },
     "Workspace": {
       "localizations": {
         "en": {
@@ -6307,6 +9321,22 @@
         }
       }
     },
+    "Workspace type: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workspace type: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "工作区类型：%@"
+          }
+        }
+      }
+    },
     "Workspaces": {
       "localizations": {
         "en": {
@@ -6335,6 +9365,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "工作空间 (%lld)"
+          }
+        }
+      }
+    },
+    "Wrap-up": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wrap-up"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "待收尾"
+          }
+        }
+      }
+    },
+    "Wrap-up items": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wrap-up items"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "待收尾事项"
           }
         }
       }
@@ -6415,6 +9477,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "是"
+          }
+        }
+      }
+    },
+    "You can restore it in Settings after confirming": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can restore it in Settings after confirming"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "确认后可在 Settings 中恢复"
+          }
+        }
+      }
+    },
+    "and %lld more files are not shown in the preview": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "and %lld more files are not shown in the preview"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "另有 %lld 个文件未在预览中显示"
           }
         }
       }
@@ -6501,6 +9595,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "中文字面量棘轮示例"
+          }
+        }
+      }
+    },
+    "pts": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pts"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分"
+          }
+        }
+      }
+    },
+    "· %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "· %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "· %@"
           }
         }
       }

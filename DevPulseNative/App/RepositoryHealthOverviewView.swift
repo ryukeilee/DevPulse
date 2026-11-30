@@ -73,7 +73,7 @@ struct RepositoryHealthOverviewView: View {
     private func header(summary: RepositoryHealthOverviewSummary, hasItems: Bool) -> some View {
         HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 3) {
-                Text("项目健康状态")
+                Text("Repository health")
                     .font(.headline)
                 Text(headerSubtitle(summary: summary, hasItems: hasItems))
                     .font(.caption)
@@ -86,29 +86,31 @@ struct RepositoryHealthOverviewView: View {
             Image(systemName: "heart.text.square")
                 .font(.callout.weight(.semibold))
                 .foregroundStyle(Color.accentColor)
-                .accessibilityLabel("项目健康概览")
+                .accessibilityLabel("Repository health overview")
         }
     }
 
     private func headerSubtitle(summary: RepositoryHealthOverviewSummary, hasItems: Bool) -> String {
         guard hasItems else {
-            return "优先显示需要确认的项目；健康分基于当前可用快照。"
+            return String(
+                localized: "Projects needing attention come first; health scores use the current available snapshot."
+            )
         }
-        return "共 \(summary.totalCount) 个项目 · \(statusSummaryText(summary))"
+        return String(localized: "\(summary.totalCount) projects · \(statusSummaryText(summary))")
     }
 
     private func statusSummaryText(_ summary: RepositoryHealthOverviewSummary) -> String {
         var parts: [String] = []
         if summary.healthyCount > 0 {
-            parts.append("\(summary.healthyCount) 个健康")
+            parts.append(String(localized: "\(summary.healthyCount) healthy"))
         }
         if summary.needsAttentionCount > 0 {
-            parts.append("\(summary.needsAttentionCount) 个需关注")
+            parts.append(String(localized: "\(summary.needsAttentionCount) needs attention"))
         }
         if summary.dataIssueCount > 0 {
-            parts.append("\(summary.dataIssueCount) 个数据待确认")
+            parts.append(String(localized: "\(summary.dataIssueCount) with unconfirmed data"))
         }
-        return parts.isEmpty ? "暂无可评估数据" : parts.joined(separator: " · ")
+        return parts.isEmpty ? String(localized: "No data to assess") : parts.joined(separator: " · ")
     }
 
     private func statusSummary(summary: RepositoryHealthOverviewSummary) -> some View {
@@ -118,10 +120,10 @@ struct RepositoryHealthOverviewView: View {
 
             Text(
                 summary.needsAttentionCount > 0
-                    ? "已按需关注程度排序，先处理前面的项目。"
+                    ? "Sorted by attention level; handle the top projects first."
                     : summary.hasDataIssues
-                        ? "部分项目数据待确认，健康分不会替代当前状态。"
-                        : "当前项目没有明显需要优先处理的问题。"
+                        ? "Some project data is unconfirmed; health scores do not replace the current state."
+                        : "No project needs attention right now."
             )
             .font(.caption)
             .foregroundStyle(.secondary)
@@ -148,39 +150,49 @@ struct RepositoryHealthOverviewView: View {
     private var emptyStateContent: (title: String, detail: String, systemImage: String) {
         if isScanning || refreshPhase == .refreshing {
             return (
-                "正在建立项目健康状态",
-                "本轮扫描完成后，这里会展示项目健康分和需要确认的原因。",
+                String(localized: "Building repository health"),
+                String(
+                    localized:
+                        "Health scores and the reasons a project needs attention appear here when this scan finishes."
+                ),
                 "arrow.triangle.2.circlepath"
             )
         }
 
         if refreshPhase == .failure {
             return (
-                "扫描未完成，暂时无法评估项目",
-                refreshFailureMessage ?? "请检查扫描目录或权限后重新刷新。",
+                String(localized: "The scan did not finish, so projects cannot be assessed"),
+                refreshFailureMessage
+                    ?? String(localized: "Check the scan directories or permissions, then refresh again."),
                 "exclamationmark.triangle"
             )
         }
 
         if refreshPhase == .degraded {
             return (
-                "扫描部分完成",
-                "当前没有可用的项目健康数据；请完成一次完整成功刷新后再判断状态。",
+                String(localized: "The scan partially completed"),
+                String(
+                    localized:
+                        "No repository health data is available; judge the state after one fully successful refresh."
+                ),
                 "exclamationmark.triangle"
             )
         }
 
         if lastSuccessfulScanAt == nil {
             return (
-                "等待首次成功扫描",
-                "完成一次成功刷新后，这里会展示每个项目的健康状态。",
+                String(localized: "Waiting for the first successful scan"),
+                String(localized: "Each project's health appears here after one successful refresh."),
                 "clock.badge.questionmark"
             )
         }
 
         return (
-            "当前快照没有可评估项目",
-            "最近一次成功刷新没有发现可读取的 Git 仓库；可在 Settings 检查扫描目录。",
+            String(localized: "The current snapshot has no projects to assess"),
+            String(
+                localized:
+                    "The latest successful refresh found no readable Git repositories; check the scan directories in Settings."
+            ),
             "tray"
         )
     }
@@ -256,7 +268,7 @@ struct RepositoryHealthOverviewView: View {
             if let value = score.value {
                 Text("\(value)")
                     .font(.headline.weight(.semibold))
-                Text("分")
+                Text("pts")
                     .font(.caption2)
             } else {
                 Text(score.status.label)
@@ -289,7 +301,7 @@ struct RepositoryHealthOverviewView: View {
     }
 
     private func activityText(for item: RepositoryHealthOverviewItem) -> String {
-        item.activityLabel ?? "无活动记录"
+        item.activityLabel ?? String(localized: "No activity recorded")
     }
 
     // MARK: 图标与配色（仅展示层）
