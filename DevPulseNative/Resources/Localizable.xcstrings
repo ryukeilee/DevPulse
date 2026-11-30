@@ -1,0 +1,60 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "infrastructure.example.catalog-pairing" : {
+      "comment" : "Infrastructure scaffolding only: proves en/zh-Hans pairing in scripts/localize.sh verify. Not consumed by product code; later localization slices must not depend on it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "String catalog pairing example"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "字符串目录配对示例"
+          }
+        }
+      }
+    },
+    "infrastructure.example.locale-resolution" : {
+      "comment" : "Infrastructure scaffolding only: proves the catalog resolves per locale at runtime. Not consumed by product code; later localization slices must not depend on it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Locale resolution example"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本地语言解析示例"
+          }
+        }
+      }
+    },
+    "infrastructure.example.ratchet-gate" : {
+      "comment" : "Infrastructure scaffolding only: documentation anchor for the Chinese literal ratchet gate. Not consumed by product code; later localization slices must not depend on it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chinese literal ratchet example"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中文字面量棘轮示例"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}
