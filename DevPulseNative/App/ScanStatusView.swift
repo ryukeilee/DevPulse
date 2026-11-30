@@ -9,23 +9,23 @@ struct ScanStatusView: View {
                 // Summary stats
                 HStack(spacing: 24) {
                     StatBadge(
-                        label: "仓库",
+                        label: String(localized: "Repository count"),
                         value: "\(scheduler.lastResult.scanSummary.totalRepositories)",
                         systemImage: "folder"
                     )
                     StatBadge(
-                        label: "有改动",
+                        label: String(localized: "Changed"),
                         value: "\(scheduler.lastResult.scanSummary.changedRepositories)",
                         systemImage: "doc.badge.ellipsis"
                     )
                     StatBadge(
-                        label: "文件",
+                        label: String(localized: "Files"),
                         value: "\(scheduler.lastResult.scanSummary.totalChangedFiles)",
                         systemImage: "text.document"
                     )
                     if scheduler.lastResult.scanSummary.errorRepositories > 0 {
                         StatBadge(
-                            label: "异常",
+                            label: String(localized: "Errors"),
                             value: "\(scheduler.lastResult.scanSummary.errorRepositories)",
                             systemImage: "exclamationmark.triangle"
                         )
@@ -64,11 +64,11 @@ struct ScanStatusView: View {
                         .disabled(scheduler.isScanning)
                         .buttonStyle(.borderedProminent)
                         .controlSize(.small)
-                        .accessibilityLabel("重新扫描全部仓库")
+                        .accessibilityLabel("Rescan all repositories")
                         .accessibilityHint(
                             scheduler.refreshPhase == .failure
-                                ? "重新尝试读取全部仓库状态"
-                                : "重新发现并读取全部仓库"
+                                ? "Retry reading every repository's status"
+                                : "Rediscover and read every repository"
                         )
                     }
                 }

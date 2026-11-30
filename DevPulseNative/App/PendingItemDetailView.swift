@@ -24,7 +24,7 @@ struct PendingItemDetailView: View {
             Divider().overlay(DevPulseVisualStyle.separator)
             HStack {
                 Spacer()
-                Button("关闭") { dismiss() }.keyboardShortcut(.cancelAction)
+                Button("Close") { dismiss() }.keyboardShortcut(.cancelAction)
             }
             .padding(.horizontal, 20).padding(.vertical, 12)
         }
@@ -49,19 +49,19 @@ struct PendingItemDetailView: View {
     }
 
     private var severitySection: some View {
-        card(title: "严重程度") {
+        card(title: String(localized: "Severity")) {
             HStack(spacing: 8) {
                 Image(systemName: item.severity.systemImage).foregroundStyle(severityColor)
                 Text(item.severity.displayName).font(.headline)
                 if item.duration > 0 {
-                    Text("已持续 " + formatDuration(item.duration)).font(.caption).foregroundStyle(.secondary)
+                    Text("Ongoing for \(formatDuration(item.duration))").font(.caption).foregroundStyle(.secondary)
                 }
             }
         }
     }
 
     private var overviewSection: some View {
-        card(title: "事项说明") {
+        card(title: String(localized: "Item details")) {
             Text(item.explanation).font(.callout).fixedSize(horizontal: false, vertical: true)
             if let repoName = item.repositoryName {
                 Label(repoName, systemImage: "shippingbox").font(.caption).foregroundStyle(.tertiary)
@@ -71,8 +71,8 @@ struct PendingItemDetailView: View {
             }
             HStack(spacing: 4) {
                 Image(systemName: "clock").font(.caption2)
-                Text("首次发现：" + relativeTime(item.firstDetectedAt)).font(.caption)
-                Text("最近确认：" + relativeTime(item.lastConfirmedAt)).font(.caption)
+                Text("First detected: \(relativeTime(item.firstDetectedAt))").font(.caption)
+                Text("Last confirmed: \(relativeTime(item.lastConfirmedAt))").font(.caption)
             }.foregroundStyle(.tertiary)
         }
     }
@@ -85,9 +85,9 @@ struct PendingItemDetailView: View {
                 workspaces: scheduler.workspaces,
                 pendingItems: scheduler.pendingItems
             )
-            card(title: "成员仓库待处理事项（\(relatedItems.count)）") {
+            card(title: String(localized: "Member repository items (\(relatedItems.count))")) {
                 if relatedItems.isEmpty {
-                    Text("成员仓库当前没有待处理或已恢复提醒的事项。")
+                    Text("Member repositories have no pending or restored alerts right now.")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                 } else {
@@ -104,7 +104,7 @@ struct PendingItemDetailView: View {
                                             .font(.callout.weight(.medium))
                                             .lineLimit(1)
                                         Text(
-                                            "\(relatedItem.repositoryName ?? "未知仓库") · \(relatedItem.severity.displayName) · \(relatedItem.status.displayName)"
+                                            "\(relatedItem.repositoryName ?? String(localized: "Unknown repository")) · \(relatedItem.severity.displayName) · \(relatedItem.status.displayName)"
                                         )
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
@@ -142,9 +142,9 @@ struct PendingItemDetailView: View {
     }
 
     private var evidenceSection: some View {
-        card(title: "识别依据") {
+        card(title: String(localized: "Evidence")) {
             if item.evidence.isEmpty {
-                Text("暂无额外依据").font(.callout).foregroundStyle(.secondary)
+                Text("No additional evidence").font(.callout).foregroundStyle(.secondary)
             } else {
                 ForEach(item.evidence, id: \.self) { ev in
                     Label(ev, systemImage: "doc.text").font(.caption).lineLimit(3)
@@ -154,7 +154,7 @@ struct PendingItemDetailView: View {
     }
 
     private var statusSection: some View {
-        card(title: "当前状态") {
+        card(title: String(localized: "Current status")) {
             HStack(spacing: 8) {
                 Image(systemName: statusIcon).foregroundStyle(statusColor)
                 Text(item.status.displayName).font(.headline)
@@ -166,25 +166,25 @@ struct PendingItemDetailView: View {
     }
 
     private var actionsSection: some View {
-        card(title: "处理") {
+        card(title: String(localized: "Actions")) {
             HStack(spacing: 8) {
                 if item.status == .active || item.status == .restored {
-                    Button("标记已知") {
+                    Button("Acknowledge") {
                         scheduler.applyUserAction(to: item.id, action: .acknowledge); dismiss()
                     }.buttonStyle(.bordered)
                 }
                 if item.status != .permanentlyIgnored {
-                    Button("永久忽略", role: .destructive) {
+                    Button("Ignore permanently", role: .destructive) {
                         scheduler.applyUserAction(to: item.id, action: .permanentlyIgnore); dismiss()
                     }.buttonStyle(.bordered)
                 }
                 if item.status == .snoozed || item.status == .acknowledged || item.status == .muted {
-                    Button("恢复提醒") {
+                    Button("Restore alerts") {
                         scheduler.applyUserAction(to: item.id, action: .unmute); dismiss()
                     }.buttonStyle(.bordered)
                 }
                 if item.source == .staleRepository && item.status != .resolved {
-                    Button("清理并移除跟踪", role: .destructive) {
+                    Button("Clean up and stop tracking", role: .destructive) {
                         scheduler.applyUserAction(to: item.id, action: .cleanupStaleRepository)
                         dismiss()
                     }.buttonStyle(.borderedProminent).tint(.red)
@@ -252,11 +252,11 @@ struct PendingItemDetailView: View {
     }
 
     private func relativeTime(_ ts: String) -> String {
-        guard let date = DateFormatting.date(from: ts) else { return "未知" }
+        guard let date = DateFormatting.date(from: ts) else { return String(localized: "Unknown") }
         let i = -date.timeIntervalSinceNow
-        if i < 60 { return "刚刚" }
-        if i < 3600 { return "\(Int(i/60)) 分钟前" }
-        if i < 86400 { return "\(Int(i/3600)) 小时前" }
-        return "\(Int(i/86400)) 天前"
+        if i < 60 { return String(localized: "Just now") }
+        if i < 3600 { return String(localized: "\(Int(i/60)) min ago") }
+        if i < 86400 { return String(localized: "\(Int(i/3600)) h ago") }
+        return String(localized: "\(Int(i/86400)) d ago")
     }
 }

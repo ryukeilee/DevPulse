@@ -174,7 +174,7 @@ private struct AppSectionBar: View {
                 )
                 sectionButton(
                     tab: .pending,
-                    title: "待收尾",
+                    title: String(localized: "Wrap-up"),
                     systemImage: "tray.full"
                 )
                 sectionButton(
@@ -414,14 +414,16 @@ private struct OverviewFocusCard: View {
             return RefreshStatusFormatter.snapshotAssessment(
                 snapshot: snapshot,
                 readError: scheduler.diagnostics.widgetSnapshotReadError,
-                missingReason: "Widget 侧还没有拿到可证明的完整成功刷新时间。"
+                missingReason: String(
+                    localized: "The widget has not reported a provable, fully successful refresh time yet."
+                )
             )
         }
         return RefreshStatusFormatter.snapshotAssessment(
             generatedAt: nil,
             writtenAt: nil,
             readError: scheduler.diagnostics.widgetSnapshotReadError,
-            missingReason: "Widget 侧还没有拿到可用快照时间。"
+            missingReason: String(localized: "The widget has not reported a usable snapshot time yet.")
         )
     }
 

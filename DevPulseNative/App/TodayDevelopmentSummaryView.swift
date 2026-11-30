@@ -43,9 +43,11 @@ struct TodayDevelopmentSummaryView: View {
             stateMessage(summary: summary)
             mostActiveProject(summary: summary)
 
-            Text("专注时间按扫描发现的活动间隔估算；趋势只与近 7 天内有活动的日期比较。")
-                .font(.caption2)
-                .foregroundStyle(.tertiary)
+            Text(
+                "Focus time is estimated from activity intervals found by scans; the trend compares only days with activity in the last 7 days."
+            )
+            .font(.caption2)
+            .foregroundStyle(.tertiary)
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -58,7 +60,7 @@ struct TodayDevelopmentSummaryView: View {
     private func header(summary: DailyDevelopmentSummary) -> some View {
         HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 3) {
-                Text("今日开发摘要")
+                Text("Today's development summary")
                     .font(.headline)
                 Text(headerDescription(summary))
                     .font(.caption)
@@ -71,7 +73,7 @@ struct TodayDevelopmentSummaryView: View {
             Image(systemName: "chart.line.uptrend.xyaxis")
                 .font(.callout.weight(.semibold))
                 .foregroundStyle(Color.accentColor)
-                .accessibilityLabel("开发趋势")
+                .accessibilityLabel("Development trend")
         }
     }
 
@@ -93,22 +95,22 @@ struct TodayDevelopmentSummaryView: View {
             spacing: 10
         ) {
             metric(
-                title: "发现新提交",
+                title: String(localized: "New commits found"),
                 value: metricNumber(summary.commitCount),
                 systemImage: "checkmark.circle",
-                detail: "扫描变化"
+                detail: String(localized: "Scan changes")
             )
             metric(
-                title: "活跃项目",
+                title: String(localized: "Active projects"),
                 value: metricNumber(summary.activeProjectCount),
                 systemImage: "folder",
-                detail: "有开发变化"
+                detail: String(localized: "With development changes")
             )
             metric(
-                title: "专注时间（估算）",
+                title: String(localized: "Focus time (estimated)"),
                 value: metricFocus(summary.focusMinutes),
                 systemImage: "timer",
-                detail: "活动间隔估算"
+                detail: String(localized: "Estimated from activity intervals")
             )
         }
     }
@@ -134,14 +136,14 @@ struct TodayDevelopmentSummaryView: View {
             // 有历史可比较，但今天尚未成功扫描：不能把"今日 0 活动"当作
             // 真实下降呈现，显示等待扫描的占位说明。
             Label(
-                "今日尚未完成成功扫描，暂不对比历史趋势",
+                "No successful scan today yet, so no trend comparison",
                 systemImage: "clock.badge.questionmark"
             )
             .font(.caption)
             .foregroundStyle(.tertiary)
         } else {
             Label(
-                "暂无历史变化，趋势会在扫描记录积累后显示",
+                "No history yet; the trend appears as scan records accumulate",
                 systemImage: "chart.line.uptrend.xyaxis"
             )
             .font(.caption)
@@ -152,9 +154,9 @@ struct TodayDevelopmentSummaryView: View {
     private func trendBlock(summary: DailyDevelopmentSummary) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
-                Text("开发趋势")
+                Text("Development trend")
                     .font(.subheadline.weight(.semibold))
-                Text("今日相对近 7 天有活动日均")
+                Text("Today vs. the average active day of the last 7 days")
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
                 Spacer(minLength: 0)
@@ -162,17 +164,17 @@ struct TodayDevelopmentSummaryView: View {
 
             HStack(spacing: 8) {
                 trendMetric(
-                    title: "提交",
+                    title: String(localized: "Commits"),
                     trend: summary.commitTrend,
                     unit: .count
                 )
                 trendMetric(
-                    title: "项目",
+                    title: String(localized: "Projects"),
                     trend: summary.activeProjectTrend,
                     unit: .count
                 )
                 trendMetric(
-                    title: "专注",
+                    title: String(localized: "Focus"),
                     trend: summary.focusTimeTrend,
                     unit: .minutes
                 )
@@ -189,18 +191,21 @@ struct TodayDevelopmentSummaryView: View {
     private func stateMessage(summary: DailyDevelopmentSummary) -> some View {
         if summary.hasDataWarning {
             Label(
-                "当前有 \(summary.unavailableProjectCount) 个项目读取异常，统计可能不完整",
+                "The summary may be incomplete: \(summary.unavailableProjectCount) projects had read failures",
                 systemImage: "exclamationmark.triangle.fill"
             )
             .font(.caption.weight(.medium))
             .foregroundStyle(.orange)
-            .help("读取失败的项目不会计入今日开发变化和趋势。")
+            .help("Projects that failed to read are not counted in today's development changes or trend.")
         }
 
         if isScanning {
-            Label("正在扫描，今日摘要将在本轮完成后更新", systemImage: "arrow.triangle.2.circlepath")
-                .font(.caption2)
-                .foregroundStyle(.secondary)
+            Label(
+                "Scanning; today's summary updates when this pass finishes",
+                systemImage: "arrow.triangle.2.circlepath"
+            )
+            .font(.caption2)
+            .foregroundStyle(.secondary)
         } else if !summary.hasActivity {
             Label(
                 emptyStateTitle(summary),
@@ -222,9 +227,11 @@ struct TodayDevelopmentSummaryView: View {
     }
 
     private func emptyStateTitle(_ summary: DailyDevelopmentSummary) -> String {
-        guard lastScanAt != nil else { return "等待首次成功扫描" }
-        if summary.hasDataWarning { return "今天暂无可确认的开发变化" }
-        return hasSuccessfulScanToday ? "今天暂无开发变化" : "今天尚未完成成功扫描"
+        guard lastScanAt != nil else { return String(localized: "Waiting for the first successful scan") }
+        if summary.hasDataWarning { return String(localized: "No confirmed development changes today") }
+        return hasSuccessfulScanToday
+            ? String(localized: "No development changes today")
+            : String(localized: "No successful scan today yet")
     }
 
     private func emptyStateSymbol(_ summary: DailyDevelopmentSummary) -> String {
@@ -236,15 +243,24 @@ struct TodayDevelopmentSummaryView: View {
 
     private func emptyStateDetail(_ summary: DailyDevelopmentSummary) -> String {
         guard lastScanAt != nil else {
-            return "完成首次成功扫描后，这里会显示检测到的提交和项目变化。"
+            return String(
+                localized: "After the first successful scan, detected commits and project changes appear here."
+            )
         }
         if summary.hasDataWarning {
-            return "部分项目读取失败，当前的“暂无变化”不能代表所有项目都没有变化。"
+            return String(
+                localized: "Some projects failed to read, so “no changes” does not mean every project is unchanged."
+            )
         }
         guard hasSuccessfulScanToday else {
-            return "摘要等待今天的成功扫描；上次扫描不代表今天没有开发变化。"
+            return String(
+                localized:
+                    "The summary is waiting for a successful scan today; the previous scan does not prove there are no changes today."
+            )
         }
-        return "摘要只记录扫描发现的变化；没有变化不代表扫描失败。"
+        return String(
+            localized: "The summary only records changes found by scans; no changes does not mean the scan failed."
+        )
     }
 
     @ViewBuilder
@@ -259,7 +275,7 @@ struct TodayDevelopmentSummaryView: View {
                     .background(Circle().fill(Color.orange.opacity(0.12)))
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("今日最活跃项目")
+                    Text("Most active project today")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     Text(project.name)
@@ -270,7 +286,7 @@ struct TodayDevelopmentSummaryView: View {
                 Spacer(minLength: 8)
 
                 VStack(alignment: .trailing, spacing: 2) {
-                    Text("\(project.activityCount) 次变化")
+                    Text("\(project.activityCount) changes")
                         .font(.subheadline.weight(.semibold))
                     Text(
                         DailyDevelopmentSummaryPresentationBuilder.trendValueLabel(
@@ -339,12 +355,12 @@ struct TodayDevelopmentSummaryView: View {
     }
 
     private func focusTimeLabel(_ minutes: Int) -> String {
-        guard minutes > 0 else { return "0 分钟" }
+        guard minutes > 0 else { return String(localized: "0 min") }
         let hours = minutes / 60
         let remainingMinutes = minutes % 60
-        if hours == 0 { return "\(remainingMinutes) 分钟" }
-        if remainingMinutes == 0 { return "\(hours) 小时" }
-        return "\(hours) 小时 \(remainingMinutes) 分钟"
+        if hours == 0 { return String(localized: "\(remainingMinutes) min") }
+        if remainingMinutes == 0 { return String(localized: "\(hours) h") }
+        return String(localized: "\(hours) h \(remainingMinutes) min")
     }
 
     private func trendColor(_ trend: DailyDevelopmentSummary.Trend) -> Color {

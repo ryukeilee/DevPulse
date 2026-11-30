@@ -12,9 +12,9 @@ private enum PendingCenterScope: String, CaseIterable {
 
     var displayName: String {
         switch self {
-        case .current: return "当前"
-        case .completed: return "已完成"
-        case .all: return "全部"
+        case .current: return String(localized: "Current")
+        case .completed: return String(localized: "Completed")
+        case .all: return String(localized: "All")
         }
     }
 
@@ -61,10 +61,10 @@ struct PendingCenterView: View {
         HStack(spacing: 12) {
             Image(systemName: "tray.full").font(.title3).foregroundStyle(Color.accentColor)
             VStack(alignment: .leading, spacing: 2) {
-                Text("待收尾事项").font(.title3.weight(.semibold))
+                Text("Wrap-up items").font(.title3.weight(.semibold))
                 Text(headerSummary).font(.caption).foregroundStyle(.secondary)
                 if allItemsCount > PendingCenterPagination.pageSize {
-                    Text("显示 \(min(pagedItems.count, allItemsCount))/\(allItemsCount)")
+                    Text("Showing \(min(pagedItems.count, allItemsCount))/\(allItemsCount)")
                         .font(.caption2).foregroundStyle(.tertiary)
                 }
             }
@@ -76,12 +76,12 @@ struct PendingCenterView: View {
         HStack(spacing: 8) {
             HStack {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-                TextField("搜索项目或事项…", text: $filter.searchText).textFieldStyle(.plain)
+                TextField("Search projects or items…", text: $filter.searchText).textFieldStyle(.plain)
             }.padding(6).background(DevPulseVisualStyle.surface)
                 .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
                 .frame(maxWidth: 260)
 
-            Picker("范围", selection: $scope) {
+            Picker("Scope", selection: $scope) {
                 ForEach(PendingCenterScope.allCases, id: \.self) { scope in
                     Text(scope.displayName).tag(scope)
                 }
@@ -91,7 +91,7 @@ struct PendingCenterView: View {
 
             Spacer()
 
-            Picker("排序", selection: $sortOrder) {
+            Picker("Sort", selection: $sortOrder) {
                 ForEach(PendingItemSortOrder.allCases, id: \.self) { order in
                     Text(order.displayName).tag(order)
                 }
@@ -122,7 +122,7 @@ struct PendingCenterView: View {
                 if allItemsCount > (page + 1) * PendingCenterPagination.pageSize {
                     HStack {
                         Spacer()
-                        Button("加载更多…") {
+                        Button("Load more…") {
                             page += 1
                         }
                         .buttonStyle(.borderedProminent)
@@ -141,24 +141,30 @@ struct PendingCenterView: View {
 
     private var headerSummary: String {
         if activeItems.isEmpty {
-            return "当前没有需要收尾的事项"
+            return String(localized: "Nothing needs wrapping up right now")
         }
         let repositoryCount = Set(activeItems.compactMap(\.repositoryID)).count
-        return "\(activeItems.count) 个事项 · \(repositoryCount) 个项目"
+        return String(localized: "\(activeItems.count) items · \(repositoryCount) projects")
     }
 
     private var emptyStateTitle: String {
-        filter.searchText.isEmpty ? "没有待收尾事项" : "没有匹配的事项"
+        filter.searchText.isEmpty ? String(localized: "No pending items") : String(localized: "No matching items")
     }
 
     private var emptyStateMessage: String {
         if !filter.searchText.isEmpty {
-            return "尝试更换关键词或查看其他范围。"
+            return String(localized: "Try a different keyword or another scope.")
         }
         switch scope {
-        case .current: return "未提交改动、未推送提交和其他未完成状态会在扫描后自动出现在这里。"
-        case .completed: return "自动恢复或永久忽略的事项会保留在这里。"
-        case .all: return "扫描完成后，识别到的事项会集中显示在这里。"
+        case .current:
+            return String(
+                localized:
+                    "Uncommitted changes, unpushed commits and other unfinished states appear here automatically after a scan."
+            )
+        case .completed:
+            return String(localized: "Items that recovered automatically or were permanently ignored stay here.")
+        case .all:
+            return String(localized: "After a scan, every detected item is collected here.")
         }
     }
 

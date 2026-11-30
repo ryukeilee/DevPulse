@@ -19,13 +19,13 @@ struct RepositoryDetailChangeItem: Identifiable, Equatable {
 
     var title: String {
         switch kind {
-        case .modified: return "修改"
-        case .added: return "新增"
-        case .deleted: return "删除"
-        case .untracked: return "未跟踪"
-        case .staged: return "已暂存"
-        case .unstaged: return "未暂存"
-        case .conflicted: return "冲突"
+        case .modified: return String(localized: "Modified")
+        case .added: return String(localized: "Added")
+        case .deleted: return String(localized: "Deleted")
+        case .untracked: return String(localized: "Untracked")
+        case .staged: return String(localized: "Staged")
+        case .unstaged: return String(localized: "Unstaged")
+        case .conflicted: return String(localized: "Conflicts")
         }
     }
 }
@@ -127,8 +127,8 @@ enum RepositoryExternalOpenAction: String, CaseIterable, Hashable {
 
     var title: String {
         switch self {
-        case .finder: return "在 Finder 中打开"
-        case .terminal: return "在终端中打开"
+        case .finder: return String(localized: "Open in Finder")
+        case .terminal: return String(localized: "Open in Terminal")
         }
     }
 
@@ -273,14 +273,16 @@ struct RepositoryDetailView: View {
         }
         .frame(minWidth: 540, idealWidth: 580, minHeight: 560, idealHeight: 660)
         .background(Color(nsColor: .windowBackgroundColor))
-        .alert("忽略 \(activeRepository.name)？", isPresented: $isConfirmingIgnore) {
-            Button("忽略", role: .destructive) {
+        .alert("Ignore \(activeRepository.name)?", isPresented: $isConfirmingIgnore) {
+            Button("Ignore", role: .destructive) {
                 scheduler.ignoreRepository(path: activeRepository.path)
                 dismiss()
             }
-            Button("取消", role: .cancel) {}
+            Button("Cancel", role: .cancel) {}
         } message: {
-            Text("确认后，DevPulse 将不再扫描或显示此仓库；可在 Settings 中恢复。")
+            Text(
+                "DevPulse will stop scanning and showing this repository. You can restore it in Settings."
+            )
         }
     }
 
@@ -289,14 +291,16 @@ struct RepositoryDetailView: View {
             Image(systemName: "questionmark.folder")
                 .font(.system(size: 32))
                 .foregroundStyle(.secondary)
-            Text("仓库已不在当前可信快照中")
+            Text("This repository is no longer in the trusted snapshot")
                 .font(.headline)
-            Text("详情不会继续显示旧状态；请返回列表后重新选择仓库。")
-                .font(.callout)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: 340)
-            Button("关闭") { dismiss() }
+            Text(
+                "Details will not keep showing stale state; go back to the list and select the repository again."
+            )
+            .font(.callout)
+            .foregroundStyle(.secondary)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: 340)
+            Button("Close") { dismiss() }
                 .keyboardShortcut(.cancelAction)
         }
         .frame(minWidth: 420, idealWidth: 460, minHeight: 280, idealHeight: 300)
@@ -310,7 +314,7 @@ struct RepositoryDetailView: View {
                 Text(activeRepository.name)
                     .font(.title3.weight(.semibold))
                     .lineLimit(1)
-                Text("只读仓库详情")
+                Text("Read-only repository details")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -319,13 +323,13 @@ struct RepositoryDetailView: View {
 
             dataSourceBadge
 
-            Button("忽略", role: .destructive) {
+            Button("Ignore", role: .destructive) {
                 isConfirmingIgnore = true
             }
-            .help("从扫描结果中忽略此仓库")
-            .accessibilityHint("确认后可在 Settings 中恢复")
+            .help("Ignore this repository in the scan results")
+            .accessibilityHint("You can restore it in Settings after confirming")
 
-            Button("关闭") { dismiss() }
+            Button("Close") { dismiss() }
                 .keyboardShortcut(.cancelAction)
         }
         .padding(.horizontal, 20)
@@ -342,7 +346,7 @@ struct RepositoryDetailView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 if let diagnosticMessage = presentation.diagnosticMessage {
-                    Text("扫描信息：\(diagnosticMessage)")
+                    Text("Scan info: \(diagnosticMessage)")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -357,22 +361,34 @@ struct RepositoryDetailView: View {
     }
 
     private var overviewSection: some View {
-        detailCard(title: "仓库状态") {
+        detailCard(title: String(localized: "Repository status")) {
             if let workspaceKind = activeRepository.workspaceKind {
                 detailRow(
-                    title: "工作区",
+                    title: String(localized: "Workspace"),
                     value: workspaceKind.displayName,
                     systemImage: workspaceKind.systemImage
                 )
             }
-            detailRow(title: "当前分支", value: presentation.branch, systemImage: "arrow.triangle.branch")
-            detailRow(title: "最近提交", value: presentation.latestCommit, systemImage: "clock")
-            detailRow(title: "同步状态", value: presentation.synchronization, systemImage: "arrow.up.arrow.down")
+            detailRow(
+                title: String(localized: "Current branch"),
+                value: presentation.branch,
+                systemImage: "arrow.triangle.branch"
+            )
+            detailRow(
+                title: String(localized: "Latest commit"),
+                value: presentation.latestCommit,
+                systemImage: "clock"
+            )
+            detailRow(
+                title: String(localized: "Sync status"),
+                value: presentation.synchronization,
+                systemImage: "arrow.up.arrow.down"
+            )
         }
     }
 
     private var localChangesSection: some View {
-        detailCard(title: "本地改动") {
+        detailCard(title: String(localized: "Local changes")) {
             Text(presentation.localSummary)
                 .font(.callout)
                 .foregroundStyle(.secondary)
@@ -401,7 +417,7 @@ struct RepositoryDetailView: View {
     }
 
     private var healthSection: some View {
-        detailCard(title: "健康趋势") {
+        detailCard(title: String(localized: "Health trend")) {
             if let assessment = healthAssessment {
                 if assessment.hasSufficientHistory {
                     HStack(spacing: 8) {
@@ -411,7 +427,7 @@ struct RepositoryDetailView: View {
                             .font(.callout)
                             .foregroundStyle(.secondary)
                         Spacer()
-                        Text("\(assessment.signals.count) 个信号")
+                        Text("\(assessment.signals.count) signals")
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                     }
@@ -443,7 +459,7 @@ struct RepositoryDetailView: View {
                 }
 
                 Button(action: { showTrendSheet = true }) {
-                    Label("查看完整趋势", systemImage: "chart.xyaxis.line")
+                    Label("View full trend", systemImage: "chart.xyaxis.line")
                         .font(.caption)
                 }
                 .buttonStyle(.link)
@@ -460,7 +476,7 @@ struct RepositoryDetailView: View {
                 HStack(spacing: 6) {
                     ProgressView()
                         .controlSize(.small)
-                    Text("正在加载趋势数据…")
+                    Text("Loading trend data…")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -468,7 +484,7 @@ struct RepositoryDetailView: View {
                 HStack(spacing: 6) {
                     Image(systemName: "chart.bar.xaxis")
                         .foregroundStyle(.tertiary)
-                    Text("扫描积累后将自动显示趋势")
+                    Text("The trend appears automatically as scans accumulate")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                 }
@@ -509,9 +525,9 @@ struct RepositoryDetailView: View {
     }
 
     private var recentActivitySection: some View {
-        detailCard(title: "近期活动") {
+        detailCard(title: String(localized: "Recent activity")) {
             if recentEvents.isEmpty {
-                Text("尚未记录该仓库的增量活动")
+                Text("No incremental activity recorded for this repository yet")
                     .font(.callout)
                     .foregroundStyle(.secondary)
             } else {
@@ -534,7 +550,7 @@ struct RepositoryDetailView: View {
     }
 
     private var changedFilesSection: some View {
-        detailCard(title: "变更文件名预览") {
+        detailCard(title: String(localized: "Changed file name preview")) {
             if presentation.changedFileNames.isEmpty {
                 Text(changedFilesEmptyText)
                     .font(.callout)
@@ -548,26 +564,31 @@ struct RepositoryDetailView: View {
                 }
 
                 if presentation.remainingChangedFileCount > 0 {
-                    Text("另有 \(presentation.remainingChangedFileCount) 个文件未在预览中显示")
+                    Text("and \(presentation.remainingChangedFileCount) more files are not shown in the preview")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
             }
 
-            Label("仅显示 Git 元数据中的文件名，不读取文件内容", systemImage: "lock.shield")
-                .font(.caption2)
-                .foregroundStyle(.tertiary)
+            Label(
+                "Only file names from Git metadata are shown; file contents are never read",
+                systemImage: "lock.shield"
+            )
+            .font(.caption2)
+            .foregroundStyle(.tertiary)
         }
     }
 
     private var nextActionSection: some View {
-        detailCard(title: "下一步建议") {
+        detailCard(title: String(localized: "Next step")) {
             Label(presentation.nextAction, systemImage: "lightbulb")
                 .font(.callout)
                 .fixedSize(horizontal: false, vertical: true)
-            Text("DevPulse 只提供建议，不会自动提交、拉取、推送或修改仓库。")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            Text(
+                "DevPulse only offers suggestions; it never commits, pulls, pushes or modifies the repository."
+            )
+            .font(.caption)
+            .foregroundStyle(.secondary)
         }
     }
 
@@ -587,7 +608,7 @@ struct RepositoryDetailView: View {
 
             Spacer()
 
-            Text("不会执行 Git 命令")
+            Text("No Git commands are run")
                 .font(.caption2)
                 .foregroundStyle(.tertiary)
         }
@@ -623,13 +644,15 @@ struct RepositoryDetailView: View {
 
     private var changedFilesEmptyText: String {
         switch presentation.dataSource.source {
-        case .unknown: return "当前没有可信的文件名预览"
+        case .unknown: return String(localized: "No trustworthy file name preview right now")
         case .current:
-            return activeRepository.changedFileCount == 0 ? "没有本地变更文件" : "文件名预览不可用"
+            return activeRepository.changedFileCount == 0
+                ? String(localized: "No locally changed files")
+                : String(localized: "File name preview unavailable")
         case .lastSuccessful:
             return activeRepository.changedFileCount == 0
-                ? "上次成功时没有本地变更文件"
-                : "上次成功的文件名预览不可用"
+                ? String(localized: "No locally changed files at the last success")
+                : String(localized: "The last successful file name preview is unavailable")
         }
     }
 

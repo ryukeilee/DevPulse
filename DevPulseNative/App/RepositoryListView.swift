@@ -87,7 +87,7 @@ struct RepositoryListView: View {
                                 }
                                 .buttonStyle(.plain)
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                                .accessibilityHint("打开只读仓库详情")
+                                .accessibilityHint("Open read-only repository details")
 
                                 favoriteButton(for: repo)
 
@@ -97,7 +97,7 @@ struct RepositoryListView: View {
                             }
                             .contextMenu {
                                 if repo.needsReadRetry {
-                                    Button("重试读取") {
+                                    Button("Retry read") {
                                         scheduler.retryRepository(repo.id)
                                     }
                                     .disabled(
@@ -108,16 +108,17 @@ struct RepositoryListView: View {
                                     Divider()
                                 }
 
-                                Button(repo.isPinned ? "取消收藏" : "收藏") {
+                                Button(repo.isPinned ? String(localized: "Unfavorite") : String(localized: "Favorite"))
+                                {
                                     scheduler.togglePin(repoID: repo.id)
                                 }
 
                                 Divider()
 
-                                Button("忽略此仓库", role: .destructive) {
+                                Button("Ignore this repository", role: .destructive) {
                                     pendingIgnoreRepository = repo
                                 }
-                                .help("从扫描结果中忽略此仓库")
+                                .help("Ignore this repository in the scan results")
                             }
 
                             if repo.id != repositories.last?.id {
@@ -169,26 +170,28 @@ struct RepositoryListView: View {
         }
         .alert(item: $pendingIgnoreRepository) { repository in
             Alert(
-                title: Text("忽略 \(repository.name)？"),
-                message: Text("确认后，DevPulse 将不再扫描或显示此仓库；可在 Settings 中恢复。"),
-                primaryButton: .destructive(Text("忽略")) {
+                title: Text("Ignore \(repository.name)?"),
+                message: Text(
+                    "DevPulse will stop scanning and showing this repository. You can restore it in Settings."
+                ),
+                primaryButton: .destructive(Text("Ignore")) {
                     scheduler.ignoreRepository(path: repository.path)
                     if selectedRepository?.id == repository.id {
                         selectedRepository = nil
                     }
                 },
-                secondaryButton: .cancel(Text("取消"))
+                secondaryButton: .cancel(Text("Cancel"))
             )
         }
     }
 
     private var repositoryControls: some View {
         VStack(spacing: 8) {
-            TextField("按项目名或路径搜索", text: $searchText)
+            TextField("Search by repository name or path", text: $searchText)
                 .textFieldStyle(.roundedBorder)
-                .accessibilityLabel("搜索项目名或路径")
+                .accessibilityLabel("Search repository name or path")
 
-            Picker("项目筛选", selection: $selectedFilter) {
+            Picker("Repository filter", selection: $selectedFilter) {
                 ForEach(RepositoryListFilter.allCases) { filter in
                     Text(filter.title).tag(filter)
                 }
@@ -196,11 +199,11 @@ struct RepositoryListView: View {
             .pickerStyle(.segmented)
             .labelsHidden()
             .controlSize(.small)
-            .accessibilityLabel("项目筛选")
+            .accessibilityLabel("Repository filter")
 
             HStack {
                 Spacer()
-                Picker("排序", selection: $sortOrder) {
+                Picker("Sort", selection: $sortOrder) {
                     ForEach(RepositoryListSortOrder.allCases) { order in
                         Text(order.title).tag(order)
                     }
@@ -208,7 +211,7 @@ struct RepositoryListView: View {
                 .pickerStyle(.menu)
                 .controlSize(.small)
                 .fixedSize()
-                .accessibilityLabel("项目排序")
+                .accessibilityLabel("Repository sort order")
             }
         }
         .padding(.horizontal, RepositoryListMetrics.pageInset)
@@ -227,8 +230,13 @@ struct RepositoryListView: View {
         .buttonStyle(.borderless)
         .padding(.top, 12)
         .padding(.trailing, repository.needsReadRetry ? 6 : RepositoryListMetrics.rowPadding)
-        .help(repository.isPinned ? "取消收藏 \(repository.name)" : "收藏 \(repository.name)")
-        .accessibilityLabel(repository.isPinned ? "取消收藏 \(repository.name)" : "收藏 \(repository.name)")
+        .help(
+            repository.isPinned
+                ? String(localized: "Unfavorite \(repository.name)") : String(localized: "Favorite \(repository.name)")
+        )
+        .accessibilityLabel(
+            repository.isPinned
+                ? String(localized: "Unfavorite \(repository.name)") : String(localized: "Favorite \(repository.name)"))
     }
 
     private func repositoryRetryButton(for repository: RepositorySnapshot) -> some View {
@@ -245,7 +253,7 @@ struct RepositoryListView: View {
                 } else {
                     Image(systemName: "arrow.clockwise")
                 }
-                Text(isRetrying ? "重试中" : "重试")
+                Text(isRetrying ? "Retrying" : "Retry")
             }
             .font(.caption2.weight(.semibold))
         }
@@ -254,9 +262,10 @@ struct RepositoryListView: View {
         .disabled(scheduler.isScanning || isRetrying)
         .padding(.top, 12)
         .padding(.trailing, RepositoryListMetrics.rowPadding)
-        .help("只重新读取 \(repository.name)，不会阻塞其他仓库")
-        .accessibilityLabel("重试读取 \(repository.name)")
-        .accessibilityHint(repository.conciseReadFailureReason ?? "重新读取当前仓库状态")
+        .help("Re-read only \(repository.name); other repositories are not blocked")
+        .accessibilityLabel("Retry reading \(repository.name)")
+        .accessibilityHint(
+            repository.conciseReadFailureReason ?? String(localized: "Re-read the current repository state"))
     }
 
     @ViewBuilder
@@ -295,11 +304,7 @@ struct RepositoryListView: View {
                 .padding(.top, 11)
                 .padding(.bottom, 1)
                 .accessibilityElement(children: .combine)
-                .accessibilityLabel(
-                    [scheduler.refreshStatusText, scheduler.refreshDetailText]
-                        .compactMap { $0 }
-                        .joined(separator: "，")
-                )
+                .accessibilityLabel(refreshStatusAccessibilityLabel)
 
                 if scheduler.isScanning, let progress = scheduler.currentProgress,
                     let currentStage = progress.currentStage, let stageProgress = progress.phases[currentStage]
@@ -319,9 +324,9 @@ struct RepositoryListView: View {
     private func repositoryCountLabel(displayedCount: Int) -> String {
         let totalCount = scheduler.lastResult.repositories.count
         guard displayedCount != totalCount else {
-            return "\(totalCount) 个仓库"
+            return String(localized: "\(totalCount) repositories")
         }
-        return "显示 \(displayedCount) / \(totalCount) 个仓库"
+        return String(localized: "Showing \(displayedCount) of \(totalCount) repositories")
     }
 
     private var emptyView: some View {
@@ -358,7 +363,7 @@ struct RepositoryListView: View {
             Image(systemName: "magnifyingglass")
                 .font(.system(size: 32))
                 .foregroundStyle(.secondary)
-            Text("没有匹配的仓库")
+            Text("No matching repositories")
                 .font(.body)
                 .foregroundStyle(.secondary)
             Text(noMatchesDetail)
@@ -366,7 +371,7 @@ struct RepositoryListView: View {
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 360)
-            Button("清除搜索和筛选") {
+            Button("Clear search and filters") {
                 searchText = ""
                 selectedFilter = .all
             }
@@ -379,12 +384,15 @@ struct RepositoryListView: View {
     private var noMatchesDetail: String {
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
         if !query.isEmpty, selectedFilter != .all {
-            return "当前快照中没有名称或路径匹配“\(query)”且属于“\(selectedFilter.title)”的仓库。"
+            return String(
+                localized:
+                    "No repository in the current snapshot matches “\(query)” and belongs to “\(selectedFilter.title)”."
+            )
         }
         if !query.isEmpty {
-            return "当前快照中没有项目名或路径匹配“\(query)”的仓库。"
+            return String(localized: "No repository in the current snapshot has a name or path matching “\(query)”.")
         }
-        return "当前快照中没有属于“\(selectedFilter.title)”的仓库。"
+        return String(localized: "No repository in the current snapshot belongs to “\(selectedFilter.title)”.")
     }
 
     private func persistListPreferences() {
@@ -395,6 +403,15 @@ struct RepositoryListView: View {
                 sortOrder: sortOrder
             )
         )
+    }
+
+    /// Refresh status and detail read as one sentence; the separator itself is
+    /// localized so zh-Hans keeps its full-width comma instead of a list comma.
+    private var refreshStatusAccessibilityLabel: String {
+        guard let detail = scheduler.refreshDetailText else {
+            return scheduler.refreshStatusText
+        }
+        return String(localized: "\(scheduler.refreshStatusText), \(detail)")
     }
 
     private var refreshHintTint: Color {
@@ -448,7 +465,7 @@ struct RepositoryRow: View {
                                     .fill(Color.secondary.opacity(0.1))
                             )
                             .fixedSize()
-                            .accessibilityLabel("工作区类型：\(workspaceKind.displayName)")
+                            .accessibilityLabel("Workspace type: \(workspaceKind.displayName)")
                     }
 
                     RepositoryDataSourceBadge(
@@ -470,7 +487,7 @@ struct RepositoryRow: View {
             }
 
             HStack(alignment: .firstTextBaseline, spacing: 7) {
-                Text("最近提交")
+                Text("Latest commit")
                     .font(.caption)
                     .foregroundStyle(.tertiary)
                     .fixedSize(horizontal: true, vertical: false)
@@ -487,13 +504,13 @@ struct RepositoryRow: View {
                 branchLabel
 
                 metadataLabel(
-                    title: "本地",
+                    title: String(localized: "Local"),
                     value: presentation.localChanges,
                     systemImage: "doc.text"
                 )
 
                 metadataLabel(
-                    title: "同步",
+                    title: String(localized: "Sync"),
                     value: presentation.synchronization,
                     systemImage: "arrow.up.arrow.down"
                 )
@@ -501,7 +518,7 @@ struct RepositoryRow: View {
                 Spacer(minLength: 4)
 
                 metadataLabel(
-                    title: "活跃",
+                    title: String(localized: "Active"),
                     value: presentation.recentActivity,
                     systemImage: "clock"
                 )
@@ -531,7 +548,7 @@ struct RepositoryRow: View {
             Capsule()
                 .fill(DevPulseVisualStyle.strongerSurface)
         )
-        .accessibilityLabel("分支：\(repo.branchDisplayLabel)")
+        .accessibilityLabel("Branch: \(repo.branchDisplayLabel)")
     }
 
     private var branchTint: Color {
@@ -558,7 +575,7 @@ struct RepositoryRow: View {
                 .lineLimit(1)
                 .truncationMode(.tail)
         }
-        .accessibilityLabel("\(title)：\(value)")
+        .accessibilityLabel("\(title): \(value)")
     }
 }
 
@@ -584,7 +601,7 @@ private struct RepositoryActionBadge: View {
                 .fill(tint.opacity(0.11))
         )
         .fixedSize(horizontal: true, vertical: false)
-        .accessibilityLabel("建议操作：\(action.title)")
+        .accessibilityLabel("Suggested action: \(action.title)")
     }
 
     private var systemImage: String {
@@ -642,7 +659,7 @@ private struct RepositoryReadFailureBadge: View {
             .padding(.vertical, 4)
             .background(Capsule().fill(Color.red.opacity(0.11)))
             .fixedSize(horizontal: true, vertical: false)
-            .accessibilityLabel("仓库读取异常：\(reason)")
+            .accessibilityLabel("Repository read failure: \(reason)")
     }
 }
 
@@ -661,7 +678,7 @@ private struct RepositoryDataSourceBadge: View {
             .background(Capsule().fill(tint.opacity(0.11)))
             .fixedSize(horizontal: true, vertical: false)
             .help(detail)
-            .accessibilityLabel("数据来源：\(label)。\(detail)")
+            .accessibilityLabel("Data source: \(label). \(detail)")
     }
 
     private var systemImage: String {
