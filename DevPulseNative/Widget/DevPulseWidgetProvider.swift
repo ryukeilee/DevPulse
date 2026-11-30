@@ -206,9 +206,9 @@ extension WidgetEntry {
     func freshnessState(at now: Date) -> DataFreshnessState {
         // 等待首次数据/没有共享快照/正在更新仓库状态 are asserted verbatim by
         // DevPulseNativeTests, which compiles this file, so they stay literals until
-        // that test boundary moves. The 共享快照读取失败 fallback below stays a literal for
-        // the same reason (it feeds the same reason channel), while 数据正常 was free
-        // to move and now resolves through the catalog.
+        // that test boundary moves. The 共享快照读取失败 fallback below stays a literal so
+        // the reason channel is never mixed-language (it feeds the same channel),
+        // while 数据正常 was free to move and now resolves through the catalog.
         switch loadState {
         case .placeholder:
             return .refreshing(reason: "等待首次数据")

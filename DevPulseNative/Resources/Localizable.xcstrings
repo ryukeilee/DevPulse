@@ -7380,7 +7380,7 @@
       }
     },
     "Repos": {
-      "comment": "对比列标签；英文用缩写只是因为宽度，中文不必缩写",
+      "comment": "Compare-runs column label; the English abbreviation exists only for width, so the zh-Hans value is not abbreviated. Shares the noun 仓库 with \"Repositories\" because both appear on the diagnostics page and every use shows the count as a separate value.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -7391,7 +7391,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "仓库数"
+            "value": "仓库"
           }
         }
       }
