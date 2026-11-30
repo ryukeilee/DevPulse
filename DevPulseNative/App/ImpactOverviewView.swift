@@ -10,13 +10,21 @@ struct ImpactOverviewView: View {
     @State private var searchText = ""
 
     enum ImpactFilter: String, CaseIterable {
-        case all = "全部"
-        case blocked = "发布阻塞"
-        case attention = "需关注"
-        case changed = "有变更"
-        case ready = "就绪"
+        case all
+        case blocked
+        case attention
+        case changed
+        case ready
 
-        var displayName: String { rawValue }
+        var displayName: String {
+            switch self {
+            case .all: return String(localized: "All")
+            case .blocked: return String(localized: "Release blocked")
+            case .attention: return String(localized: "Needs attention")
+            case .changed: return String(localized: "Has changes")
+            case .ready: return String(localized: "Ready")
+            }
+        }
     }
 
     var body: some View {
@@ -41,7 +49,7 @@ struct ImpactOverviewView: View {
                         Image(systemName: "checkmark.circle")
                             .font(.system(size: 32))
                             .foregroundStyle(.green)
-                        Text("没有匹配的结果")
+                        Text("No matching results")
                             .foregroundStyle(.secondary)
                         Spacer()
                     }
@@ -77,25 +85,25 @@ struct ImpactOverviewView: View {
             ], spacing: 8
         ) {
             summaryCard(
-                title: "全部仓库",
+                title: String(localized: "All repositories"),
                 value: "\(totalRepos)",
                 systemImage: "shippingbox",
                 color: .primary
             )
             summaryCard(
-                title: "发布阻塞",
+                title: String(localized: "Release blocked"),
                 value: "\(blocked)",
                 systemImage: "xmark.octagon.fill",
                 color: .red
             )
             summaryCard(
-                title: "需关注",
+                title: String(localized: "Needs attention"),
                 value: "\(attention)",
                 systemImage: "exclamationmark.triangle.fill",
                 color: .orange
             )
             summaryCard(
-                title: "发布就绪",
+                title: String(localized: "Release ready"),
                 value: "\(ready)",
                 systemImage: "checkmark.circle.fill",
                 color: .green
@@ -130,14 +138,14 @@ struct ImpactOverviewView: View {
             HStack {
                 Image(systemName: "magnifyingglass")
                     .foregroundStyle(.secondary)
-                TextField("搜索仓库…", text: $searchText)
+                TextField("Search repositories…", text: $searchText)
                     .textFieldStyle(.plain)
             }
             .padding(6)
             .background(DevPulseVisualStyle.surface)
             .clipShape(RoundedRectangle(cornerRadius: 6))
 
-            Picker("筛选", selection: $selectedFilter) {
+            Picker("Filter", selection: $selectedFilter) {
                 ForEach(ImpactFilter.allCases, id: \.self) { filter in
                     Text(filter.displayName).tag(filter)
                 }
@@ -181,7 +189,7 @@ struct ImpactOverviewView: View {
                         if moduleCount > 0 {
                             Text("·")
                                 .foregroundStyle(.tertiary)
-                            Text("\(moduleCount) 模块")
+                            Text("\(moduleCount) modules")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
@@ -191,7 +199,7 @@ struct ImpactOverviewView: View {
                 Spacer()
 
                 if let analysis {
-                    Text("\(analysis.changedFileCount) 文件")
+                    Text("\(analysis.changedFileCount) files")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -293,10 +301,19 @@ struct RepositoryImpactView: View {
     @State private var selectedTab: RepoImpactTab = .overview
 
     enum RepoImpactTab: String, CaseIterable {
-        case overview = "总览"
-        case modules = "影响模块"
-        case evidence = "证据溯源"
-        case readiness = "发布准备"
+        case overview
+        case modules
+        case evidence
+        case readiness
+
+        var displayName: String {
+            switch self {
+            case .overview: return String(localized: "Overview")
+            case .modules: return String(localized: "Affected modules")
+            case .evidence: return String(localized: "Evidence trail")
+            case .readiness: return String(localized: "Release readiness")
+            }
+        }
 
         var systemImage: String {
             switch self {
@@ -321,7 +338,7 @@ struct RepositoryImpactView: View {
                     Button {
                         selectedTab = tab
                     } label: {
-                        Label(tab.rawValue, systemImage: tab.systemImage)
+                        Label(tab.displayName, systemImage: tab.systemImage)
                             .font(.callout)
                             .padding(.horizontal, 10)
                             .padding(.vertical, 5)
@@ -366,7 +383,7 @@ struct RepositoryImpactView: View {
                 Image(systemName: "chart.bar.doc.horizontal")
                     .font(.title3)
                     .foregroundStyle(Color.accentColor)
-                Text("变更影响分析")
+                Text("Change impact analysis")
                     .font(.headline)
             }
 
@@ -380,7 +397,7 @@ struct RepositoryImpactView: View {
                         Label(readiness.level.displayName, systemImage: readiness.level.systemImage)
                             .foregroundStyle(readinessColor(readiness.level))
                     }
-                    Text("\(analysis.changedFileCount) 文件 · \(analysis.affectedModuleCount) 模块")
+                    Text("\(analysis.changedFileCount) files · \(analysis.affectedModuleCount) modules")
                 }
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -399,14 +416,14 @@ struct RepositoryImpactView: View {
                 // Scope and risk
                 HStack(spacing: 8) {
                     infoCard(
-                        title: "变更范围",
+                        title: String(localized: "Change scope"),
                         value: analysis.scope.displayName,
-                        detail: "影响 \(analysis.affectedModuleCount) 个模块"
+                        detail: String(localized: "Affects \(analysis.affectedModuleCount) modules")
                     )
                     infoCard(
-                        title: "基线状态",
+                        title: String(localized: "Baseline status"),
                         value: analysis.baselineState.stateLabel,
-                        detail: analysis.baselineState.baselineBranch ?? "未设置"
+                        detail: analysis.baselineState.baselineBranch ?? String(localized: "Not set")
                     )
                 }
 
@@ -435,7 +452,7 @@ struct RepositoryImpactView: View {
                     moduleRow(module)
                 }
             } else {
-                Text("暂未发现受影响模块")
+                Text("No affected modules found yet")
                     .foregroundStyle(.secondary)
                     .padding()
             }
@@ -446,39 +463,47 @@ struct RepositoryImpactView: View {
         Group {
             if let analysis {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("证据溯源")
+                    Text("Evidence trail")
                         .font(.headline)
 
-                    Text("以下证据支撑了当前的变更影响结论：")
+                    Text("The following evidence supports the current change impact conclusion:")
                         .font(.caption)
                         .foregroundStyle(.secondary)
 
                     // Baseline evidence
                     evidenceCard(
-                        title: "基线分支",
+                        title: String(localized: "Baseline branch"),
                         items: [
-                            "基线: \(analysis.baselineState.baselineBranch ?? "未设置")",
-                            "状态: \(analysis.baselineState.stateLabel)",
-                            "降级: \(analysis.baselineState.isDegraded ? "是" : "否")",
+                            String(
+                                localized:
+                                    "Baseline: \(analysis.baselineState.baselineBranch ?? String(localized: "Not set"))"
+                            ),
+                            String(localized: "Status: \(analysis.baselineState.stateLabel)"),
+                            String(
+                                localized:
+                                    "Degraded: \(analysis.baselineState.isDegraded ? String(localized: "Yes") : String(localized: "No"))"
+                            ),
                         ]
                     )
 
                     // Change evidence
                     evidenceCard(
-                        title: "变更证据",
+                        title: String(localized: "Change evidence"),
                         items: analysis.changes.prefix(10).map { change in
                             let status = change.changeKind.displayName
                             let category = change.category.displayName
                             let file = (change.filePath as NSString).lastPathComponent
                             return "\(status) [\(category)] \(file)"
-                        } + (analysis.changes.count > 10 ? ["以及其它 \(analysis.changes.count - 10) 个文件"] : [])
+                        }
+                            + (analysis.changes.count > 10
+                                ? [String(localized: "and \(analysis.changes.count - 10) other files")] : [])
                     )
 
                     // Module evidence
                     let evidenceModules = analysis.modules.filter { !$0.evidence.isEmpty }
                     if !evidenceModules.isEmpty {
                         evidenceCard(
-                            title: "模块证据",
+                            title: String(localized: "Module evidence"),
                             items: evidenceModules.flatMap { module in
                                 ["\(module.name) (\(module.confidence.displayName)):"]
                                     + module.evidence.map { "  \($0)" }
@@ -490,10 +515,12 @@ struct RepositoryImpactView: View {
                     let propEdges = analysis.impactEdges
                     if !propEdges.isEmpty {
                         evidenceCard(
-                            title: "依赖传播路径",
+                            title: String(localized: "Dependency propagation path"),
                             items: propEdges.prefix(10).map { edge in
                                 "\(edge.kind.displayName): ... → \(edge.toModuleID) (\(String(format: "%.1f", edge.weight)))"
-                            } + (propEdges.count > 10 ? ["以及其它 \(propEdges.count - 10) 条依赖"] : [])
+                            }
+                                + (propEdges.count > 10
+                                    ? [String(localized: "and \(propEdges.count - 10) other dependencies")] : [])
                         )
                     }
                 }
@@ -527,7 +554,7 @@ struct RepositoryImpactView: View {
 
                     // Blocking signals
                     if !readiness.blockingSignals.isEmpty {
-                        Text("阻塞项")
+                        Text("Blocking items")
                             .font(.headline)
                         ForEach(readiness.blockingSignals) { signal in
                             signalRow(signal)
@@ -536,7 +563,7 @@ struct RepositoryImpactView: View {
 
                     // Attention signals
                     if !readiness.attentionSignals.isEmpty {
-                        Text("待关注")
+                        Text("Attention")
                             .font(.headline)
                         ForEach(readiness.attentionSignals) { signal in
                             signalRow(signal)
@@ -549,9 +576,9 @@ struct RepositoryImpactView: View {
                             Image(systemName: "checkmark.seal.fill")
                                 .font(.system(size: 36))
                                 .foregroundStyle(.green)
-                            Text("所有检查通过")
+                            Text("All checks passed")
                                 .font(.headline)
-                            Text("此仓库已准备好发布")
+                            Text("This repository is ready for release")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
@@ -568,7 +595,7 @@ struct RepositoryImpactView: View {
     private func categoryBreakdownSection(_ breakdown: [ChangeCategory: Int]) -> some View {
         let sorted = breakdown.sorted { $0.key.sortOrder < $1.key.sortOrder }
         return VStack(alignment: .leading, spacing: 6) {
-            Text("变更分类")
+            Text("Change categories")
                 .font(.headline)
             HStack(spacing: 6) {
                 ForEach(sorted, id: \.key) { category, count in
@@ -606,7 +633,7 @@ struct RepositoryImpactView: View {
 
     private func verificationScopeSection(_ scope: [String]) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("验证范围")
+            Text("Verification scope")
                 .font(.headline)
             ForEach(scope, id: \.self) { item in
                 Label(item, systemImage: "target")
@@ -620,7 +647,7 @@ struct RepositoryImpactView: View {
 
     private func directChangesSection(_ changes: [ChangeEntry]) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("直接变更 (\(changes.count))")
+            Text("Direct changes (\(changes.count))")
                 .font(.headline)
             ForEach(changes.prefix(20)) { change in
                 HStack(spacing: 6) {
@@ -643,7 +670,7 @@ struct RepositoryImpactView: View {
                 }
             }
             if changes.count > 20 {
-                Text("以及其它 \(changes.count - 20) 个文件")
+                Text(String(localized: "and \(changes.count - 20) other files"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -686,12 +713,12 @@ struct RepositoryImpactView: View {
                         .foregroundStyle(.secondary)
                 }
                 HStack(spacing: 4) {
-                    Text("置信度: \(module.confidence.displayName)")
+                    Text("Confidence: \(module.confidence.displayName)")
                     Text("·")
-                    Text("变更: \(module.changeCount) 文件")
+                    Text("Changes: \(module.changeCount) files")
                     if !module.propagatedFrom.isEmpty {
                         Text("·")
-                        Text("传播来源: \(module.propagatedFrom.joined(separator: ", "))")
+                        Text("Propagated from: \(module.propagatedFrom.joined(separator: ", "))")
                             .lineLimit(1)
                     }
                 }
@@ -753,10 +780,10 @@ struct RepositoryImpactView: View {
             Image(systemName: "chart.bar.doc.horizontal")
                 .font(.system(size: 36))
                 .foregroundStyle(.secondary)
-            Text("尚无变更影响分析数据")
+            Text("No change impact analysis data yet")
                 .font(.headline)
                 .foregroundStyle(.secondary)
-            Text("执行仓库扫描后将自动生成分析")
+            Text("Analysis is generated automatically after a repository scan")
                 .font(.caption)
                 .foregroundStyle(.tertiary)
             Spacer()
@@ -805,10 +832,10 @@ struct WorkspaceImpactView: View {
                 Image(systemName: overallLevel.systemImage)
                     .font(.title3)
                     .foregroundStyle(readinessColor(overallLevel))
-                Text("工作区影响分析")
+                Text("Workspace impact analysis")
                     .font(.headline)
                 Spacer()
-                Text("\(analyses.count) 仓库 · \(totalChanges) 变更 · \(totalModules) 模块")
+                Text("\(analyses.count) repositories · \(totalChanges) changes · \(totalModules) modules")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -831,7 +858,7 @@ struct WorkspaceImpactView: View {
             // Cross-repo edges
             let crossEdges = analyses.values.flatMap(\.impactEdges)
             if !crossEdges.isEmpty {
-                Text("跨仓库依赖: \(crossEdges.count) 条")
+                Text("Cross-repository dependencies: \(crossEdges.count)")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

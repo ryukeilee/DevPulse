@@ -20,7 +20,7 @@ struct WorkspaceListView: View {
         VStack(spacing: 0) {
             // Header
             HStack {
-                Text("工作空间")
+                Text("Workspaces")
                     .font(.title2.weight(.semibold))
                 Spacer()
                 if !scheduler.workspaceSuggestionCandidates.isEmpty {
@@ -28,7 +28,7 @@ struct WorkspaceListView: View {
                         showSuggestionSheet = true
                     } label: {
                         Label(
-                            "建议 (\(scheduler.workspaceSuggestionCandidates.count))",
+                            "Suggestions (\(scheduler.workspaceSuggestionCandidates.count))",
                             systemImage: "lightbulb"
                         )
                         .font(.callout)
@@ -39,7 +39,7 @@ struct WorkspaceListView: View {
                 Button {
                     showCreateSheet = true
                 } label: {
-                    Label("新建", systemImage: "plus")
+                    Label("New", systemImage: "plus")
                         .font(.callout)
                 }
                 .buttonStyle(.bordered)
@@ -53,14 +53,14 @@ struct WorkspaceListView: View {
                 HStack {
                     Image(systemName: "magnifyingglass")
                         .foregroundStyle(.secondary)
-                    TextField("搜索工作空间或仓库…", text: $searchText)
+                    TextField("Search workspaces or repositories…", text: $searchText)
                         .textFieldStyle(.plain)
                 }
                 .padding(8)
                 .background(DevPulseVisualStyle.surface)
                 .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
 
-                Picker("排序", selection: $sortOrder) {
+                Picker("Sort", selection: $sortOrder) {
                     ForEach(WorkspaceSortOrder.allCases, id: \.self) { order in
                         Text(order.displayName).tag(order)
                     }
@@ -83,7 +83,7 @@ struct WorkspaceListView: View {
                         // Pinned workspaces
                         let pinned = workspaces.filter { $0.isPinned }
                         if !pinned.isEmpty {
-                            sectionHeader("已置顶 (\(pinned.count))")
+                            sectionHeader(String(localized: "Pinned (\(pinned.count))"))
                             ForEach(pinned) { workspace in
                                 workspaceCard(workspace)
                             }
@@ -92,7 +92,7 @@ struct WorkspaceListView: View {
                         // Regular workspaces
                         let regular = workspaces.filter { !$0.isPinned }
                         if !regular.isEmpty {
-                            sectionHeader("工作空间 (\(regular.count))")
+                            sectionHeader(String(localized: "Workspaces (\(regular.count))"))
                             ForEach(regular) { workspace in
                                 workspaceCard(workspace)
                             }
@@ -101,7 +101,7 @@ struct WorkspaceListView: View {
                         // Pending suggestions
                         let unconfirmed = scheduler.workspaces.filter { !$0.autoSuggestConfirmed }
                         if !unconfirmed.isEmpty {
-                            sectionHeader("待确认的建议 (\(unconfirmed.count))")
+                            sectionHeader(String(localized: "Unconfirmed suggestions (\(unconfirmed.count))"))
                             ForEach(unconfirmed) { workspace in
                                 workspaceSuggestionCard(workspace)
                             }
@@ -109,7 +109,7 @@ struct WorkspaceListView: View {
 
                         // New auto-suggest candidates
                         if !scheduler.workspaceSuggestionCandidates.isEmpty {
-                            sectionHeader("自动归组建议")
+                            sectionHeader(String(localized: "Automatic grouping suggestions"))
                             ForEach(scheduler.workspaceSuggestionCandidates) { candidate in
                                 suggestionCard(candidate)
                             }
@@ -149,16 +149,18 @@ struct WorkspaceListView: View {
             Image(systemName: "rectangle.3.group")
                 .font(.system(size: 36))
                 .foregroundStyle(.secondary)
-            Text("还没有工作空间")
+            Text("No workspaces yet")
                 .font(.title3.weight(.medium))
-            Text("将相关的仓库组织到工作空间中，方便统一查看项目状态。\n可以从自动建议开始，也可以手动创建。")
-                .font(.callout)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
+            Text(
+                "Organize related repositories into workspaces to review project status in one place.\nStart from an automatic suggestion, or create one manually."
+            )
+            .font(.callout)
+            .foregroundStyle(.secondary)
+            .multilineTextAlignment(.center)
             Button {
                 showCreateSheet = true
             } label: {
-                Label("创建第一个工作空间", systemImage: "plus.circle")
+                Label("Create your first workspace", systemImage: "plus.circle")
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
@@ -171,7 +173,7 @@ struct WorkspaceListView: View {
     private var suggestionsOnlyView: some View {
         ScrollView {
             VStack(spacing: 8) {
-                sectionHeader("自动归组建议")
+                sectionHeader(String(localized: "Automatic grouping suggestions"))
                 ForEach(scheduler.workspaceSuggestionCandidates) { candidate in
                     suggestionCard(candidate)
                 }
@@ -200,28 +202,28 @@ struct WorkspaceListView: View {
                             .lineLimit(1)
                         if !workspace.repositoryIDs.isEmpty {
                             HStack(spacing: 4) {
-                                Text("\(workspace.repositoryIDs.count) 个仓库")
+                                Text("\(workspace.repositoryIDs.count) repositories")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                                 if let aggregation {
                                     if aggregation.activeRepositories > 0 {
                                         Text("·")
                                             .foregroundStyle(.tertiary)
-                                        Text("\(aggregation.activeRepositories) 个有改动")
+                                        Text("\(aggregation.activeRepositories) with changes")
                                             .font(.caption)
                                             .foregroundStyle(.orange)
                                     }
                                     if aggregation.conflictCount > 0 {
                                         Text("·")
                                             .foregroundStyle(.tertiary)
-                                        Text("\(aggregation.conflictCount) 个冲突")
+                                        Text("\(aggregation.conflictCount) conflicts")
                                             .font(.caption.weight(.semibold))
                                             .foregroundStyle(.red)
                                     }
                                     if aggregation.highRiskCount > 0 {
                                         Text("·")
                                             .foregroundStyle(.tertiary)
-                                        Text("\(aggregation.highRiskCount) 个高风险")
+                                        Text("\(aggregation.highRiskCount) high risk")
                                             .font(.caption)
                                             .foregroundStyle(.red)
                                     }
@@ -257,24 +259,24 @@ struct WorkspaceListView: View {
                     scheduler.toggleWorkspacePin(id: workspace.id)
                 } label: {
                     Label(
-                        workspace.isPinned ? "取消置顶" : "置顶",
+                        workspace.isPinned ? "Unpin" : "Pin",
                         systemImage: workspace.isPinned ? "pin.slash" : "pin")
                 }
                 Button {
                     renameWorkspace(workspace)
                 } label: {
-                    Label("重命名", systemImage: "pencil")
+                    Label("Rename", systemImage: "pencil")
                 }
                 Button {
                     scheduler.deleteWorkspace(id: workspace.id)
                 } label: {
-                    Label("删除", systemImage: "trash")
+                    Label("Delete", systemImage: "trash")
                 }
                 Divider()
                 if aggregation?.conflictCount ?? 0 > 0 {
-                    Text("\(aggregation?.conflictCount ?? 0) 个冲突仓库")
+                    Text("\(aggregation?.conflictCount ?? 0) conflicted repositories")
                 }
-                Text("\(workspace.groupingBasis.displayName) · \(workspace.repositoryIDs.count) 个仓库")
+                Text("\(workspace.groupingBasis.displayName) · \(workspace.repositoryIDs.count) repositories")
             }
         }
     }
@@ -288,14 +290,14 @@ struct WorkspaceListView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(workspace.name)
                     .font(.body.weight(.semibold))
-                Text("\(workspace.repositoryIDs.count) 个仓库 · \(workspace.groupingBasis.displayName)")
+                Text("\(workspace.repositoryIDs.count) repositories · \(workspace.groupingBasis.displayName)")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
 
             Spacer()
 
-            Button("确认") {
+            Button("Confirm") {
                 if let ws = scheduler.workspaces.first(where: { $0.id == workspace.id }) {
                     scheduler.confirmUnconfirmedWorkspace(ws)
                 }
@@ -303,7 +305,7 @@ struct WorkspaceListView: View {
             .buttonStyle(.borderedProminent)
             .controlSize(.small)
 
-            Button("忽略") {
+            Button("Ignore") {
                 if scheduler.workspaces.contains(where: { $0.id == workspace.id }) {
                     scheduler.deleteWorkspace(id: workspace.id)
                 }
@@ -326,26 +328,26 @@ struct WorkspaceListView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(candidate.name)
                         .font(.body.weight(.semibold))
-                    Text("\(candidate.repositoryIDs.count) 个仓库 · \(candidate.groupingBasis.displayName)")
+                    Text("\(candidate.repositoryIDs.count) repositories · \(candidate.groupingBasis.displayName)")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
 
                 Spacer()
 
-                Button("确认") {
+                Button("Confirm") {
                     scheduler.confirmWorkspaceSuggestion(candidate)
                 }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.small)
 
-                Button("忽略") {
+                Button("Ignore") {
                     scheduler.dismissWorkspaceSuggestion(candidate)
                 }
                 .buttonStyle(.bordered)
                 .controlSize(.small)
 
-                Button("永久忽略") {
+                Button("Ignore permanently") {
                     scheduler.permanentlyIgnoreWorkspaceSuggestion(candidate)
                 }
                 .buttonStyle(.borderless)
@@ -426,10 +428,10 @@ struct WorkspaceListView: View {
     private var suggestionSheet: some View {
         VStack(spacing: 0) {
             HStack {
-                Text("自动归组建议")
+                Text("Automatic grouping suggestions")
                     .font(.title3.weight(.semibold))
                 Spacer()
-                Button("关闭") {
+                Button("Close") {
                     showSuggestionSheet = false
                 }
             }
@@ -443,7 +445,7 @@ struct WorkspaceListView: View {
                     Image(systemName: "checkmark.circle")
                         .font(.system(size: 32))
                         .foregroundStyle(.green)
-                    Text("当前没有新的归组建议")
+                    Text("No new grouping suggestions right now")
                         .foregroundStyle(.secondary)
                     Spacer()
                 }
@@ -464,13 +466,13 @@ struct WorkspaceListView: View {
 
     private func renameWorkspace(_ workspace: Workspace) {
         let alert = NSAlert()
-        alert.messageText = "重命名工作空间"
-        alert.informativeText = "输入新名称"
+        alert.messageText = String(localized: "Rename workspace")
+        alert.informativeText = String(localized: "Enter a new name")
         let input = NSTextField(frame: NSRect(x: 0, y: 0, width: 250, height: 22))
         input.stringValue = workspace.name
         alert.accessoryView = input
-        alert.addButton(withTitle: "确定")
-        alert.addButton(withTitle: "取消")
+        alert.addButton(withTitle: String(localized: "OK"))
+        alert.addButton(withTitle: String(localized: "Cancel"))
         if alert.runModal() == .alertFirstButtonReturn {
             let newName = input.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
             if !newName.isEmpty {
@@ -537,10 +539,10 @@ enum WorkspaceSortOrder: String, CaseIterable {
 
     var displayName: String {
         switch self {
-        case .manual: return "手动"
-        case .name: return "名称"
-        case .health: return "健康度"
-        case .activity: return "活跃度"
+        case .manual: return String(localized: "Manual")
+        case .name: return String(localized: "Name")
+        case .health: return String(localized: "Health")
+        case .activity: return String(localized: "Activity")
         }
     }
 }
@@ -558,10 +560,10 @@ struct WorkspaceCreateSheet: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Text("创建工作空间")
+                Text("Create workspace")
                     .font(.title3.weight(.semibold))
                 Spacer()
-                Button("取消") {
+                Button("Cancel") {
                     if let window = NSApp.keyWindow {
                         window.close()
                     }
@@ -572,10 +574,10 @@ struct WorkspaceCreateSheet: View {
             Divider()
 
             VStack(spacing: 12) {
-                TextField("工作空间名称", text: $name)
+                TextField("Workspace name", text: $name)
                     .textFieldStyle(.roundedBorder)
 
-                TextField("搜索仓库…", text: $searchText)
+                TextField("Search repositories…", text: $searchText)
                     .textFieldStyle(.plain)
                     .padding(8)
                     .background(DevPulseVisualStyle.surface)
@@ -589,7 +591,7 @@ struct WorkspaceCreateSheet: View {
             if repos.isEmpty {
                 VStack(spacing: 4) {
                     Spacer()
-                    Text("没有可用的仓库")
+                    Text("No repositories available")
                         .foregroundStyle(.secondary)
                     Spacer()
                 }
@@ -633,11 +635,11 @@ struct WorkspaceCreateSheet: View {
             Divider()
 
             HStack {
-                Text("已选 \(selectedRepoIDs.count) 个仓库")
+                Text("Selected \(selectedRepoIDs.count) repositories")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Spacer()
-                Button("创建") {
+                Button("Create") {
                     let validName = name.trimmingCharacters(in: .whitespacesAndNewlines)
                     guard !validName.isEmpty, !selectedRepoIDs.isEmpty else { return }
                     onCreate(validName, Array(selectedRepoIDs))

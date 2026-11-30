@@ -5,8 +5,10 @@
 文案（App/Widget 951 条、Core 1153 条）的后续路径。
 
 当前状态：**管道已建，文案迁移按屏幕分批进行**。S13（`l10n-settings`）已把设置页
-232 个键（231 条文案 + 1 条占位符拼接键 `%@ · %@`）迁入 catalog，其余视图的文案尚未迁移。
-catalog 里另有 3 个 `infrastructure.example.*` 脚手架键，用于让管道端到端可观测；
+232 个键（231 条文案 + 1 条占位符拼接键 `%@ · %@`）迁入 catalog；S14
+（`l10n-workspace-impact-backup`）把 Workspace / Impact / Backup 三个视图的
+171 个新键迁入（另有 8 个键复用既有 catalog 条目），其余视图的文案尚未迁移。
+catalog 当前共 406 个键，其中 3 个 `infrastructure.example.*` 脚手架键用于让管道端到端可观测；
 它们不被产品代码消费，后续切片也不得依赖。
 
 ## 1. 管道组成
@@ -57,8 +59,14 @@ xcodebuild -exportLocalizations -project DevPulseNative/DevPulseNative.xcodeproj
   `"Rescan Now"`、`"Search repositories…"`。这样 Xcode 的提取结果和手写键天然一致，
   纯英文视图迁移时不需要二次改名。
 - 需要上下文或占位符说明时用 `comment` 字段，不要把上下文塞进键里。
-- 占位符沿用现有来源字符串的写法（`%@`、`%lld`），由 Xcode 统一规范成 `%1$@` 形式；
-  迁移时**不要**手工调换占位符顺序。
+- 占位符沿用现有来源字符串的写法（`%@`、`%lld`），**保持代码产生的普通顺序**：
+  SwiftUI 运行期查表的键就是 `LocalizedStringKey` 里那个顺序形式的串（`Mirror` 可直接读出
+  `key=%@ · %lld repositories`），`String(localized:)` 同理。因此**不要**把键改写成
+  `%1$@`、`%2$lld` 这种位置化形式：`xcodebuild -exportLocalizations` 会为尚未入库的
+  字符串产出位置化形式（导出器行为），那**不是**运行期键；照抄进 catalog 会让该条在
+  `zh-Hans` 下静默回退成英文。只有在译文需要调换参数顺序时才在**译文**里用位置化占位符，
+  且必须把该译文的**全部**占位符一次性改成位置化形式（`%1$@` 与 `%@` 混用是未定义行为，
+  即使某个版本恰好能格式化）。
 - 只有确实无法用英文文案表达、或需要与被消费代码解耦的场景，才使用点分标识符
   （当前仅 `infrastructure.example.*` 脚手架键属于此类，且显式标注了
   `extractionState: manual`）。
@@ -112,7 +120,16 @@ xcodebuild -exportLocalizations -project DevPulseNative/DevPulseNative.xcodeproj
 S13 迁移后实测：`App/**` 453、`Widget/**` 79、`Utilities/**` 4，合计 **536（20 个文件）**；
 `App/Settings/*` 六个文件全部降到 0，`LITERAL_BASELINE` 已同步收紧。
 
+S14 迁移后实测：`App/**` 232、`Widget/**` 79、`Utilities/**` 4，合计 **315（16 个文件）**；
+`App/WorkspaceListView.swift`、`App/WorkspaceDetailView.swift`、`App/ImpactOverviewView.swift`、
+`App/BackupManagementView.swift` 四个文件降到 0，`LITERAL_BASELINE` 已同步收紧。
+两个 `print()` 调试行（导出成功/失败）也改成了英文，它们不是 UI 文案，因此不产生 catalog 键。
+
 已知限制：由字符串拼接、或多级转义拼出的 CJK 不在扫描范围内（本仓库当前无此写法）。
+棘轮只统计汉字（`U+3400`–`U+9FFF` 等区段），**不统计纯标点**：中文顿号、书名号、全角冒号
+写进源码不会被门禁拦下，只能靠人工核对。S14 就漏掉了一处列表分隔符（
+`joined(separator: "、")`），已改为可本地化分隔符 `String(localized: ", ")`
+（catalog 键 `", "`：en 为 `", "`、zh-Hans 逐字保留 `"、"`）。
 `Core/` 不在棘轮内，原因见第 6 节。
 
 规则是**棘轮**，不是零容忍：
@@ -141,7 +158,7 @@ S13 迁移后实测：`App/**` 453、`Widget/**` 79、`Utilities/**` 4，合计 
 | 切片 | 范围 | 方案口径 | 本门禁口径 |
 |---|---|---|---|
 | S13 | `App/SettingsView.swift` 及其拆分文件（`App/Settings/*`） | 306（264 中 + 42 英） | 274 → 0（已迁移） |
-| S14 | Workspace / Impact / Backup 视图 | 248（含 14 条英文） | 221 |
+| S14 | Workspace / Impact / Backup 视图 | 248（含 14 条英文） | 221 → 0（已迁移） |
 | S15 | Repository 四视图、Pending 两视图、Today、ActivityTimeline、ScanStatus、ContentView | 256 | 232 |
 | S16 | DiagnosticDashboard 余量、shell 文案与 widget 79 条 | 48 + 11 + 79 | 0 + 0 + 79 |
 | S17 | 16 个纯图标按钮与图表/组合行的 VoiceOver 标签（直接以 catalog 键形式加入） | 新增键 | 新增键 |
