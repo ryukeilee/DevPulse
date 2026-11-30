@@ -989,19 +989,10 @@ extension SettingsView {
             : String(localized: "\(scheduler.diagnosticEvents.count) records")
     }
 
-    /// The overview summary is still produced by Core, so its sentence
-    /// punctuation is normalized here before it is shown as a one-line hint.
-    /// The two characters are written as Unicode scalars on purpose: a literal
-    /// here would re-enter the catalog ratchet without being user-facing copy.
-    private enum CoreSummaryPunctuation {
-        static let fullStop = String(UnicodeScalar(0x3002)!)
-        static let comma = String(UnicodeScalar(0xFF0C)!)
-    }
-
     private var diagnosticsTopSummaryHint: String {
         diagnosticsOverview.summary
-            .replacingOccurrences(of: CoreSummaryPunctuation.fullStop, with: "")
-            .replacingOccurrences(of: CoreSummaryPunctuation.comma, with: " · ")
+            .replacingOccurrences(of: "。", with: "")
+            .replacingOccurrences(of: "，", with: " · ")
     }
 
     private func diagnosticsEventSummaryRow(_ event: DiagnosticEvent) -> some View {
