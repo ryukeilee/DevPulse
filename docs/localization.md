@@ -151,9 +151,12 @@ xcodebuild -exportLocalizations -project DevPulseNative/DevPulseNative.xcodeproj
 ## 6. Core 的 1153 条展示文案：迁移路径（独立立项，不在本阶段范围）
 
 Core 层目前直接在返回值里拼中文（`RepositoryHealthEngine`、`CommitReadinessEngine`、
-`PendingItem`、`ChangeImpact*` 等；方案口径 **1153** 条展示文案，本仓库扫描器同口径实测
-**1164** 条）。它**不能**和 UI 文案一起迁移，原因是测试里有 **301** 条中文断言把它们当成了
-行为契约（该数字用本仓库扫描器在测试目录复核，精确复现）：
+`PendingItem`、`ChangeImpact*` 等）。两套口径给出的数量不同，迁移估算时都要知道：方案口径为
+**1153** 条展示文案；用本仓库扫描器的 CJK 字面量口径在 `DevPulseNative/Core` 实测为 **1164** 条
+（口径不同，因此数字不同，不是矛盾）。它**不能**和 UI 文案一起迁移，原因是测试里有大量中文
+断言把它们当成了行为契约——方案口径为 **301** 条；用本仓库扫描器在 `DevPulseNativeTests`
+全目录统计，CJK 字面量为 **546** 条（22 个文件），其中「同一行包含 `#expect(`/`#require(` 且含
+CJK」的断言为 **292** 条。迁移时按实际断言逐条改写，不要拿单一数字当作完整清单：
 
 ```swift
 #expect(engine.summary == "3 个仓库超过 7 天无活动")
@@ -167,7 +170,8 @@ Core 层目前直接在返回值里拼中文（`RepositoryHealthEngine`、`Commi
 2. **UI 层解析**：在 App/Widget 的呈现边界用 `String(localized:)` 或
    `LocalizedStringResource` 把「标识 + 参数」渲染成文案，键与 `zh-Hans` 进入
    `Localizable.xcstrings`，沿用本文的命名与逐字保留原则。
-3. **改写 301 条中文断言**：断言不再比对中文，改为按 locale 解析后的结果比对——
+3. **改写中文断言**（方案口径 301 条；全目录 CJK 字面量 546 / 含 CJK 断言行 292，按实际断言逐条改）：
+   断言不再比对中文，改为按 locale 解析后的结果比对——
    即在测试里固定 locale（`Locale(identifier: "zh-Hans")` + `String(localized:table:bundle:locale:)`
    或注入一个 locale 显式的渲染器），断言「同一个 code 在 zh-Hans/en 下分别得到
    预期的两条文案」。断言从「文案等于某句中文」变成「文案由 code 决定且两语言都非空」。

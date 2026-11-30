@@ -106,7 +106,12 @@ BASELINE
 )"
 
 # ── shared python helpers ────────────────────────────────────────────
-
+#
+# Every python body below is a *quoted* heredoc (`<<'PY'`), so bash never
+# expands, command-substitutes or re-parses its text. `run_python` is the only
+# unquoted heredoc in this file and its body is nothing but two variable
+# expansions, whose results bash does not rescan. Keep it that way: a literal
+# backtick in an unquoted heredoc runs a command.
 read -r -d '' PY_HELPERS <<'PY' || true
 import json
 import re
@@ -236,25 +241,34 @@ def check_catalog(catalog, declared_languages):
                 raise CatalogError(f"{where}: unexpected language {language!r}")
         pairs.append((key, en_value, zh_values))
     return len(strings), pairs
-
 PY
+
+run_python() {
+    local body="$1"
+    shift
+    "$PYTHON" - "$@" <<PY
+$PY_HELPERS
+$body
+PY
+}
 
 # ── catalog: structure invariants ────────────────────────────────────
 
 cmd_catalog() {
     [ -f "$CATALOG" ] || fail "catalog not found: $CATALOG"
-    "$PYTHON" - "$CATALOG" <<PY
-$PY_HELPERS
+    local body
+    read -r -d '' body <<'PY' || true
+catalog_path = sys.argv[1]
 
 try:
-    catalog = load_catalog("$CATALOG")
+    catalog = load_catalog(catalog_path)
     source, languages = catalog_languages(catalog)
     count, pairs = check_catalog(catalog, ["en", "zh-Hans"])
 except CatalogError as exc:
     print(f"catalog: FAILED — {exc}", file=sys.stderr)
     sys.exit(1)
 
-print(f"catalog:            $CATALOG")
+print(f"catalog:            {catalog_path}")
 print(f"sourceLanguage:     {source}")
 print(f"languages:          {', '.join(sorted(languages))}")
 print(f"keys:               {count}")
@@ -263,6 +277,7 @@ for key, _, zh_values in pairs:
     joined = " | ".join(zh_values)
     print(f"  {key} -> {joined}")
 PY
+    run_python "$body" "$CATALOG"
     ok "catalog structure is valid ($(basename "$CATALOG"))"
 }
 
@@ -271,9 +286,8 @@ PY
 cmd_config() {
     [ -f "$PROJECT_YML" ] || fail "project.yml not found: $PROJECT_YML"
     [ -f "$PBXPROJ" ] || fail "generated project not found: $PBXPROJ (run: cd DevPulseNative && xcodegen generate)"
-    "$PYTHON" - "$PROJECT_YML" "$PBXPROJ" "$CATALOG" <<PY
-$PY_HELPERS
-
+    local body
+    read -r -d '' body <<'PY' || true
 import os
 
 project_yml, pbxproj, catalog_path = sys.argv[1:4]
@@ -321,15 +335,14 @@ for setting in REQUIRED_SETTINGS:
             f"project.pbxproj: {setting} = YES appears {occurrences} time(s), expected {expected} "
             f"(Debug+Release of {', '.join(REQUIRED_TARGETS)})"
         )
-# Count catalog references inside the `files = ( … )` list of every
-# PBXResourcesBuildPhase. Counting PBXBuildFile definitions alone would still
-# pass when a reference is unlinked from its phase.
+# Count catalog entries inside the "files" list of every PBXResourcesBuildPhase.
+# Requires the full "<24-hex-uuid> /* Localizable.xcstrings in Resources */," form,
+# so neither a stray comment nor an orphaned PBXBuildFile definition can satisfy it.
 resource_phases = re.findall(
     r"isa = PBXResourcesBuildPhase;.*?files = \((.*?)\);", pbx, re.DOTALL
 )
-resources = sum(
-    phase.count("Localizable.xcstrings in Resources") for phase in resource_phases
-)
+ENTRY = re.compile(r"\b[0-9A-F]{24} /\* Localizable\.xcstrings in Resources \*/,", re.MULTILINE)
+resources = sum(len(ENTRY.findall(phase)) for phase in resource_phases)
 if resources != len(REQUIRED_TARGETS):
     problems.append(
         f"project.pbxproj: Localizable.xcstrings is referenced by {resources} resource build "
@@ -368,6 +381,7 @@ if problems:
         print(f"config: FAILED — {problem}", file=sys.stderr)
     sys.exit(1)
 PY
+    run_python "$body" "$PROJECT_YML" "$PBXPROJ" "$CATALOG"
     ok "localization build settings and resource wiring are in place"
 }
 
@@ -376,10 +390,10 @@ PY
 cmd_regions() {
     [ -f "$CATALOG" ] || fail "catalog not found: $CATALOG"
     [ -f "$PBXPROJ" ] || fail "generated project not found: $PBXPROJ"
-    "$PYTHON" - "$CATALOG" "$PBXPROJ" <<PY
-$PY_HELPERS
-
+    local body
+    read -r -d '' body <<'PY' || true
 import os
+import tempfile
 
 catalog_path, pbxproj = sys.argv[1:3]
 
@@ -406,11 +420,11 @@ for region in existing:
 for language in sorted(languages):
     if language not in ordered:
         ordered.append(language)
-if "Base" not in ordered:
-    ordered.insert(0, "Base")
 if not ordered:
     print("regions: FAILED — refusing to write an empty knownRegions list", file=sys.stderr)
     sys.exit(1)
+if "Base" not in ordered:
+    ordered.insert(0, "Base")
 
 body = "".join(
     ("\t\t\t\t%s,\n" % region if re.fullmatch(r"[A-Za-z0-9_]+", region) else '\t\t\t\t"%s",\n' % region)
@@ -424,14 +438,23 @@ if updated == project_text:
     sys.exit(0)
 
 # Write atomically: this runs inside xcodegen's postGenCommand, so an
-# interrupted write must not leave a truncated project.pbxproj behind.
-tmp_path = pbxproj + ".regions.tmp"
-with open(tmp_path, "w", encoding="utf-8") as handle:
-    handle.write(updated)
-os.chmod(tmp_path, os.stat(pbxproj).st_mode & 0o777)
-os.replace(tmp_path, pbxproj)
+# interrupted write must neither truncate project.pbxproj nor leave a stray
+# temporary file behind for `git add -A` to pick up.
+handle, tmp_path = tempfile.mkstemp(
+    dir=os.path.dirname(os.path.abspath(pbxproj)), prefix=".regions-", suffix=".tmp"
+)
+try:
+    with os.fdopen(handle, "w", encoding="utf-8") as stream:
+        stream.write(updated)
+    os.chmod(tmp_path, os.stat(pbxproj).st_mode & 0o777)
+    os.replace(tmp_path, pbxproj)
+except BaseException:
+    if os.path.exists(tmp_path):
+        os.unlink(tmp_path)
+    raise
 print(f"regions: knownRegions set to {', '.join(ordered)}", file=sys.stderr)
 PY
+    run_python "$body" "$CATALOG" "$PBXPROJ"
 }
 
 # ── ratchet: no new bare Chinese literals in App/ or Widget/ ─────────
