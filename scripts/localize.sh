@@ -38,10 +38,12 @@ set -euo pipefail
 # Chinese on Xcode 27 — that command still defaults to the development
 # language and needs `-exportLanguage zh-Hans`. See docs/localization.md.
 #
-# ── Scope of this slice ──────────────────────────────────────────────
-# Infrastructure only. No user-visible string is migrated here; the catalog
-# holds three `infrastructure.example.*` scaffolding keys so the pipeline is
-# observable end to end. See docs/localization.md.
+# ── Scope ───────────────────────────────────────────────────────────
+# Infrastructure plus the per-screen migrations. S13 (`l10n-settings`) moved
+# the settings page into the catalog; S14–S16 cover the remaining views and the
+# widget, so most of `App/` and `Widget/` is still Chinese literals. The three
+# `infrastructure.example.*` keys remain pipeline scaffolding only. See
+# docs/localization.md.
 # ──────────────────────────────────────────────────────────────────────
 
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"

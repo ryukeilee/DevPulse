@@ -544,7 +544,10 @@ extension SettingsView {
                 widgetSnapshot.writtenAt
                 .map { String(localized: "Written at: \($0)") }
                 ?? String(localized: "Write time missing")
-            return "\(readSummary) · \(widgetSnapshot.repositories.count) repositories · \(timestampSummary)"
+            return String(
+                localized:
+                    "\(readSummary) · \(widgetSnapshot.repositories.count) repositories · \(timestampSummary)"
+            )
         }
         return String(localized: "Still waiting for a widget-readable snapshot after launch.")
     }
@@ -1098,8 +1101,7 @@ extension SettingsView {
     }
 
     private var snapshotFactsSummary: String {
-        [snapshotChainSummary, snapshotReadableSummary, snapshotConsistencySummary]
-            .joined(separator: " · ")
+        "\(snapshotChainSummary) · \(snapshotReadableSummary) · \(snapshotConsistencySummary)"
     }
 
     private func diagnosticsRepositoryActionSummary(_ repo: RepositorySnapshot) -> String {

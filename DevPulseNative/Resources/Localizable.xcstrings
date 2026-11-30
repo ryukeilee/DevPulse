@@ -18,6 +18,22 @@
         }
       }
     },
+    "%@ · %lld repositories · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %lld repositories · %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · 仓库 %lld 个 · %@"
+          }
+        }
+      }
+    },
     "%lld items": {
       "localizations": {
         "en": {
