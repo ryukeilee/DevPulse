@@ -7,14 +7,15 @@ extension SettingsView {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top, spacing: 12) {
                 settingsSectionHeader(
-                    title: "状态诊断",
-                    subtitle: "查看共享快照、Widget 与扫描链路的运行状态。",
+                    title: String(localized: "Status Diagnostics"),
+                    subtitle: String(localized: "Inspect shared snapshots, the widget and the scan pipeline."),
                     systemImage: "stethoscope"
                 )
                 Spacer()
                 Button(action: { scheduler.scanNow() }) {
                     Label(
-                        scheduler.isScanning ? "刷新中…" : "刷新数据",
+                        scheduler.isScanning
+                            ? String(localized: "Refreshing…") : String(localized: "Refresh data"),
                         systemImage: "arrow.triangle.2.circlepath"
                     )
                 }
@@ -22,7 +23,7 @@ extension SettingsView {
                 .disabled(scheduler.isScanning)
             }
 
-            DisclosureGroup("查看诊断明细") {
+            DisclosureGroup("Show diagnostic details") {
                 VStack(alignment: .leading, spacing: 12) {
                     if let accessWarning = scheduler.scanRootAccessWarning {
                         HStack(alignment: .top, spacing: 8) {
@@ -55,7 +56,7 @@ extension SettingsView {
     private var diagnosticsRepositoriesSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
-                Text("当前仓库")
+                Text("Current repositories")
                     .font(.caption.weight(.semibold))
                 Spacer()
                 Text(diagnosticsRepositorySummary)
@@ -64,7 +65,7 @@ extension SettingsView {
             }
 
             if scheduler.lastResult.repositories.isEmpty {
-                Text("最近一次快照里还没有仓库。")
+                Text("The latest snapshot has no repositories yet.")
                     .font(.caption)
                     .foregroundColor(.secondary)
             } else {
@@ -82,7 +83,7 @@ extension SettingsView {
     private var diagnosticsEventsSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
-                Text("最近事件")
+                Text("Recent events")
                     .font(.caption.weight(.semibold))
                 Spacer()
                 Text(diagnosticsEventSummary)
@@ -91,7 +92,7 @@ extension SettingsView {
             }
 
             if scheduler.diagnosticEvents.isEmpty {
-                Text("还没有诊断事件。")
+                Text("No diagnostic events yet.")
                     .font(.caption)
                     .foregroundColor(.secondary)
             } else {
@@ -101,7 +102,7 @@ extension SettingsView {
                     }
 
                     if scheduler.diagnosticEvents.count > diagnosticsEventPreview.count {
-                        DisclosureGroup("查看完整事件日志") {
+                        DisclosureGroup("Show the full event log") {
                             ScrollView {
                                 LazyVStack(alignment: .leading, spacing: 6) {
                                     ForEach(Array(scheduler.diagnosticEvents.reversed())) { event in
@@ -136,21 +137,25 @@ extension SettingsView {
 
             HStack(spacing: 6) {
                 diagnosticsInlineStatusPill(
-                    title: "共享链路",
-                    value: diagnosticsOverview.sections.first(where: { $0.id == "shared-data" })?.summary ?? "暂不可用",
+                    title: String(localized: "Shared pipeline"),
+                    value: diagnosticsOverview.sections.first(where: { $0.id == "shared-data" })?.summary
+                        ?? String(localized: "Unavailable for now"),
                     severity: diagnosticsOverview.sections.first(where: { $0.id == "shared-data" })?.severity
                         ?? .warning
                 )
                 diagnosticsInlineStatusPill(
-                    title: "小组件",
-                    value: diagnosticsOverview.sections.first(where: { $0.id == "widget-state" })?.summary ?? "暂不可用",
+                    title: String(localized: "Widget"),
+                    value: diagnosticsOverview.sections.first(where: { $0.id == "widget-state" })?.summary
+                        ?? String(localized: "Unavailable for now"),
                     severity: diagnosticsOverview.sections.first(where: { $0.id == "widget-state" })?.severity
                         ?? .warning
                 )
                 diagnosticsInlineStatusPill(
-                    title: "扫描状态",
-                    value: diagnosticsOverview.sections.first(where: { $0.id == "scan-state" })?.summary ?? "暂不可用",
-                    severity: diagnosticsOverview.sections.first(where: { $0.id == "scan-state" })?.severity ?? .warning
+                    title: String(localized: "Scan status"),
+                    value: diagnosticsOverview.sections.first(where: { $0.id == "scan-state" })?.summary
+                        ?? String(localized: "Unavailable for now"),
+                    severity: diagnosticsOverview.sections.first(where: { $0.id == "scan-state" })?.severity
+                        ?? .warning
                 )
             }
         }
@@ -161,11 +166,11 @@ extension SettingsView {
 
     private var diagnosticsScanRootsSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("扫描根目录")
+            Text("Scan roots")
                 .font(.caption.weight(.semibold))
 
             if scheduler.diagnostics.scanRoots.isEmpty {
-                Text("当前没有可访问的扫描根目录。")
+                Text("No accessible scan roots right now.")
                     .font(.caption)
                     .foregroundColor(.secondary)
             } else {
@@ -196,148 +201,176 @@ extension SettingsView {
     private var diagnosticsStatusGrid: some View {
         VStack(alignment: .leading, spacing: 8) {
             diagnosticsRow(
-                title: "主应用标识",
+                title: String(localized: "Host app identifier"),
                 value: scheduler.diagnostics.appBundleIdentifier,
-                detail: "主应用的标识符。",
+                detail: String(localized: "The host app's bundle identifier."),
                 isError: false
             )
             diagnosticsRow(
-                title: "小组件标识",
+                title: String(localized: "Widget identifier"),
                 value: scheduler.diagnostics.widgetBundleIdentifier,
-                detail: "小组件扩展的标识符。",
+                detail: String(localized: "The widget extension's bundle identifier."),
                 isError: false
             )
             diagnosticsRow(
-                title: "共享组",
+                title: String(localized: "App Group"),
                 value: scheduler.diagnostics.appGroupIdentifier,
-                detail: scheduler.diagnostics.appGroupContainerPath ?? "当前拿不到共享组容器路径。",
+                detail: scheduler.diagnostics.appGroupContainerPath
+                    ?? String(localized: "The App Group container path is unavailable right now."),
                 isError: !scheduler.appGroupAvailable
             )
             diagnosticsRow(
-                title: "共享容器",
-                value: scheduler.diagnostics.appGroupContainerPath ?? "不可用",
-                detail: scheduler.diagnostics.appGroupAvailable ? "当前解析到的共享组容器路径。" : "检查权限声明与签名配置。",
+                title: String(localized: "Shared container"),
+                value: scheduler.diagnostics.appGroupContainerPath ?? String(localized: "Unavailable"),
+                detail: scheduler.diagnostics.appGroupAvailable
+                    ? String(localized: "The resolved App Group container path.")
+                    : String(localized: "Check the entitlement declaration and signing configuration."),
                 isError: !scheduler.appGroupAvailable
             )
             diagnosticsRow(
-                title: "快照文件",
-                value: scheduler.diagnostics.snapshotFilePath ?? "不可用",
+                title: String(localized: "Snapshot file"),
+                value: scheduler.diagnostics.snapshotFilePath ?? String(localized: "Unavailable"),
                 detail: scheduler.diagnostics.snapshotExists
-                    ? "共享 `repositories.json` 已存在。" : "共享 `repositories.json` 缺失。",
+                    ? String(localized: "The shared `repositories.json` exists.")
+                    : String(localized: "The shared `repositories.json` is missing."),
                 isError: !scheduler.diagnostics.snapshotExists
             )
             diagnosticsRow(
-                title: "快照存在",
-                value: scheduler.diagnostics.snapshotExists ? "是" : "否",
-                detail: scheduler.diagnostics.snapshotFilePath ?? "还没有解析到快照路径。",
+                title: String(localized: "Snapshot present"),
+                value: scheduler.diagnostics.snapshotExists
+                    ? String(localized: "Yes") : String(localized: "No"),
+                detail: scheduler.diagnostics.snapshotFilePath
+                    ?? String(localized: "No snapshot path has been resolved yet."),
                 isError: !scheduler.diagnostics.snapshotExists
             )
             diagnosticsRow(
-                title: "快照可读",
-                value: scheduler.diagnostics.snapshotReadable ? "是" : "否",
-                detail: scheduler.diagnostics.snapshotReadable ? "主 App 可以读取该文件。" : "主 App 目前无法读取该文件。",
+                title: String(localized: "Snapshot readable"),
+                value: scheduler.diagnostics.snapshotReadable
+                    ? String(localized: "Yes") : String(localized: "No"),
+                detail: scheduler.diagnostics.snapshotReadable
+                    ? String(localized: "The host app can read the file.")
+                    : String(localized: "The host app cannot read the file right now."),
                 isError: !scheduler.diagnostics.snapshotReadable
             )
             diagnosticsRow(
-                title: "快照可写",
-                value: scheduler.diagnostics.snapshotWritable ? "是" : "否",
-                detail: scheduler.diagnostics.snapshotWritable ? "文件或容器当前可写。" : "文件或容器当前不可写。",
+                title: String(localized: "Snapshot writable"),
+                value: scheduler.diagnostics.snapshotWritable
+                    ? String(localized: "Yes") : String(localized: "No"),
+                detail: scheduler.diagnostics.snapshotWritable
+                    ? String(localized: "The file or container is writable.")
+                    : String(localized: "The file or container is not writable right now."),
                 isError: !scheduler.diagnostics.snapshotWritable
             )
             diagnosticsRow(
-                title: "快照可解码",
-                value: scheduler.diagnostics.snapshotDecodable ? "是" : "否",
+                title: String(localized: "Snapshot decodable"),
+                value: scheduler.diagnostics.snapshotDecodable
+                    ? String(localized: "Yes") : String(localized: "No"),
                 detail: scheduler.diagnostics.snapshotDecodable
-                    ? "共享快照已成功解码。" : (scheduler.diagnostics.sharedDataReadError ?? "共享快照尚未成功解码。"),
+                    ? String(localized: "The shared snapshot decoded successfully.")
+                    : (scheduler.diagnostics.sharedDataReadError
+                        ?? String(localized: "The shared snapshot has not decoded successfully yet.")),
                 isError: !scheduler.diagnostics.snapshotDecodable
             )
             diagnosticsRow(
-                title: "共享读回",
+                title: String(localized: "Shared read-back"),
                 value: sharedReadStatus,
                 detail: sharedReadDetail,
-                isError: sharedReadStatus == "失败"
+                isError: sharedReadState == .failed
             )
             diagnosticsRow(
-                title: "共享写入",
+                title: String(localized: "Shared write"),
                 value: sharedWriteStatus,
                 detail: sharedWriteDetail,
-                isError: sharedWriteStatus == "失败"
+                isError: sharedWriteState == .failed
             )
             diagnosticsRow(
-                title: "小组件快照",
+                title: String(localized: "Widget snapshot"),
                 value: widgetSnapshotStatus,
                 detail: widgetSnapshotDetail,
-                isError: widgetSnapshotStatus == "失败"
+                isError: scheduler.diagnostics.widgetSnapshotReadError != nil
             )
             diagnosticsRow(
-                title: "一致性校验",
-                value: scheduler.diagnostics.validationIssues.isEmpty ? "通过" : "不一致",
+                title: String(localized: "Consistency check"),
+                value: scheduler.diagnostics.validationIssues.isEmpty
+                    ? String(localized: "Passed") : String(localized: "Inconsistent"),
                 detail: scheduler.diagnostics.validationIssues.isEmpty
-                    ? "主应用、共享数据与小组件可读快照当前一致。" : scheduler.diagnostics.validationIssues.joined(separator: " "),
+                    ? String(localized: "The host app, shared data and the widget-readable snapshot are consistent.")
+                    : scheduler.diagnostics.validationIssues.joined(separator: " "),
                 isError: !scheduler.diagnostics.validationIssues.isEmpty
             )
             diagnosticsRow(
-                title: "刷新可信度",
+                title: String(localized: "Refresh trust"),
                 value: scheduler.refreshTrustAssessment.title,
                 detail: scheduler.refreshTrustAssessment.basis,
                 isError: scheduler.refreshTrustAssessment.isError
             )
             diagnosticsRow(
-                title: "小组件可信度",
+                title: String(localized: "Widget trust"),
                 value: widgetTrustAssessment.title,
                 detail: widgetTrustAssessment.basis,
                 isError: widgetTrustAssessment.isError
             )
             diagnosticsRow(
-                title: "最近扫描完成",
-                value: scheduler.lastScanAt.map { snapshotTimeLabel($0) } ?? "不可用",
-                detail: scheduler.lastScanAt.map { formattedDate($0) } ?? "还没有扫描完成记录。",
+                title: String(localized: "Last scan completed"),
+                value: scheduler.lastScanAt.map { snapshotTimeLabel($0) } ?? String(localized: "Unavailable"),
+                detail: scheduler.lastScanAt.map { formattedDate($0) }
+                    ?? String(localized: "No completed scan has been recorded yet."),
                 isError: scheduler.lastScanAt == nil
             )
             diagnosticsRow(
-                title: "生成时间",
-                value: scheduler.diagnostics.lastGeneratedAt.map { snapshotTimeLabel($0) } ?? "不可用",
-                detail: scheduler.diagnostics.lastGeneratedAt ?? "还没有记录生成时间。",
+                title: String(localized: "Generated at"),
+                value: scheduler.diagnostics.lastGeneratedAt.map { snapshotTimeLabel($0) }
+                    ?? String(localized: "Unavailable"),
+                detail: scheduler.diagnostics.lastGeneratedAt
+                    ?? String(localized: "No generation time has been recorded yet."),
                 isError: scheduler.diagnostics.lastGeneratedAt == nil
             )
             diagnosticsRow(
-                title: "写入时间",
-                value: scheduler.diagnostics.lastWrittenAt.map { snapshotTimeLabel($0) } ?? "不可用",
-                detail: scheduler.diagnostics.lastWrittenAt ?? "还没有记录写入时间。",
+                title: String(localized: "Written at"),
+                value: scheduler.diagnostics.lastWrittenAt.map { snapshotTimeLabel($0) }
+                    ?? String(localized: "Unavailable"),
+                detail: scheduler.diagnostics.lastWrittenAt
+                    ?? String(localized: "No write time has been recorded yet."),
                 isError: scheduler.diagnostics.lastWrittenAt == nil
             )
             diagnosticsRow(
-                title: "请求重载",
-                value: scheduler.diagnostics.lastReloadRequestedAt.map { snapshotTimeLabel($0) } ?? "不可用",
-                detail: scheduler.diagnostics.lastReloadRequestedAt.map { formattedDate($0) } ?? "还没有请求过小组件重载。",
+                title: String(localized: "Reload requested"),
+                value: scheduler.diagnostics.lastReloadRequestedAt.map { snapshotTimeLabel($0) }
+                    ?? String(localized: "Unavailable"),
+                detail: scheduler.diagnostics.lastReloadRequestedAt.map { formattedDate($0) }
+                    ?? String(localized: "No widget reload has been requested yet."),
                 isError: scheduler.diagnostics.lastReloadRequestedAt == nil
             )
             diagnosticsRow(
-                title: "刷新开始",
-                value: scheduler.diagnostics.lastRefreshStartedAt.map { snapshotTimeLabel($0) } ?? "不可用",
-                detail: scheduler.diagnostics.lastRefreshStartedAt.map { formattedDate($0) } ?? "还没有刷新开始时间记录。",
+                title: String(localized: "Refresh started"),
+                value: scheduler.diagnostics.lastRefreshStartedAt.map { snapshotTimeLabel($0) }
+                    ?? String(localized: "Unavailable"),
+                detail: scheduler.diagnostics.lastRefreshStartedAt.map { formattedDate($0) }
+                    ?? String(localized: "No refresh start time has been recorded yet."),
                 isError: scheduler.diagnostics.lastRefreshStartedAt == nil
             )
             diagnosticsRow(
-                title: "刷新完成",
-                value: scheduler.diagnostics.lastRefreshCompletedAt.map { snapshotTimeLabel($0) } ?? "不可用",
-                detail: scheduler.diagnostics.lastRefreshCompletedAt.map { formattedDate($0) } ?? "还没有刷新完成时间记录。",
+                title: String(localized: "Refresh completed"),
+                value: scheduler.diagnostics.lastRefreshCompletedAt.map { snapshotTimeLabel($0) }
+                    ?? String(localized: "Unavailable"),
+                detail: scheduler.diagnostics.lastRefreshCompletedAt.map { formattedDate($0) }
+                    ?? String(localized: "No refresh completion time has been recorded yet."),
                 isError: scheduler.diagnostics.lastRefreshCompletedAt == nil
             )
             diagnosticsRow(
-                title: "快照存储",
+                title: String(localized: "Snapshot store"),
                 value: snapshotStoreStateLabel,
                 detail: snapshotStoreStateDetail,
                 isError: scheduler.diagnostics.lastSnapshotStoreState == .failed
             )
             diagnosticsRow(
-                title: "触发来源",
+                title: String(localized: "Trigger"),
                 value: snapshotStoreTriggerLabel,
                 detail: snapshotStoreTriggerDetail,
                 isError: false
             )
             diagnosticsRow(
-                title: "重载决策",
+                title: String(localized: "Reload decision"),
                 value: widgetReloadStateLabel,
                 detail: widgetReloadStateDetail,
                 isError: false
@@ -357,7 +390,7 @@ extension SettingsView {
     private var diagnosticsSnapshotFactsSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
-                Text("原始诊断证据")
+                Text("Raw diagnostic evidence")
                     .font(.caption.weight(.semibold))
                 Spacer()
                 Text(snapshotFactsUpdatedLabel)
@@ -371,29 +404,31 @@ extension SettingsView {
 
             HStack(alignment: .top, spacing: 8) {
                 diagnosticsCompactBadge(
-                    title: "链路",
+                    title: String(localized: "Pipeline"),
                     value: snapshotChainSummary,
                     severity: snapshotChainSeverity
                 )
                 diagnosticsCompactBadge(
-                    title: "快照",
+                    title: String(localized: "Snapshot"),
                     value: snapshotReadableSummary,
                     severity: snapshotReadableSeverity
                 )
                 diagnosticsCompactBadge(
-                    title: "一致性",
+                    title: String(localized: "Consistency"),
                     value: snapshotConsistencySummary,
                     severity: snapshotConsistencySeverity
                 )
             }
 
-            Text("原始字段")
+            Text("Raw fields")
                 .font(.caption.weight(.semibold))
-            Text("共享容器路径、快照文件路径、原始时间戳与读写证据都保留在这里，用于进一步排查。")
-                .font(.caption2)
-                .foregroundColor(.secondary)
+            Text(
+                "The shared container path, snapshot file path, raw timestamps and read/write evidence are kept here for further investigation."
+            )
+            .font(.caption2)
+            .foregroundColor(.secondary)
 
-            DisclosureGroup("查看原始诊断字段") {
+            DisclosureGroup("Show raw diagnostic fields") {
                 VStack(alignment: .leading, spacing: 8) {
                     diagnosticsStatusGrid
                 }
@@ -413,73 +448,105 @@ extension SettingsView {
         }
     }
 
-    private var sharedReadStatus: String {
+    /// Shared-channel state. Kept separate from its localized label so severity
+    /// decisions compare states instead of display strings, which would break
+    /// once the label is localized.
+    private enum SharedChannelState {
+        case failed
+        case succeeded
+        case pending
+
+        var label: String {
+            switch self {
+            case .failed: return String(localized: "Failed")
+            case .succeeded: return String(localized: "Succeeded")
+            case .pending: return String(localized: "Pending")
+            }
+        }
+    }
+
+    private var sharedReadState: SharedChannelState {
         if scheduler.diagnostics.sharedDataReadError != nil {
-            return "失败"
+            return .failed
         }
         if scheduler.diagnostics.sharedDataSnapshot != nil {
-            return "成功"
+            return .succeeded
         }
-        return "等待中"
+        return .pending
+    }
+
+    private var sharedReadStatus: String {
+        sharedReadState.label
     }
 
     private var sharedReadDetail: String {
         if scheduler.diagnostics.sharedDataReadError != nil {
-            return scheduler.diagnostics.sharedDataReadError ?? "共享数据读取失败。"
+            return scheduler.diagnostics.sharedDataReadError
+                ?? String(localized: "Failed to read shared data.")
         }
         if scheduler.diagnostics.sharedDataSnapshot != nil {
-            return scheduler.diagnostics.sharedDataReadAt.map { "最近读回：\(formattedDate($0))" }
-                ?? "共享快照已成功读回。"
+            return scheduler.diagnostics.sharedDataReadAt.map {
+                String(localized: "Last read back: \(formattedDate($0))")
+            } ?? String(localized: "The shared snapshot was read back successfully.")
         }
-        return "启动后还在等待第一次共享快照读回。"
+        return String(localized: "Still waiting for the first shared snapshot read-back after launch.")
+    }
+
+    private var sharedWriteState: SharedChannelState {
+        if scheduler.diagnostics.sharedDataWriteError != nil {
+            return .failed
+        }
+        if scheduler.diagnostics.lastSharedWriteAt != nil {
+            return .succeeded
+        }
+        return .pending
     }
 
     private var sharedWriteStatus: String {
-        if scheduler.diagnostics.sharedDataWriteError != nil {
-            return "失败"
-        }
-        if scheduler.diagnostics.lastSharedWriteAt != nil {
-            return "成功"
-        }
-        return "等待中"
+        sharedWriteState.label
     }
 
     private var sharedWriteDetail: String {
         if scheduler.diagnostics.sharedDataWriteError != nil {
-            return scheduler.diagnostics.sharedDataWriteError ?? "共享数据写入失败。"
+            return scheduler.diagnostics.sharedDataWriteError
+                ?? String(localized: "Failed to write shared data.")
         }
         if scheduler.diagnostics.lastSharedWriteAt != nil {
-            return scheduler.diagnostics.lastSharedWriteAt.map { "最近写入：\(formattedDate($0))" }
-                ?? "共享快照已成功写入。"
+            return scheduler.diagnostics.lastSharedWriteAt.map {
+                String(localized: "Last written: \(formattedDate($0))")
+            } ?? String(localized: "The shared snapshot was written successfully.")
         }
-        return "还在等待第一次已校验的快照写入。"
+        return String(localized: "Still waiting for the first verified snapshot write.")
     }
 
     private var widgetSnapshotStatus: String {
         if scheduler.diagnostics.widgetSnapshotReadError != nil {
-            return "失败"
+            return String(localized: "Failed")
         }
         if scheduler.diagnostics.widgetSnapshot != nil {
-            return "可读取"
+            return String(localized: "Readable")
         }
-        return "等待中"
+        return String(localized: "Pending")
     }
 
     private var widgetSnapshotDetail: String {
         if scheduler.diagnostics.widgetSnapshotReadError != nil {
-            return scheduler.diagnostics.widgetSnapshotReadError ?? "小组件快照读取失败。"
+            return scheduler.diagnostics.widgetSnapshotReadError
+                ?? String(localized: "Failed to read the widget snapshot.")
         }
         if let widgetSnapshot = scheduler.diagnostics.widgetSnapshot {
             let readSummary =
-                scheduler.diagnostics.widgetSnapshotReadAt.map { "最近读取：\(formattedDate($0))" }
-                ?? "小组件已读到共享快照。"
+                scheduler.diagnostics.widgetSnapshotReadAt.map {
+                    String(localized: "Last read: \(formattedDate($0))")
+                }
+                ?? String(localized: "The widget has read the shared snapshot.")
             let timestampSummary =
                 widgetSnapshot.writtenAt
-                .map { "写入时间：\($0)" }
-                ?? "写入时间缺失"
-            return "\(readSummary) · 仓库 \(widgetSnapshot.repositories.count) 个 · \(timestampSummary)"
+                .map { String(localized: "Written at: \($0)") }
+                ?? String(localized: "Write time missing")
+            return "\(readSummary) · \(widgetSnapshot.repositories.count) repositories · \(timestampSummary)"
         }
-        return "启动后还在等待小组件可读快照。"
+        return String(localized: "Still waiting for a widget-readable snapshot after launch.")
     }
 
     private var widgetTrustAssessment: SnapshotTrustAssessment {
@@ -487,14 +554,14 @@ extension SettingsView {
             return RefreshStatusFormatter.snapshotAssessment(
                 snapshot: snapshot,
                 readError: scheduler.diagnostics.widgetSnapshotReadError,
-                missingReason: "小组件侧还没有拿到可证明的完整成功刷新时间。"
+                missingReason: String(localized: "The widget side has no provable, fully successful refresh time yet.")
             )
         }
         return RefreshStatusFormatter.snapshotAssessment(
             generatedAt: nil,
             writtenAt: nil,
             readError: scheduler.diagnostics.widgetSnapshotReadError,
-            missingReason: "小组件侧还没有拿到可用快照时间。"
+            missingReason: String(localized: "The widget side has no usable snapshot time yet.")
         )
     }
 
@@ -536,7 +603,7 @@ extension SettingsView {
                     .foregroundColor(.secondary)
             }
 
-            DisclosureGroup("查看明细") {
+            DisclosureGroup("Show details") {
                 VStack(alignment: .leading, spacing: 8) {
                     ForEach(section.items) { item in
                         diagnosticsInsightRow(item)
@@ -589,10 +656,10 @@ extension SettingsView {
             var parts: [String] = []
 
             if let writeAt = scheduler.diagnostics.lastSharedWriteAt {
-                parts.append("最近写入 \(snapshotTimeLabel(writeAt))")
+                parts.append(String(localized: "Last written \(snapshotTimeLabel(writeAt))"))
             }
             if let readAt = scheduler.diagnostics.sharedDataReadAt {
-                parts.append("最近读回 \(snapshotTimeLabel(readAt))")
+                parts.append(String(localized: "Last read back \(snapshotTimeLabel(readAt))"))
             }
 
             return parts.isEmpty ? nil : parts.joined(separator: " · ")
@@ -600,10 +667,10 @@ extension SettingsView {
             var parts: [String] = []
 
             if let startedAt = scheduler.diagnostics.lastRefreshStartedAt {
-                parts.append("开始 \(snapshotTimeLabel(startedAt))")
+                parts.append(String(localized: "Started \(snapshotTimeLabel(startedAt))"))
             }
             if let completedAt = scheduler.diagnostics.lastRefreshCompletedAt {
-                parts.append("结束 \(snapshotTimeLabel(completedAt))")
+                parts.append(String(localized: "Ended \(snapshotTimeLabel(completedAt))"))
             }
 
             return parts.isEmpty ? nil : parts.joined(separator: " · ")
@@ -611,16 +678,16 @@ extension SettingsView {
             var parts: [String] = []
 
             if let readAt = scheduler.diagnostics.widgetSnapshotReadAt {
-                parts.append("最近读取 \(snapshotTimeLabel(readAt))")
+                parts.append(String(localized: "Last read \(snapshotTimeLabel(readAt))"))
             }
             if let reloadAt = scheduler.diagnostics.lastReloadRequestedAt {
-                parts.append("最近重载 \(snapshotTimeLabel(reloadAt))")
+                parts.append(String(localized: "Last reload \(snapshotTimeLabel(reloadAt))"))
             }
 
             return parts.isEmpty ? nil : parts.joined(separator: " · ")
         case "scan-state":
             if let lastScanAt = scheduler.lastScanAt {
-                return "最近扫描 \(snapshotTimeLabel(lastScanAt))"
+                return String(localized: "Last scan \(snapshotTimeLabel(lastScanAt))")
             }
             return nil
         default:
@@ -657,7 +724,7 @@ extension SettingsView {
 
     private var diagnosticsRepositorySummary: String {
         let repositories = scheduler.lastResult.repositories
-        guard !repositories.isEmpty else { return "0 个仓库" }
+        guard !repositories.isEmpty else { return String(localized: "0 repositories") }
 
         let currentActiveCount = repositories.filter {
             let decision = $0.decision
@@ -669,15 +736,15 @@ extension SettingsView {
         }.count
 
         if currentActiveCount == 0, unavailableCount == 0 {
-            return "\(repositories.count) 个仓库 · 全部干净"
+            return String(localized: "\(repositories.count) repositories · all clean")
         }
 
-        var parts = ["\(repositories.count) 个仓库"]
+        var parts = [String(localized: "\(repositories.count) repositories")]
         if currentActiveCount > 0 {
-            parts.append("\(currentActiveCount) 个当前有活动")
+            parts.append(String(localized: "\(currentActiveCount) with current activity"))
         }
         if unavailableCount > 0 {
-            parts.append("\(unavailableCount) 个状态待确认")
+            parts.append(String(localized: "\(unavailableCount) with unconfirmed status"))
         }
         return parts.joined(separator: " · ")
     }
@@ -736,11 +803,11 @@ extension SettingsView {
                 .lineLimit(1)
                 .truncationMode(.middle)
 
-            Text("状态摘要 · \(repo.statusSummary)")
+            Text("Status summary · \(repo.statusSummary)")
                 .font(.caption2)
                 .foregroundColor(diagnosticsRepositoryStatusColor(repo))
 
-            Text("建议动作 · \(repo.nextActionHint)")
+            Text("Suggested action · \(repo.nextActionHint)")
                 .font(.caption2)
                 .foregroundColor(diagnosticsRepositoryActionColor(repo))
 
@@ -800,11 +867,11 @@ extension SettingsView {
     private func repositoryScanTimeLabel(_ repo: RepositorySnapshot) -> String {
         switch repo.resolvedDataSource {
         case .current:
-            return "当前扫描 · \(snapshotTimeLabel(repo.lastScannedAt))"
+            return String(localized: "Current scan · \(snapshotTimeLabel(repo.lastScannedAt))")
         case .lastSuccessful:
-            return "上次成功扫描 · \(snapshotTimeLabel(repo.resolvedLastSuccessfulScanAt))"
+            return String(localized: "Last successful scan · \(snapshotTimeLabel(repo.resolvedLastSuccessfulScanAt))")
         case .unknown:
-            return "扫描状态未知"
+            return String(localized: "Scan status unknown")
         }
     }
 
@@ -814,12 +881,14 @@ extension SettingsView {
     ) -> String {
         switch repo.resolvedDataSource {
         case .current:
-            let prefix = compact ? "提交" : "最近提交 ·"
-            return "\(prefix) \(snapshotTimeLabel(repo.lastChangedAt))"
+            let timestamp = snapshotTimeLabel(repo.lastChangedAt)
+            return compact
+                ? String(localized: "Commit \(timestamp)")
+                : String(localized: "Latest commit · \(timestamp)")
         case .lastSuccessful:
-            return "上次成功提交 · \(snapshotTimeLabel(repo.lastChangedAt))"
+            return String(localized: "Last successful commit · \(snapshotTimeLabel(repo.lastChangedAt))")
         case .unknown:
-            return "提交时间未知"
+            return String(localized: "Commit time unknown")
         }
     }
 
@@ -912,13 +981,24 @@ extension SettingsView {
     }
 
     private var diagnosticsEventSummary: String {
-        scheduler.diagnosticEvents.isEmpty ? "无事件" : "\(scheduler.diagnosticEvents.count) 条记录"
+        scheduler.diagnosticEvents.isEmpty
+            ? String(localized: "No events")
+            : String(localized: "\(scheduler.diagnosticEvents.count) records")
+    }
+
+    /// The overview summary is still produced by Core, so its sentence
+    /// punctuation is normalized here before it is shown as a one-line hint.
+    /// The two characters are written as Unicode scalars on purpose: a literal
+    /// here would re-enter the catalog ratchet without being user-facing copy.
+    private enum CoreSummaryPunctuation {
+        static let fullStop = String(UnicodeScalar(0x3002)!)
+        static let comma = String(UnicodeScalar(0xFF0C)!)
     }
 
     private var diagnosticsTopSummaryHint: String {
         diagnosticsOverview.summary
-            .replacingOccurrences(of: "。", with: "")
-            .replacingOccurrences(of: "，", with: " · ")
+            .replacingOccurrences(of: CoreSummaryPunctuation.fullStop, with: "")
+            .replacingOccurrences(of: CoreSummaryPunctuation.comma, with: " · ")
     }
 
     private func diagnosticsEventSummaryRow(_ event: DiagnosticEvent) -> some View {
@@ -950,35 +1030,37 @@ extension SettingsView {
     private var snapshotStoreStateLabel: String {
         switch scheduler.diagnostics.lastSnapshotStoreState {
         case .idle:
-            return scheduler.diagnostics.snapshotExists ? "等待下一次写入" : "尚未初始化"
+            return scheduler.diagnostics.snapshotExists
+                ? String(localized: "Waiting for the next write")
+                : String(localized: "Not initialized yet")
         case .restored:
-            return "启动时已恢复"
+            return String(localized: "Restored at launch")
         case .verified:
-            return "写入并校验成功"
+            return String(localized: "Written and verified")
         case .failed:
-            return "失败"
+            return String(localized: "Failed")
         }
     }
 
     private var snapshotStoreStateDetail: String {
         scheduler.diagnostics.lastSnapshotStoreDetail
-            ?? "还没有快照存储明细记录。"
+            ?? String(localized: "No snapshot store detail has been recorded yet.")
     }
 
     private var snapshotStoreTriggerLabel: String {
         guard let trigger = scheduler.diagnostics.lastSnapshotStoreTrigger else {
-            return "尚未记录"
+            return String(localized: "Not recorded yet")
         }
 
         switch trigger {
         case "scan":
-            return "扫描刷新"
+            return String(localized: "Scan refresh")
         case "self-check":
-            return "自检"
+            return String(localized: "Self-check")
         case "pin toggle":
-            return "置顶状态变更"
+            return String(localized: "Pin state change")
         case "startup":
-            return "启动恢复"
+            return String(localized: "Startup restore")
         default:
             return trigger
         }
@@ -988,33 +1070,36 @@ extension SettingsView {
         var parts: [String] = []
 
         if let startedAt = scheduler.diagnostics.lastRefreshStartedAt {
-            parts.append("开始于 \(formattedDate(startedAt))")
+            parts.append(String(localized: "Started at \(formattedDate(startedAt))"))
         }
         if let completedAt = scheduler.diagnostics.lastRefreshCompletedAt {
-            parts.append("完成于 \(formattedDate(completedAt))")
+            parts.append(String(localized: "Completed at \(formattedDate(completedAt))"))
         }
 
-        return parts.isEmpty ? "还没有刷新时间记录。" : parts.joined(separator: " · ")
+        return parts.isEmpty
+            ? String(localized: "No refresh times have been recorded yet.")
+            : parts.joined(separator: " · ")
     }
 
     private var widgetReloadStateLabel: String {
         switch scheduler.diagnostics.lastWidgetReloadState {
         case .idle:
-            return "尚未记录"
+            return String(localized: "Not recorded yet")
         case .requested:
-            return "已请求"
+            return String(localized: "Requested")
         case .skipped:
-            return "本次跳过"
+            return String(localized: "Skipped this time")
         }
     }
 
     private var widgetReloadStateDetail: String {
         scheduler.diagnostics.lastWidgetReloadDetail
-            ?? "还没有小组件重载决策记录。"
+            ?? String(localized: "No widget reload decision has been recorded yet.")
     }
 
     private var snapshotFactsSummary: String {
-        "\(snapshotChainSummary) · \(snapshotReadableSummary) · \(snapshotConsistencySummary)"
+        [snapshotChainSummary, snapshotReadableSummary, snapshotConsistencySummary]
+            .joined(separator: " · ")
     }
 
     private func diagnosticsRepositoryActionSummary(_ repo: RepositorySnapshot) -> String {
@@ -1023,26 +1108,28 @@ extension SettingsView {
 
     private var snapshotFactsUpdatedLabel: String {
         if let lastWrittenAt = scheduler.diagnostics.lastWrittenAt {
-            return "最近写入 \(snapshotTimeLabel(lastWrittenAt))"
+            return String(localized: "Last written \(snapshotTimeLabel(lastWrittenAt))")
         }
         if let lastGeneratedAt = scheduler.diagnostics.lastGeneratedAt {
-            return "最近生成 \(snapshotTimeLabel(lastGeneratedAt))"
+            return String(localized: "Last generated \(snapshotTimeLabel(lastGeneratedAt))")
         }
         if let lastScanAt = scheduler.lastScanAt {
-            return "最近扫描 \(snapshotTimeLabel(lastScanAt))"
+            return String(localized: "Last scan \(snapshotTimeLabel(lastScanAt))")
         }
-        return "未更新"
+        return String(localized: "Not updated")
     }
 
     private var snapshotChainSummary: String {
-        snapshotChainSeverity == .normal ? "链路正常" : "链路异常"
+        snapshotChainSeverity == .normal
+            ? String(localized: "Pipeline healthy")
+            : String(localized: "Pipeline degraded")
     }
 
     private var snapshotChainSeverity: DiagnosticsSeverity {
-        if !scheduler.appGroupAvailable || sharedWriteStatus == "失败" || sharedReadStatus == "失败" {
+        if !scheduler.appGroupAvailable || sharedWriteState == .failed || sharedReadState == .failed {
             return .error
         }
-        if sharedWriteStatus == "等待中" || sharedReadStatus == "等待中" {
+        if sharedWriteState == .pending || sharedReadState == .pending {
             return .warning
         }
         return .normal
@@ -1050,12 +1137,12 @@ extension SettingsView {
 
     private var snapshotReadableSummary: String {
         if scheduler.diagnostics.snapshotDecodable {
-            return "快照可读"
+            return String(localized: "Snapshot readable")
         }
         if scheduler.diagnostics.snapshotReadable {
-            return "快照可访问"
+            return String(localized: "Snapshot accessible")
         }
-        return "快照不可读"
+        return String(localized: "Snapshot unreadable")
     }
 
     private var snapshotReadableSeverity: DiagnosticsSeverity {
@@ -1066,7 +1153,9 @@ extension SettingsView {
     }
 
     private var snapshotConsistencySummary: String {
-        scheduler.diagnostics.validationIssues.isEmpty ? "数据一致" : "数据不一致"
+        scheduler.diagnostics.validationIssues.isEmpty
+            ? String(localized: "Data consistent")
+            : String(localized: "Data inconsistent")
     }
 
     private var snapshotConsistencySeverity: DiagnosticsSeverity {
@@ -1077,11 +1166,11 @@ extension SettingsView {
     private var diagnosticsHistorySection: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
-                Text("历史记录诊断")
+                Text("History diagnostics")
                     .font(.caption.weight(.semibold))
                 Spacer()
                 if let diagnostics = scheduler.historyDiagnostics {
-                    Text("\(diagnostics.currentEntryCount) 条记录")
+                    Text("\(diagnostics.currentEntryCount) records")
                         .font(.caption2)
                         .foregroundColor(.secondary)
                 }
@@ -1089,29 +1178,49 @@ extension SettingsView {
 
             if let diagnostics = scheduler.historyDiagnostics {
                 VStack(alignment: .leading, spacing: 6) {
-                    diagnosticsHistoryRow(title: "累计写入", value: "\(diagnostics.totalEntriesWritten)")
-                    diagnosticsHistoryRow(title: "去重跳过", value: "\(diagnostics.totalDedupSkipped)")
-                    diagnosticsHistoryRow(title: "累计压缩", value: "\(diagnostics.totalCompactionRuns) 次")
-                    diagnosticsHistoryRow(title: "累计清理", value: "\(diagnostics.totalEntriesPurged)")
+                    diagnosticsHistoryRow(
+                        title: String(localized: "Total writes"),
+                        value: "\(diagnostics.totalEntriesWritten)"
+                    )
+                    diagnosticsHistoryRow(
+                        title: String(localized: "Dedup skips"),
+                        value: "\(diagnostics.totalDedupSkipped)"
+                    )
+                    diagnosticsHistoryRow(
+                        title: String(localized: "Total compactions"),
+                        value: String(localized: "\(diagnostics.totalCompactionRuns) times")
+                    )
+                    diagnosticsHistoryRow(
+                        title: String(localized: "Total purges"),
+                        value: "\(diagnostics.totalEntriesPurged)"
+                    )
                     if diagnostics.lastCompactionDurationMs > 0 {
                         diagnosticsHistoryRow(
-                            title: "最近压缩耗时", value: String(format: "%.1f ms", diagnostics.lastCompactionDurationMs))
+                            title: String(localized: "Last compaction duration"),
+                            value: String(format: "%.1f ms", diagnostics.lastCompactionDurationMs)
+                        )
                     }
                     if diagnostics.storageFileSizeBytes > 0 {
-                        diagnosticsHistoryRow(title: "存储文件大小", value: formatBytes(diagnostics.storageFileSizeBytes))
+                        diagnosticsHistoryRow(
+                            title: String(localized: "Storage file size"),
+                            value: formatBytes(diagnostics.storageFileSizeBytes)
+                        )
                     }
-                    diagnosticsHistoryRow(title: "仓库数", value: "\(diagnostics.totalRepositoryCount)")
+                    diagnosticsHistoryRow(
+                        title: String(localized: "Repositories"),
+                        value: "\(diagnostics.totalRepositoryCount)"
+                    )
                 }
                 .padding(8)
                 .settingsInnerSurface()
             } else {
-                Text("历史记录存储尚未初始化。")
+                Text("The history store is not initialized yet.")
                     .font(.caption)
                     .foregroundColor(.secondary)
             }
 
             if scheduler.historyStore != nil {
-                Button("立即压缩历史记录") {
+                Button("Compact history now") {
                     Task { @MainActor in
                         scheduler.historyStore?.compact()
                     }

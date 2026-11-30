@@ -7,8 +7,11 @@ extension SettingsView {
     var defaultScanLocationsSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             settingsSectionHeader(
-                title: "默认扫描目录",
-                subtitle: "按分组启用常见目录；未找到的目录会直接提示，并提供可执行操作。",
+                title: String(localized: "Default Scan Locations"),
+                subtitle: String(
+                    localized:
+                        "Enable common folders by group. Missing folders are called out directly with an action you can take."
+                ),
                 systemImage: "house"
             )
 
@@ -24,8 +27,8 @@ extension SettingsView {
     var customScanDirectoriesSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             settingsSectionHeader(
-                title: "自定义扫描目录",
-                subtitle: "添加需要持续扫描的本地仓库根目录。",
+                title: String(localized: "Custom Scan Directories"),
+                subtitle: String(localized: "Add local repository root folders to keep scanning."),
                 systemImage: "folder.badge.plus"
             )
 
@@ -41,7 +44,7 @@ extension SettingsView {
                                 .lineLimit(1)
                                 .truncationMode(.middle)
                             if !directoryExists(directory.path) {
-                                Text("当前不存在")
+                                Text("Not available")
                                     .font(.caption2.weight(.medium))
                                     .foregroundStyle(.red)
                                     .padding(.horizontal, 6)
@@ -58,7 +61,7 @@ extension SettingsView {
                             }
                             .buttonStyle(.plain)
                             .foregroundStyle(.secondary)
-                            .help("移除扫描目录")
+                            .help("Remove scan directory")
                         }
                         .frame(minHeight: 36)
                         .padding(.horizontal, 10)
@@ -75,7 +78,7 @@ extension SettingsView {
 
             VStack(alignment: .leading, spacing: 5) {
                 HStack(spacing: 8) {
-                    TextField("输入仓库根目录路径", text: $newCustomPath)
+                    TextField("Enter a repository root path", text: $newCustomPath)
                         .font(.caption)
                         .textFieldStyle(.plain)
                         .padding(.horizontal, 10)
@@ -88,13 +91,13 @@ extension SettingsView {
                             RoundedRectangle(cornerRadius: 8, style: .continuous)
                                 .stroke(DevPulseVisualStyle.separator, lineWidth: 0.5)
                         }
-                    Button("添加") {
+                    Button("Add") {
                         addCustomDirectory(newCustomPath.trimmingCharacters(in: .whitespaces))
                     }
                     .buttonStyle(SettingsCompactButtonStyle())
                     .disabled(newCustomPath.trimmingCharacters(in: .whitespaces).isEmpty)
 
-                    Button("选择…") {
+                    Button("Choose…") {
                         chooseDirectory()
                     }
                     .buttonStyle(SettingsCompactButtonStyle())
@@ -120,7 +123,7 @@ extension SettingsView {
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = false
         panel.canCreateDirectories = false
-        panel.prompt = "选择"
+        panel.prompt = String(localized: "Choose")
 
         if panel.runModal() == .OK, let url = panel.url {
             addCustomDirectory(url.path)
@@ -133,7 +136,7 @@ extension SettingsView {
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = false
         panel.canCreateDirectories = false
-        panel.prompt = "选择"
+        panel.prompt = String(localized: "Choose")
 
         if panel.runModal() == .OK, let url = panel.url {
             addCustomDirectory(url.path)
@@ -157,7 +160,7 @@ extension SettingsView {
         } else {
             customPathError =
                 scheduler.scanRootAccessWarning
-                ?? "无法添加该扫描目录，请选择可访问的文件夹。"
+                ?? String(localized: "Cannot add this scan directory. Choose a folder you can access.")
         }
     }
 
@@ -171,15 +174,17 @@ extension SettingsView {
             )
             addCustomDirectory(normalized)
         } catch {
-            scheduler.scanRootAccessWarning = "无法创建目录：\(compactHomeRelativePath(normalized))。"
+            scheduler.scanRootAccessWarning = String(
+                localized: "Cannot create directory: \(compactHomeRelativePath(normalized))."
+            )
         }
     }
 
     private var defaultScanGroups: [DefaultScanGroup] {
         [
             DefaultScanGroup(
-                title: "开发工作区",
-                subtitle: "优先覆盖常见代码目录",
+                title: String(localized: "Development Workspaces"),
+                subtitle: String(localized: "Covers common code folders first"),
                 layout: .standard,
                 paths: [
                     ScanLocationProvider.expandTilde("~/Developer"),
@@ -190,8 +195,8 @@ extension SettingsView {
                 ]
             ),
             DefaultScanGroup(
-                title: "常用位置",
-                subtitle: "补充桌面和文稿等常见入口",
+                title: String(localized: "Common Locations"),
+                subtitle: String(localized: "Adds common entry points such as Desktop and Documents"),
                 layout: .compactDisclosure,
                 paths: [
                     ScanLocationProvider.expandTilde("~/Desktop"),
@@ -227,7 +232,7 @@ extension SettingsView {
                 }
 
                 if !missingPaths.isEmpty {
-                    DisclosureGroup("未找到的预设目录（\(missingPaths.count)）") {
+                    DisclosureGroup("Missing preset folders (\(missingPaths.count))") {
                         VStack(alignment: .leading, spacing: 8) {
                             ForEach(missingPaths, id: \.self) { path in
                                 missingDefaultScanRow(for: path)
@@ -294,12 +299,16 @@ extension SettingsView {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("\(isExpanded ? "收起" : "展开")\(metadata.title)详情")
+                .accessibilityLabel(
+                    isExpanded
+                        ? String(localized: "Collapse \(metadata.title) details")
+                        : String(localized: "Expand \(metadata.title) details")
+                )
 
                 Spacer(minLength: 8)
 
                 Toggle(
-                    "启用\(metadata.title)扫描",
+                    "Enable \(metadata.title) scanning",
                     isOn: Binding(
                         get: { scheduler.isBuiltInEnabled(path: path) },
                         set: { setBuiltInDirectoryEnabled(path, enabled: $0) }
@@ -326,18 +335,18 @@ extension SettingsView {
                         .truncationMode(.middle)
 
                     if !exists {
-                        Text("路径不存在")
+                        Text("Path does not exist")
                             .font(.caption2)
                             .foregroundStyle(.red)
 
                         HStack(spacing: 8) {
-                            Button("创建并启用") {
+                            Button("Create and enable") {
                                 createBuiltInDirectoryAndEnable(path)
                             }
                             .buttonStyle(SettingsCompactButtonStyle())
 
                             Menu {
-                                Button("选择其他位置") {
+                                Button("Choose another location") {
                                     chooseDirectoryAndRefresh()
                                 }
                             } label: {
@@ -395,13 +404,13 @@ extension SettingsView {
                         .labelsHidden()
                         .toggleStyle(.switch)
                     } else {
-                        Button("创建并启用") {
+                        Button("Create and enable") {
                             createBuiltInDirectoryAndEnable(path)
                         }
                         .buttonStyle(SettingsCompactButtonStyle())
 
                         Menu {
-                            Button("选择其他位置") {
+                            Button("Choose another location") {
                                 chooseDirectoryAndRefresh()
                             }
                         } label: {
@@ -429,13 +438,13 @@ extension SettingsView {
             Spacer(minLength: 8)
 
             VStack(alignment: .trailing, spacing: 8) {
-                Button("创建并启用") {
+                Button("Create and enable") {
                     createBuiltInDirectoryAndEnable(path)
                 }
                 .buttonStyle(SettingsCompactButtonStyle())
 
                 Menu {
-                    Button("选择其他位置") {
+                    Button("Choose another location") {
                         chooseDirectoryAndRefresh()
                     }
                 } label: {
@@ -448,7 +457,7 @@ extension SettingsView {
     }
 
     private var settingsMoreMenuLabel: some View {
-        Label("更多", systemImage: "ellipsis")
+        Label("More", systemImage: "ellipsis")
             .font(.caption.weight(.medium))
             .foregroundStyle(.secondary)
             .padding(.horizontal, 8)
@@ -480,7 +489,7 @@ extension SettingsView {
                 .lineLimit(1)
                 .truncationMode(.middle)
             if !exists {
-                Text("路径不存在")
+                Text("Path does not exist")
                     .font(.caption2)
                     .foregroundColor(.secondary)
             }
@@ -489,7 +498,7 @@ extension SettingsView {
     }
 
     private func defaultScanStatusBadge(exists: Bool) -> some View {
-        Text(exists ? "可用" : "未找到")
+        Text(exists ? String(localized: "Available") : String(localized: "Not found"))
             .font(.caption2)
             .foregroundColor(exists ? .secondary : .red)
             .padding(.horizontal, 6)
@@ -501,19 +510,22 @@ extension SettingsView {
     private func builtInDirectoryMetadata(for path: String) -> (title: String, subtitle: String) {
         switch URL(fileURLWithPath: path).lastPathComponent {
         case "Developer":
-            return ("开发", "常见 Xcode 与本地开发目录")
+            return (
+                String(localized: "Development"),
+                String(localized: "Common Xcode and local development folder")
+            )
         case "Projects":
-            return ("项目", "通用项目根目录")
+            return (String(localized: "Projects"), String(localized: "General project root folder"))
         case "Code":
-            return ("代码", "轻量代码目录")
+            return (String(localized: "Code"), String(localized: "Lightweight code folder"))
         case "Workspace":
-            return ("工作区", "多项目工作区目录")
+            return (String(localized: "Workspace"), String(localized: "Multi-project workspace folder"))
         case "GitHub":
-            return ("GitHub", "克隆仓库常用位置")
+            return ("GitHub", String(localized: "Common location for cloned repositories"))
         case "Desktop":
-            return ("桌面", "临时放置的仓库目录")
+            return (String(localized: "Desktop"), String(localized: "Folder for repositories kept on the desktop"))
         case "Documents":
-            return ("文稿", "文稿中的项目目录")
+            return (String(localized: "Documents"), String(localized: "Project folders inside Documents"))
         default:
             return (URL(fileURLWithPath: path).lastPathComponent, compactHomeRelativePath(path))
         }
