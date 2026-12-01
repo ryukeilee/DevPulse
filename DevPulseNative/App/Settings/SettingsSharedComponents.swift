@@ -10,6 +10,7 @@ extension SettingsView {
                 Image(systemName: systemImage)
                     .font(.headline.weight(.semibold))
                     .foregroundStyle(Color.accentColor)
+                    .accessibilityHidden(true)
             }
             .frame(width: 36, height: 36)
 

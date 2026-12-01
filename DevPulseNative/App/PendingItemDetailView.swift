@@ -38,6 +38,7 @@ struct PendingItemDetailView: View {
     private var detailHeader: some View {
         HStack(spacing: 10) {
             Image(systemName: item.source.systemImage).font(.title3).foregroundStyle(severityColor)
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.title).font(.title3.weight(.semibold))
                 Text(item.source.displayName).font(.caption).foregroundStyle(.secondary)
@@ -46,18 +47,22 @@ struct PendingItemDetailView: View {
             severityBadge
         }
         .padding(.horizontal, 20).padding(.vertical, 14)
+        .accessibilityElement(children: .combine)
     }
 
     private var severitySection: some View {
         card(title: String(localized: "Severity")) {
             HStack(spacing: 8) {
                 Image(systemName: item.severity.systemImage).foregroundStyle(severityColor)
+                    .accessibilityHidden(true)
                 Text(item.severity.displayName).font(.headline)
                 if item.duration > 0 {
                     Text("Ongoing for \(formatDuration(item.duration))").font(.caption).foregroundStyle(.secondary)
                 }
             }
+            .accessibilityElement(children: .combine)
         }
+        .accessibilityElement(children: .combine)
     }
 
     private var overviewSection: some View {
@@ -71,10 +76,13 @@ struct PendingItemDetailView: View {
             }
             HStack(spacing: 4) {
                 Image(systemName: "clock").font(.caption2)
+                    .accessibilityHidden(true)
                 Text("First detected: \(relativeTime(item.firstDetectedAt))").font(.caption)
                 Text("Last confirmed: \(relativeTime(item.lastConfirmedAt))").font(.caption)
             }.foregroundStyle(.tertiary)
+                .accessibilityElement(children: .combine)
         }
+        .accessibilityElement(children: .combine)
     }
 
     @ViewBuilder
@@ -151,18 +159,22 @@ struct PendingItemDetailView: View {
                 }
             }
         }
+        .accessibilityElement(children: .combine)
     }
 
     private var statusSection: some View {
         card(title: String(localized: "Current status")) {
             HStack(spacing: 8) {
                 Image(systemName: statusIcon).foregroundStyle(statusColor)
+                    .accessibilityHidden(true)
                 Text(item.status.displayName).font(.headline)
                 if let transition = item.lastTransition {
                     Text(transition.reason).font(.caption).foregroundStyle(.secondary)
                 }
             }
+            .accessibilityElement(children: .combine)
         }
+        .accessibilityElement(children: .combine)
     }
 
     private var actionsSection: some View {

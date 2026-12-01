@@ -22,7 +22,7 @@ extension SettingsView {
                     if scheduler.isScanning {
                         ProgressView()
                             .controlSize(.small)
-                            .accessibilityLabel("Scanning")
+                            .accessibilityLabel(String(localized: "Scanning"))
                     }
                     Text("\(scheduler.lastResult.repositories.count) items")
                         .font(.caption2)
@@ -108,7 +108,7 @@ extension SettingsView {
             }
             .buttonStyle(SettingsCompactButtonStyle(tint: .orange))
             .help("Ignore this repository")
-            .accessibilityLabel("Ignore repository: \(repository.name)")
+            .accessibilityLabel(String(localized: "Ignore repository: \(repository.name)"))
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 8)
@@ -139,7 +139,7 @@ extension SettingsView {
             }
             .buttonStyle(SettingsCompactButtonStyle())
             .help("Restore and rescan this repository immediately")
-            .accessibilityLabel("Restore repository: \(ignored.name)")
+            .accessibilityLabel(String(localized: "Restore repository: \(ignored.name)"))
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 8)

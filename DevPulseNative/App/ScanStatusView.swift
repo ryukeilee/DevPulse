@@ -55,6 +55,7 @@ struct ScanStatusView: View {
                                     ProgressView()
                                         .scaleEffect(0.7)
                                         .frame(width: 14, height: 14)
+                                        .accessibilityHidden(true)
                                 } else {
                                     Image(systemName: "arrow.triangle.2.circlepath")
                                 }
@@ -64,11 +65,11 @@ struct ScanStatusView: View {
                         .disabled(scheduler.isScanning)
                         .buttonStyle(.borderedProminent)
                         .controlSize(.small)
-                        .accessibilityLabel("Rescan all repositories")
+                        .accessibilityLabel(String(localized: "Rescan all repositories"))
                         .accessibilityHint(
                             scheduler.refreshPhase == .failure
-                                ? "Retry reading every repository's status"
-                                : "Rediscover and read every repository"
+                                ? String(localized: "Retry reading every repository's status")
+                                : String(localized: "Rediscover and read every repository")
                         )
                     }
                 }
@@ -122,6 +123,8 @@ struct RefreshStageProgressBar: View {
                     .progressViewStyle(.linear)
                     .frame(maxWidth: 120)
                     .scaleEffect(x: 1, y: 0.5, anchor: .center)
+                    .accessibilityLabel(String(localized: "Stage progress"))
+                    .accessibilityValue(Text(verbatim: stageProgress.fraction.formatted(.percent)))
 
                 Text(currentStage.displayName)
                     .font(.caption2.weight(.medium))
@@ -154,6 +157,7 @@ struct StatBadge: View {
             Image(systemName: systemImage)
                 .font(.caption)
                 .foregroundColor(.secondary)
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {
                 Text(value)
                     .font(.headline)

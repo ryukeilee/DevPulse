@@ -85,6 +85,22 @@
         }
       }
     },
+    "%@ workspace: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ workspace: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 工作空间：%@"
+          }
+        }
+      }
+    },
     "%@ · %@": {
       "comment": "Two already-localized values joined with a middle dot; the separator is locale-neutral.",
       "localizations": {
@@ -197,6 +213,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@：%@"
+          }
+        }
+      }
+    },
+    "%lld %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld %@"
           }
         }
       }
@@ -622,6 +654,22 @@
         }
       }
     },
+    "%lld pts": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld pts"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 分"
+          }
+        }
+      }
+    },
     "%lld records": {
       "localizations": {
         "en": {
@@ -829,6 +877,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld 次"
+          }
+        }
+      }
+    },
+    "%lld unpushed commits": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld unpushed commits"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 个未推送提交"
           }
         }
       }
@@ -2606,6 +2670,38 @@
         }
       }
     },
+    "Creating backup": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Creating backup"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在创建备份"
+          }
+        }
+      }
+    },
+    "Critical": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Critical"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "严重"
+          }
+        }
+      }
+    },
     "Cross-repository dependencies: %lld": {
       "localizations": {
         "en": {
@@ -2978,6 +3074,22 @@
         }
       }
     },
+    "Delete this backup": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete this backup"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除此备份"
+          }
+        }
+      }
+    },
     "Delete this backup?": {
       "localizations": {
         "en": {
@@ -2990,6 +3102,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "确认删除备份？"
+          }
+        }
+      }
+    },
+    "Delete this workspace": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete this workspace"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除此工作空间"
           }
         }
       }
@@ -3509,6 +3637,22 @@
         }
       }
     },
+    "Export this backup": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export this backup"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导出此备份"
+          }
+        }
+      }
+    },
     "Failed": {
       "localizations": {
         "en": {
@@ -3891,6 +4035,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "健康趋势：%@"
+          }
+        }
+      }
+    },
+    "Healthy": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Healthy"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "健康"
           }
         }
       }
@@ -6313,6 +6473,22 @@
         }
       }
     },
+    "Not verified": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not verified"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未验证"
+          }
+        }
+      }
+    },
     "Nothing needs wrapping up right now": {
       "localizations": {
         "en": {
@@ -6682,6 +6858,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "置顶状态变更"
+          }
+        }
+      }
+    },
+    "Pin this workspace": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pin this workspace"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "置顶此工作空间"
           }
         }
       }
@@ -7778,6 +7970,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "恢复仓库：%@"
+          }
+        }
+      }
+    },
+    "Restore this backup": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore this backup"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复此备份"
           }
         }
       }
@@ -8994,6 +9202,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "阶段瀑布图"
+          }
+        }
+      }
+    },
+    "Stage progress": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stage progress"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "阶段进度"
           }
         }
       }
@@ -10412,6 +10636,22 @@
         }
       }
     },
+    "Unpin this workspace": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unpin this workspace"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消置顶此工作空间"
+          }
+        }
+      }
+    },
     "Unpushed": {
       "localizations": {
         "en": {
@@ -10508,6 +10748,22 @@
         }
       }
     },
+    "Verification failed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verification failed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "验证失败"
+          }
+        }
+      }
+    },
     "Verification scope": {
       "localizations": {
         "en": {
@@ -10520,6 +10776,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "验证范围"
+          }
+        }
+      }
+    },
+    "Verified": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verified"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已验证"
+          }
+        }
+      }
+    },
+    "Verify backup integrity": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verify backup integrity"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "验证备份完整性"
           }
         }
       }
@@ -10601,6 +10889,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "等待下一次写入"
+          }
+        }
+      }
+    },
+    "Warning": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warning"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "警告"
           }
         }
       }
@@ -10697,6 +11001,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "工作区"
+          }
+        }
+      }
+    },
+    "Workspace actions": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workspace actions"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "工作空间操作"
           }
         }
       }

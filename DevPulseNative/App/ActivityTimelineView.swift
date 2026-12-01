@@ -182,6 +182,7 @@ struct ActivityEventRow: View {
                 .foregroundStyle(tint)
                 .frame(width: 24, height: 24)
                 .background(Circle().fill(tint.opacity(0.12)))
+                .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 5) {
                 HStack(alignment: .firstTextBaseline, spacing: 7) {
@@ -206,6 +207,7 @@ struct ActivityEventRow: View {
                     Image(systemName: "arrow.right")
                         .font(.caption2)
                         .foregroundStyle(.tertiary)
+                        .accessibilityHidden(true)
                     Text(event.afterSummary)
                 }
                 .font(.caption)
@@ -222,6 +224,12 @@ struct ActivityEventRow: View {
             }
         }
         .padding(.vertical, 10)
+        .accessibilityElement(children: .combine)
+        .accessibilityValue(Text(verbatim: absoluteTimeAccessibilityValue))
+    }
+
+    private var absoluteTimeAccessibilityValue: String {
+        timeLabel == absoluteTimeLabel ? "" : absoluteTimeLabel
     }
 
     private var timeLabel: String {

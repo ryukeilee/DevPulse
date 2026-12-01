@@ -73,7 +73,7 @@ struct TodayDevelopmentSummaryView: View {
             Image(systemName: "chart.line.uptrend.xyaxis")
                 .font(.callout.weight(.semibold))
                 .foregroundStyle(Color.accentColor)
-                .accessibilityLabel("Development trend")
+                .accessibilityLabel(String(localized: "Development trend"))
         }
     }
 
@@ -299,6 +299,7 @@ struct TodayDevelopmentSummaryView: View {
                 }
             }
             .padding(.vertical, 2)
+            .accessibilityElement(children: .combine)
         }
     }
 
@@ -330,6 +331,9 @@ struct TodayDevelopmentSummaryView: View {
             RoundedRectangle(cornerRadius: 9, style: .continuous)
                 .fill(DevPulseVisualStyle.strongerSurface)
         )
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(title)
+        .accessibilityValue(Text(verbatim: "\(value) · \(detail)"))
     }
 
     private func trendMetric(
@@ -352,6 +356,14 @@ struct TodayDevelopmentSummaryView: View {
                 .lineLimit(1)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(title)
+        .accessibilityValue(
+            String(
+                localized:
+                    "\(DailyDevelopmentSummaryPresentationBuilder.trendValueLabel(for: trend, unit: unit)) · \(DailyDevelopmentSummaryPresentationBuilder.trendComparisonLabel(for: trend))"
+            )
+        )
     }
 
     private func focusTimeLabel(_ minutes: Int) -> String {

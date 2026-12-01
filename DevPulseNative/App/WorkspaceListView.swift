@@ -53,6 +53,7 @@ struct WorkspaceListView: View {
                 HStack {
                     Image(systemName: "magnifyingglass")
                         .foregroundStyle(.secondary)
+                        .accessibilityHidden(true)
                     TextField("Search workspaces or repositories…", text: $searchText)
                         .textFieldStyle(.plain)
                 }
@@ -149,6 +150,7 @@ struct WorkspaceListView: View {
             Image(systemName: "rectangle.3.group")
                 .font(.system(size: 36))
                 .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
             Text("No workspaces yet")
                 .font(.title3.weight(.medium))
             Text(
@@ -194,6 +196,7 @@ struct WorkspaceListView: View {
                 HStack(spacing: 12) {
                     // Health indicator
                     healthBadge(aggregation?.overallHealth ?? .unknown)
+                        .accessibilityHidden(true)
 
                     VStack(alignment: .leading, spacing: 2) {
                         Text(workspace.name)
@@ -238,20 +241,25 @@ struct WorkspaceListView: View {
                         Image(systemName: "pin.fill")
                             .font(.caption)
                             .foregroundStyle(.secondary)
+                            .accessibilityHidden(true)
                     }
 
                     if let aggregation {
                         compactMetrics(aggregation)
+                            .accessibilityHidden(true)
                     }
 
                     Image(systemName: "chevron.right")
                         .font(.caption)
                         .foregroundStyle(.tertiary)
+                        .accessibilityHidden(true)
                 }
                 .padding(12)
                 .background(DevPulseVisualStyle.surface)
                 .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                 .contentShape(Rectangle())
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel(workspaceCardAccessibilityLabel(workspace, aggregation: aggregation))
             }
             .buttonStyle(.plain)
             .contextMenu {
@@ -262,16 +270,22 @@ struct WorkspaceListView: View {
                         workspace.isPinned ? "Unpin" : "Pin",
                         systemImage: workspace.isPinned ? "pin.slash" : "pin")
                 }
+                .accessibilityLabel(
+                    workspace.isPinned
+                        ? String(localized: "Unpin this workspace")
+                        : String(localized: "Pin this workspace"))
                 Button {
                     renameWorkspace(workspace)
                 } label: {
                     Label("Rename", systemImage: "pencil")
                 }
+                .accessibilityLabel(String(localized: "Rename workspace"))
                 Button {
                     scheduler.deleteWorkspace(id: workspace.id)
                 } label: {
                     Label("Delete", systemImage: "trash")
                 }
+                .accessibilityLabel(String(localized: "Delete this workspace"))
                 Divider()
                 if aggregation?.conflictCount ?? 0 > 0 {
                     Text("\(aggregation?.conflictCount ?? 0) conflicted repositories")
@@ -286,6 +300,7 @@ struct WorkspaceListView: View {
             Image(systemName: "sparkles")
                 .font(.title3)
                 .foregroundStyle(Color.accentColor)
+                .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(workspace.name)
@@ -324,6 +339,7 @@ struct WorkspaceListView: View {
                 Image(systemName: "lightbulb.fill")
                     .font(.title3)
                     .foregroundStyle(Color.accentColor)
+                    .accessibilityHidden(true)
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(candidate.name)
@@ -392,6 +408,40 @@ struct WorkspaceListView: View {
         }
     }
 
+    private func workspaceCardAccessibilityLabel(_ workspace: Workspace, aggregation: WorkspaceAggregation?) -> String {
+        let healthText: String
+        switch aggregation?.overallHealth ?? .unknown {
+        case .healthy: healthText = String(localized: "Healthy")
+        case .warning: healthText = String(localized: "Warning")
+        case .critical: healthText = String(localized: "Critical")
+        case .unknown: healthText = String(localized: "Unknown")
+        }
+        var parts: [String] = []
+        parts.append(String(localized: "\(healthText) workspace: \(workspace.name)"))
+        parts.append(String(localized: "\(workspace.repositoryIDs.count) repositories"))
+        if let aggregation {
+            if aggregation.activeRepositories > 0 {
+                parts.append(String(localized: "\(aggregation.activeRepositories) with changes"))
+            }
+            if aggregation.conflictCount > 0 {
+                parts.append(String(localized: "\(aggregation.conflictCount) conflicts"))
+            }
+            if aggregation.highRiskCount > 0 {
+                parts.append(String(localized: "\(aggregation.highRiskCount) high risk"))
+            }
+            if aggregation.totalChangedFiles > 0 {
+                parts.append(String(localized: "\(aggregation.totalChangedFiles) changed files"))
+            }
+            if aggregation.unpushedCommitCount > 0 {
+                parts.append(String(localized: "\(aggregation.unpushedCommitCount) unpushed commits"))
+            }
+        }
+        if workspace.isPinned {
+            parts.append(String(localized: "Pinned"))
+        }
+        return parts.joined(separator: String(localized: ", "))
+    }
+
     private func healthColor(_ health: WorkspaceHealthLevel) -> Color {
         switch health {
         case .healthy: return .green
@@ -445,6 +495,7 @@ struct WorkspaceListView: View {
                     Image(systemName: "checkmark.circle")
                         .font(.system(size: 32))
                         .foregroundStyle(.green)
+                        .accessibilityHidden(true)
                     Text("No new grouping suggestions right now")
                         .foregroundStyle(.secondary)
                     Spacer()

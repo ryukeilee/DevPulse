@@ -60,6 +60,7 @@ struct PendingCenterView: View {
     private var header: some View {
         HStack(spacing: 12) {
             Image(systemName: "tray.full").font(.title3).foregroundStyle(Color.accentColor)
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Wrap-up items").font(.title3.weight(.semibold))
                 Text(headerSummary).font(.caption).foregroundStyle(.secondary)
@@ -76,6 +77,7 @@ struct PendingCenterView: View {
         HStack(spacing: 8) {
             HStack {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
                 TextField("Search projects or items…", text: $filter.searchText).textFieldStyle(.plain)
             }.padding(6).background(DevPulseVisualStyle.surface)
                 .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
@@ -106,6 +108,7 @@ struct PendingCenterView: View {
             VStack(spacing: 14) {
                 Spacer()
                 Image(systemName: "tray").font(.system(size: 36)).foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
                 Text(emptyStateTitle).font(.headline)
                 Text(emptyStateMessage)
                     .font(.caption)
@@ -190,6 +193,7 @@ private struct PendingItemRowView: View {
                 RoundedRectangle(cornerRadius: 7, style: .continuous)
                     .fill(severityColor.opacity(0.12)).frame(width: 32, height: 32)
                 Image(systemName: item.source.systemImage).font(.caption).foregroundStyle(severityColor)
+                    .accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: 3) {
                 Text(item.title).font(.callout.weight(.medium)).lineLimit(1)
@@ -208,6 +212,8 @@ private struct PendingItemRowView: View {
             }
             Spacer()
         }.padding(.vertical, 4)
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isButton)
     }
 
     private var severityColor: Color {

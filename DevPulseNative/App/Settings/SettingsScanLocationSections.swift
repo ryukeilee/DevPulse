@@ -39,6 +39,7 @@ extension SettingsView {
                             Image(systemName: "folder")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
+                                .accessibilityHidden(true)
                             Text(directory.path)
                                 .font(.caption)
                                 .lineLimit(1)
@@ -58,10 +59,12 @@ extension SettingsView {
                             } label: {
                                 Image(systemName: "trash")
                                     .font(.caption)
+                                    .accessibilityHidden(true)
                             }
                             .buttonStyle(.plain)
                             .foregroundStyle(.secondary)
                             .help("Remove scan directory")
+                            .accessibilityLabel(String(localized: "Remove scan directory"))
                         }
                         .frame(minHeight: 36)
                         .padding(.horizontal, 10)
@@ -290,6 +293,7 @@ extension SettingsView {
                             .rotationEffect(.degrees(isExpanded ? 90 : 0))
                             .foregroundStyle(.secondary)
                             .frame(width: 10)
+                            .accessibilityHidden(true)
 
                         Text(metadata.title)
                             .font(.caption.weight(.semibold))

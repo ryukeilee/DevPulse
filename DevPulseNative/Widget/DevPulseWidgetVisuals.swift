@@ -100,6 +100,7 @@ struct WidgetFooterBar: View {
         HStack(spacing: compact ? 4 : 5) {
             Image(systemName: "clock")
                 .font(.system(size: compact ? 7 : 8, weight: .semibold, design: .rounded))
+                .accessibilityHidden(true)
             Text(text)
                 .lineLimit(1)
                 .minimumScaleFactor(0.82)
@@ -110,6 +111,7 @@ struct WidgetFooterBar: View {
         .padding(.horizontal, compact ? 6 : 7)
         .padding(.vertical, compact ? 3 : 4)
         .background(WidgetCardBackground(emphasis: 0.04))
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -125,6 +127,7 @@ struct WidgetStateBlock: View {
                 Image(systemName: icon)
                     .font(.system(size: prominent ? 13 : 11, weight: .semibold, design: .rounded))
                     .foregroundStyle(WidgetPalette.accent.opacity(0.92))
+                    .accessibilityHidden(true)
 
                 Text(title)
                     .font(.system(size: prominent ? 15 : 13, weight: .semibold, design: .rounded))
@@ -145,6 +148,7 @@ struct WidgetStateBlock: View {
         .padding(.vertical, prominent ? 8 : 7)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(WidgetCardBackground())
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -157,6 +161,7 @@ struct WidgetChromeHeader: View {
             Image(systemName: "terminal")
                 .font(.system(size: 10, weight: .semibold, design: .rounded))
                 .foregroundStyle(WidgetPalette.accent.opacity(0.96))
+                .accessibilityHidden(true)
             Text(compactTitle ? "DP" : "DevPulse")
                 .font(.system(size: 11, weight: .semibold, design: .rounded))
                 .foregroundStyle(WidgetPalette.textPrimary)
@@ -181,6 +186,7 @@ struct WidgetChromeHeader: View {
                     )
             }
         }
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -232,6 +238,9 @@ private struct WidgetMetricCell: View {
         .padding(.horizontal, compact ? 6 : 7)
         .padding(.vertical, compact ? 3 : 5)
         .background(WidgetCardBackground())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label)
+        .accessibilityValue(Text(verbatim: value))
     }
 
     private var valueColor: Color {
