@@ -331,6 +331,9 @@ struct TodayDevelopmentSummaryView: View {
             RoundedRectangle(cornerRadius: 9, style: .continuous)
                 .fill(DevPulseVisualStyle.strongerSurface)
         )
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(title)
+        .accessibilityValue(Text(verbatim: "\(value) · \(detail)"))
     }
 
     private func trendMetric(

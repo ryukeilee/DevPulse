@@ -604,7 +604,7 @@ struct DiffBadge: View {
                 .foregroundStyle(.secondary)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(count) \(label)")
+        .accessibilityLabel(String(localized: "\(count) \(label)"))
         .frame(minWidth: 48)
         .padding(8)
         .background(color.opacity(0.06))

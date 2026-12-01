@@ -127,7 +127,7 @@ struct ImpactOverviewView: View {
             }
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(value) \(title)")
+        .accessibilityLabel(String(localized: "\(value) \(title)"))
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(DevPulseVisualStyle.surface)

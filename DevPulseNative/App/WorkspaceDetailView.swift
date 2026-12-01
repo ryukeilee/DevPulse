@@ -271,7 +271,7 @@ struct WorkspaceDetailView: View {
                 .foregroundStyle(.secondary)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(value) \(label)")
+        .accessibilityLabel(String(localized: "\(value) \(label)"))
         .padding(8)
         .frame(maxWidth: .infinity)
         .background(DevPulseVisualStyle.surface)

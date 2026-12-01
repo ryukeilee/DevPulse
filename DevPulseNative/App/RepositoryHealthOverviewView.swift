@@ -293,8 +293,7 @@ struct RepositoryHealthOverviewView: View {
                 .stroke(healthScoreColor(for: score.status).opacity(0.18), lineWidth: 1)
         )
         .help(score.displayLabel)
-        .accessibilityElement(children: .combine)
-        .accessibilityValue(healthScoreAccessibilityValue(for: score))
+        .accessibilityHidden(true)
     }
 
     private func dimensionLabel(

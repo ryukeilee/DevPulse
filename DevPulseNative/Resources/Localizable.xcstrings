@@ -96,7 +96,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ 工作区：%@"
+            "value": "%@ 工作空间：%@"
           }
         }
       }
@@ -3117,7 +3117,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "删除此工作区"
+            "value": "删除此工作空间"
           }
         }
       }
@@ -6873,7 +6873,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "固定此工作区"
+            "value": "置顶此工作空间"
           }
         }
       }
@@ -10647,7 +10647,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "取消固定此工作区"
+            "value": "取消置顶此工作空间"
           }
         }
       }
@@ -11016,7 +11016,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "工作区操作"
+            "value": "工作空间操作"
           }
         }
       }

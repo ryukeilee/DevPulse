@@ -293,8 +293,8 @@ struct HealthRatingBar: View {
                     .foregroundStyle(.secondary)
             }
         }
-        .accessibilityLabel(String(localized: "Health trend: \(riskLabel)"))
-        .accessibilityValue(String(localized: "\(riskLabel) · \(signalCount) signals"))
+        .accessibilityLabel(String(localized: "Health trend"))
+        .accessibilityValue(healthTrendAccessibilityValue)
         .help("\(riskLabel) · \(signalCount) signals")
     }
 
@@ -324,6 +324,13 @@ struct HealthRatingBar: View {
         case .medium: return String(localized: "Needs attention")
         case .high: return String(localized: "High risk")
         }
+    }
+
+    private var healthTrendAccessibilityValue: String {
+        if signalCount > 0 {
+            return String(localized: "\(riskLabel) · \(signalCount) signals")
+        }
+        return riskLabel
     }
 }
 
