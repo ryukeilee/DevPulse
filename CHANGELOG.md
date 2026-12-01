@@ -40,6 +40,7 @@
 - 「最近变化」注意力计数只统计未解除事件；显示链路降级语义统一（`f606763`）。
 - 待收尾事项集中入口（`97f15fb`）；工作区详情展示成员待收尾事项（`af66330`）。
 - 多项目共用的签名安装脚本（`8d2d409`）。
+- 应用形态改为带 Dock 图标的普通窗口应用：移除 `MenuBarExtra`、`LSUIElement` 与自建 `NSWindow`，窗口重开经 `applicationShouldHandleReopen` 继续触发 `.windowReopened` 生命周期刷新，测试宿主保持 accessory 激活策略（`73ca8dd`，PR #9）。
 
 ### Fixed
 
@@ -78,6 +79,18 @@
 - 增量刷新基线（`3505e39`）、`main` 测试失败基线（`5663297`）、端到端验收核验（`e6f9457`）等性能与验收文档。
 - 清理与仓库无关的 Agent 维护记录和项目指引（`d3d4dec`、`4a58cfa`、`e295cdf`）。
 - 移除与本项目无关的 `.env.example`，并说明运行本项目无需 `.env` 凭据（仅测试隔离用的 `DEVPULSE_APP_GROUP_*` 覆盖变量，见 [docs/test-signing-modes.md](docs/test-signing-modes.md)）。
+
+### 工程化整改（PR #9–#17）
+
+本轮只调整工程质量、文件组织与文案承载方式；扫描、快照、规则与 Widget 数据语义不变。
+
+- 格式化基线：新增 `.swift-format` 与 `scripts/format.sh`，对全部 Swift 源码执行一次格式化，并把 `format --check` 接入 `verify.sh final`（CI 随之校验）；同时删除从未生效的 SwiftLint 构建阶段（`3b292a5`、`33412b4`，PR #9）。规则与工具版本约束见 [docs/formatting.md](docs/formatting.md)。
+- 并发审计：逐条复核 44 处 `@unchecked Sendable`（生产 29、测试 14、文档注释 1）与 15 处 `nonisolated(unsafe)`，将 3 个无可变状态的类型提升为普通 `Sendable`，其余保留并写明同步保护，结论见 [docs/concurrency-sendability-audit.md](docs/concurrency-sendability-audit.md)（`f4f033e`，PR #9）。
+- 测试执行方式：实测并行 worker 共享同一隔离容器与偏好域会互相踩（约 2.5 倍加速但成组失败），因此保持串行，并把实测数据与约束写入 [docs/test-signing-modes.md](docs/test-signing-modes.md)（`ab37fa4`，PR #9）。
+- 结构拆分（纯结构、不改行为）：`Core/Models.swift` → 10 个文件（`f6ab56b`）；`ScanScheduler` 卫星类型 → 5 个文件、类本体 → 6 个文件（`033ed1c`、`627d0c6`）；`UnifiedLifecycleSystem` → 7 个文件（`56b1d1b`）；活动时间线校验脚本同步指向拆分后的 Models 文件（`96575f3`），均在 PR #9。`Widget/DevPulseWidget.swift` → 6 个单一职责文件（`840e4f4`，PR #10）；`App/SettingsView.swift` → `App/Settings/` 下 6 个文件，并修正 tab 基准脚本按 basename 解析页面（`3a17c56`、`6594c53`，PR #11）。
+- 本地化基础设施：新增 `DevPulseNative/Resources/Localizable.xcstrings`（`sourceLanguage` 为 `en`，`zh-Hans` 为第二语言）、`scripts/localize.sh`（catalog 结构、工程接线、中文裸字面量棘轮三道门禁，并修补 XcodeGen 未传播的 `knownRegions`）、catalog 完整性测试与 [docs/localization.md](docs/localization.md)，同时登记进 [docs/README.md](docs/README.md)（`2ab4788`，PR #12）。
+- 文案迁移：设置页（`ee941c0`，PR #13）、Workspace / Impact / Backup（`c4e69fd`，PR #14）、仓库 / 待收尾 / 今日摘要 / 时间线（`17698d9`，PR #15）、壳层标签页 / 诊断面板 / Widget 文案（`c3276b9`、`f9f177f`，PR #16）迁入 catalog；现有中文按 [docs/localization.md](docs/localization.md) 的逐字保留原则进入 `zh-Hans`，原英文视图补齐中文。
+- 无障碍：为 Workspace / Impact / Backup、仓库、待收尾 / 时间线 / 扫描状态 / 设置，以及 Widget 行与指标补 VoiceOver 标签（`02159bb`、`75f84bf`、`b259478`、`486da29`、`c62c32a`，PR #17）。
 
 ## 历史（按提交分组）
 
