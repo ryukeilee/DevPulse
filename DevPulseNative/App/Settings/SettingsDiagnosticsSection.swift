@@ -29,6 +29,7 @@ extension SettingsView {
                         HStack(alignment: .top, spacing: 8) {
                             Image(systemName: "exclamationmark.triangle.fill")
                                 .foregroundColor(.red)
+                                .accessibilityHidden(true)
                             Text(accessWarning)
                                 .font(.caption)
                                 .foregroundColor(.red)
@@ -179,6 +180,7 @@ extension SettingsView {
                         Image(systemName: "folder")
                             .font(.caption)
                             .foregroundColor(.secondary)
+                            .accessibilityHidden(true)
                         Text(path)
                             .font(.caption)
                             .textSelection(.enabled)
@@ -634,6 +636,7 @@ extension SettingsView {
         .padding(8)
         .background(DevPulseVisualStyle.strongerSurface)
         .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+        .accessibilityElement(children: .combine)
     }
 
     private func diagnosticsInlineStatusPill(title: String, value: String, severity: DiagnosticsSeverity) -> some View {
@@ -788,6 +791,7 @@ extension SettingsView {
             }
         }
         .padding(.vertical, 2)
+        .accessibilityElement(children: .combine)
     }
 
     private func diagnosticsRepositoryRow(_ repo: RepositorySnapshot) -> some View {
@@ -824,12 +828,14 @@ extension SettingsView {
         .padding(8)
         .background(DevPulseVisualStyle.strongerSurface)
         .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+        .accessibilityElement(children: .combine)
     }
 
     private func diagnosticsRepositoryBranchLabel(_ repo: RepositorySnapshot) -> some View {
         HStack(spacing: 4) {
             Image(systemName: diagnosticsRepositoryBranchIconName(repo))
                 .font(.system(size: 10, weight: .medium))
+                .accessibilityHidden(true)
             Text(repo.branchDisplayLabel)
                 .lineLimit(1)
         }
@@ -977,6 +983,7 @@ extension SettingsView {
                     .foregroundColor(.secondary)
             }
         }
+        .accessibilityElement(children: .combine)
     }
 
     private var diagnosticsEventPreview: [DiagnosticEvent] {
@@ -1008,6 +1015,7 @@ extension SettingsView {
                 .font(.caption2)
                 .foregroundColor(.secondary)
         }
+        .accessibilityElement(children: .combine)
     }
 
     private func diagnosticsEventColor(_ event: DiagnosticEvent) -> Color {

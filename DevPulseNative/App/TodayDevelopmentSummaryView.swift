@@ -299,6 +299,7 @@ struct TodayDevelopmentSummaryView: View {
                 }
             }
             .padding(.vertical, 2)
+            .accessibilityElement(children: .combine)
         }
     }
 
@@ -352,6 +353,14 @@ struct TodayDevelopmentSummaryView: View {
                 .lineLimit(1)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(title)
+        .accessibilityValue(
+            String(
+                localized:
+                    "\(DailyDevelopmentSummaryPresentationBuilder.trendValueLabel(for: trend, unit: unit)) · \(DailyDevelopmentSummaryPresentationBuilder.trendComparisonLabel(for: trend))"
+            )
+        )
     }
 
     private func focusTimeLabel(_ minutes: Int) -> String {

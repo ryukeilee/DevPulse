@@ -945,6 +945,22 @@
         }
       }
     },
+    "%lld%%": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld%%"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld%%"
+          }
+        }
+      }
+    },
     "%lldus stall": {
       "comment": "原串把单位 us 直接粘在数字后；中文改写成「微秒」并保留占位符在前，避免出现 %lldus 这类夹杂写法",
       "localizations": {
@@ -9186,6 +9202,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "阶段瀑布图"
+          }
+        }
+      }
+    },
+    "Stage progress": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stage progress"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "阶段进度"
           }
         }
       }
