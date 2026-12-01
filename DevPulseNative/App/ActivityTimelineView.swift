@@ -225,7 +225,11 @@ struct ActivityEventRow: View {
         }
         .padding(.vertical, 10)
         .accessibilityElement(children: .combine)
-        .accessibilityValue(Text(verbatim: absoluteTimeLabel))
+        .accessibilityValue(Text(verbatim: absoluteTimeAccessibilityValue))
+    }
+
+    private var absoluteTimeAccessibilityValue: String {
+        timeLabel == absoluteTimeLabel ? "" : absoluteTimeLabel
     }
 
     private var timeLabel: String {
