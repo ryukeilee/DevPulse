@@ -112,6 +112,7 @@ private struct WidgetRepositoryRow: View {
         .padding(.vertical, 5)
         .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
         .background(WidgetCardBackground(emphasis: 0.03))
+        .accessibilityElement(children: .combine)
     }
 
     private var cardBody: some View {
@@ -181,6 +182,7 @@ private struct WidgetRepositoryRow: View {
         .padding(.horizontal, prominent ? 9 : 8)
         .padding(.vertical, verticalPadding)
         .background(WidgetCardBackground(emphasis: prominent ? 0.08 : 0))
+        .accessibilityElement(children: .combine)
     }
 
     private var titleFontSize: CGFloat {
@@ -285,6 +287,7 @@ struct WidgetSmallRepositoryFocus: View {
         .padding(.vertical, 7)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(WidgetCardBackground(emphasis: 0.08))
+        .accessibilityElement(children: .combine)
     }
 
     private var smallChangeLabel: String {
@@ -348,6 +351,7 @@ private struct WidgetStatusDot: View {
             Circle()
                 .stroke(tint.opacity(0.14), lineWidth: 0.55)
         )
+        .accessibilityHidden(true)
     }
 
     private var tint: Color {
@@ -441,6 +445,7 @@ private struct WidgetDataSourceBadge: View {
             case .regular:
                 HStack(spacing: compact ? 3 : 4) {
                     Image(systemName: symbolName)
+                        .accessibilityHidden(true)
                     Text(item.dataSourcePresentation.label)
                 }
                 .font(.system(size: compact ? 8 : 9, weight: .bold, design: .rounded))
@@ -450,11 +455,16 @@ private struct WidgetDataSourceBadge: View {
                 Image(systemName: symbolName)
                     .font(.system(size: 7, weight: .bold, design: .rounded))
                     .frame(width: 10, height: 10)
+                    .accessibilityHidden(true)
             }
         }
         .foregroundStyle(tint)
         .background(background)
-        .accessibilityLabel(item.dataSourcePresentation.detail)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(
+            String(
+                localized: "Data source: \(item.dataSourcePresentation.label). \(item.dataSourcePresentation.detail)")
+        )
     }
 
     @ViewBuilder
@@ -520,6 +530,7 @@ private struct WidgetReadinessBadge: View {
         HStack(spacing: size == .large ? 5 : 4) {
             Image(systemName: symbolName)
                 .font(size == .large ? .caption.weight(.semibold) : .system(size: 9, weight: .bold, design: .rounded))
+                .accessibilityHidden(true)
             Text(level.shortLabel)
                 .font(badgeFont)
                 .lineLimit(1)
@@ -536,6 +547,7 @@ private struct WidgetReadinessBadge: View {
                 )
         )
         .foregroundStyle(tint)
+        .accessibilityElement(children: .combine)
     }
 
     private var badgeFont: Font {
