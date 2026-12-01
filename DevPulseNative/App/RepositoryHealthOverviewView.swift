@@ -86,7 +86,7 @@ struct RepositoryHealthOverviewView: View {
             Image(systemName: "heart.text.square")
                 .font(.callout.weight(.semibold))
                 .foregroundStyle(Color.accentColor)
-                .accessibilityLabel("Repository health overview")
+                .accessibilityLabel(String(localized: "Repository health overview"))
         }
     }
 
@@ -117,6 +117,7 @@ struct RepositoryHealthOverviewView: View {
         HStack(spacing: 7) {
             Image(systemName: summary.hasIssues ? "exclamationmark.circle.fill" : "checkmark.circle.fill")
                 .foregroundStyle(summary.hasIssues ? Color.orange : Color.green)
+                .accessibilityHidden(true)
 
             Text(
                 summary.needsAttentionCount > 0
@@ -130,6 +131,7 @@ struct RepositoryHealthOverviewView: View {
 
             Spacer(minLength: 0)
         }
+        .accessibilityElement(children: .combine)
         .padding(.vertical, 1)
     }
 
@@ -145,6 +147,7 @@ struct RepositoryHealthOverviewView: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.vertical, 8)
+        .accessibilityElement(children: .combine)
     }
 
     private var emptyStateContent: (title: String, detail: String, systemImage: String) {
@@ -259,12 +262,15 @@ struct RepositoryHealthOverviewView: View {
             }
         }
         .padding(.vertical, 9)
+        .accessibilityElement(children: .combine)
+        .accessibilityValue(healthScoreAccessibilityValue(for: item.healthScore))
     }
 
     private func healthScoreBadge(for score: RepositoryHealthScore) -> some View {
         HStack(spacing: 4) {
             Image(systemName: healthScoreIcon(for: score.status))
                 .font(.caption2.weight(.semibold))
+                .accessibilityHidden(true)
             if let value = score.value {
                 Text("\(value)")
                     .font(.headline.weight(.semibold))
@@ -287,6 +293,8 @@ struct RepositoryHealthOverviewView: View {
                 .stroke(healthScoreColor(for: score.status).opacity(0.18), lineWidth: 1)
         )
         .help(score.displayLabel)
+        .accessibilityElement(children: .combine)
+        .accessibilityValue(healthScoreAccessibilityValue(for: score))
     }
 
     private func dimensionLabel(
@@ -302,6 +310,13 @@ struct RepositoryHealthOverviewView: View {
 
     private func activityText(for item: RepositoryHealthOverviewItem) -> String {
         item.activityLabel ?? String(localized: "No activity recorded")
+    }
+
+    private func healthScoreAccessibilityValue(for score: RepositoryHealthScore) -> String {
+        if let value = score.value {
+            return String(localized: "\(value) pts")
+        }
+        return score.status.label
     }
 
     // MARK: 图标与配色（仅展示层）

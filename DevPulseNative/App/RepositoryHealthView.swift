@@ -11,6 +11,7 @@ struct HealthSignalRow: View {
                 .font(.title3)
                 .foregroundStyle(tint)
                 .frame(width: 24, alignment: .center)
+                .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 6) {
@@ -45,6 +46,7 @@ struct HealthSignalRow: View {
 
             Spacer(minLength: 0)
         }
+        .accessibilityElement(children: .combine)
         .padding(10)
         .background(
             RoundedRectangle(cornerRadius: 8, style: .continuous)
@@ -130,6 +132,7 @@ struct HealthAssessmentCard: View {
                     }
                     .buttonStyle(.plain)
                     .help("Re-assess the health trend")
+                    .accessibilityLabel(String(localized: "Re-assess the health trend"))
                 }
             }
 
@@ -228,6 +231,7 @@ struct TrendMiniIndicator: View {
         HStack(spacing: 4) {
             Image(systemName: icon)
                 .font(.system(size: 9, weight: .semibold))
+                .accessibilityHidden(true)
             if signalCount > 1 {
                 Text("\(signalCount)")
                     .font(.caption2.weight(.semibold))
@@ -239,6 +243,9 @@ struct TrendMiniIndicator: View {
         .background(tint.opacity(0.1))
         .clipShape(Capsule())
         .help(helpText)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(String(localized: "Health trend"))
+        .accessibilityValue(helpText)
     }
 
     private var icon: String {
@@ -286,7 +293,8 @@ struct HealthRatingBar: View {
                     .foregroundStyle(.secondary)
             }
         }
-        .accessibilityLabel("Health trend: \(riskLabel)")
+        .accessibilityLabel(String(localized: "Health trend: \(riskLabel)"))
+        .accessibilityValue(String(localized: "\(riskLabel) · \(signalCount) signals"))
         .help("\(riskLabel) · \(signalCount) signals")
     }
 

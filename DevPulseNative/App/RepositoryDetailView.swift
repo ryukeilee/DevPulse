@@ -327,7 +327,7 @@ struct RepositoryDetailView: View {
                 isConfirmingIgnore = true
             }
             .help("Ignore this repository in the scan results")
-            .accessibilityHint("You can restore it in Settings after confirming")
+            .accessibilityHint(String(localized: "You can restore it in Settings after confirming"))
 
             Button("Close") { dismiss() }
                 .keyboardShortcut(.cancelAction)
@@ -353,6 +353,7 @@ struct RepositoryDetailView: View {
             }
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
             .background(
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
                     .fill(trustTint.opacity(0.1))
@@ -423,6 +424,7 @@ struct RepositoryDetailView: View {
                     HStack(spacing: 8) {
                         Image(systemName: healthIcon(for: assessment.overallRisk))
                             .foregroundStyle(healthTint(for: assessment.overallRisk))
+                            .accessibilityHidden(true)
                         Text(assessment.summary)
                             .font(.callout)
                             .foregroundStyle(.secondary)
@@ -431,6 +433,7 @@ struct RepositoryDetailView: View {
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                     }
+                    .accessibilityElement(children: .combine)
 
                     if !assessment.signals.isEmpty {
                         ForEach(Array(assessment.signals.prefix(3))) { signal in
@@ -438,6 +441,7 @@ struct RepositoryDetailView: View {
                                 Image(systemName: signal.systemImage)
                                     .font(.caption)
                                     .foregroundStyle(healthTint(for: signal.level))
+                                    .accessibilityHidden(true)
                                 Text(signal.title)
                                     .font(.caption)
                                     .lineLimit(1)
@@ -446,16 +450,19 @@ struct RepositoryDetailView: View {
                                     .font(.caption2)
                                     .foregroundStyle(.secondary)
                             }
+                            .accessibilityElement(children: .combine)
                         }
                     }
                 } else {
                     HStack(spacing: 6) {
                         Image(systemName: "chart.bar.xaxis")
                             .foregroundStyle(.tertiary)
+                            .accessibilityHidden(true)
                         Text(assessment.primaryExplanation)
                             .font(.callout)
                             .foregroundStyle(.secondary)
                     }
+                    .accessibilityElement(children: .combine)
                 }
 
                 Button(action: { showTrendSheet = true }) {
@@ -480,6 +487,7 @@ struct RepositoryDetailView: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
+                .accessibilityElement(children: .combine)
             } else {
                 HStack(spacing: 6) {
                     Image(systemName: "chart.bar.xaxis")
@@ -488,6 +496,7 @@ struct RepositoryDetailView: View {
                         .font(.callout)
                         .foregroundStyle(.secondary)
                 }
+                .accessibilityElement(children: .combine)
             }
         }
         .onAppear(perform: loadHealthAssessment)
@@ -624,6 +633,8 @@ struct RepositoryDetailView: View {
             .padding(.vertical, 4)
             .background(Capsule().fill(trustTint.opacity(0.11)))
             .help(presentation.dataSource.detail)
+            .accessibilityLabel(
+                String(localized: "Data source: \(presentation.dataSource.label). \(presentation.dataSource.detail)"))
     }
 
     private var trustSystemImage: String {

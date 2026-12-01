@@ -87,7 +87,7 @@ struct RepositoryListView: View {
                                 }
                                 .buttonStyle(.plain)
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                                .accessibilityHint("Open read-only repository details")
+                                .accessibilityHint(String(localized: "Open read-only repository details"))
 
                                 favoriteButton(for: repo)
 
@@ -189,7 +189,7 @@ struct RepositoryListView: View {
         VStack(spacing: 8) {
             TextField("Search by repository name or path", text: $searchText)
                 .textFieldStyle(.roundedBorder)
-                .accessibilityLabel("Search repository name or path")
+                .accessibilityLabel(String(localized: "Search repository name or path"))
 
             Picker("Repository filter", selection: $selectedFilter) {
                 ForEach(RepositoryListFilter.allCases) { filter in
@@ -199,7 +199,7 @@ struct RepositoryListView: View {
             .pickerStyle(.segmented)
             .labelsHidden()
             .controlSize(.small)
-            .accessibilityLabel("Repository filter")
+            .accessibilityLabel(String(localized: "Repository filter"))
 
             HStack {
                 Spacer()
@@ -211,7 +211,7 @@ struct RepositoryListView: View {
                 .pickerStyle(.menu)
                 .controlSize(.small)
                 .fixedSize()
-                .accessibilityLabel("Repository sort order")
+                .accessibilityLabel(String(localized: "Repository sort order"))
             }
         }
         .padding(.horizontal, RepositoryListMetrics.pageInset)
@@ -263,7 +263,7 @@ struct RepositoryListView: View {
         .padding(.top, 12)
         .padding(.trailing, RepositoryListMetrics.rowPadding)
         .help("Re-read only \(repository.name); other repositories are not blocked")
-        .accessibilityLabel("Retry reading \(repository.name)")
+        .accessibilityLabel(String(localized: "Retry reading \(repository.name)"))
         .accessibilityHint(
             repository.conciseReadFailureReason ?? String(localized: "Re-read the current repository state"))
     }
@@ -465,7 +465,7 @@ struct RepositoryRow: View {
                                     .fill(Color.secondary.opacity(0.1))
                             )
                             .fixedSize()
-                            .accessibilityLabel("Workspace type: \(workspaceKind.displayName)")
+                            .accessibilityLabel(String(localized: "Workspace type: \(workspaceKind.displayName)"))
                     }
 
                     RepositoryDataSourceBadge(
@@ -528,6 +528,7 @@ struct RepositoryRow: View {
         .padding(.vertical, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 
     private var branchLabel: some View {
@@ -548,7 +549,7 @@ struct RepositoryRow: View {
             Capsule()
                 .fill(DevPulseVisualStyle.strongerSurface)
         )
-        .accessibilityLabel("Branch: \(repo.branchDisplayLabel)")
+        .accessibilityLabel(String(localized: "Branch: \(repo.branchDisplayLabel)"))
     }
 
     private var branchTint: Color {
@@ -575,7 +576,7 @@ struct RepositoryRow: View {
                 .lineLimit(1)
                 .truncationMode(.tail)
         }
-        .accessibilityLabel("\(title): \(value)")
+        .accessibilityLabel(String(localized: "\(title): \(value)"))
     }
 }
 
@@ -601,7 +602,7 @@ private struct RepositoryActionBadge: View {
                 .fill(tint.opacity(0.11))
         )
         .fixedSize(horizontal: true, vertical: false)
-        .accessibilityLabel("Suggested action: \(action.title)")
+        .accessibilityLabel(String(localized: "Suggested action: \(action.title)"))
     }
 
     private var systemImage: String {
@@ -659,7 +660,7 @@ private struct RepositoryReadFailureBadge: View {
             .padding(.vertical, 4)
             .background(Capsule().fill(Color.red.opacity(0.11)))
             .fixedSize(horizontal: true, vertical: false)
-            .accessibilityLabel("Repository read failure: \(reason)")
+            .accessibilityLabel(String(localized: "Repository read failure: \(reason)"))
     }
 }
 
@@ -678,7 +679,7 @@ private struct RepositoryDataSourceBadge: View {
             .background(Capsule().fill(tint.opacity(0.11)))
             .fixedSize(horizontal: true, vertical: false)
             .help(detail)
-            .accessibilityLabel("Data source: \(label). \(detail)")
+            .accessibilityLabel(String(localized: "Data source: \(label). \(detail)"))
     }
 
     private var systemImage: String {
