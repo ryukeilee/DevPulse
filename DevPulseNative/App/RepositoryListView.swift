@@ -313,6 +313,8 @@ struct RepositoryListView: View {
                         .progressViewStyle(.linear)
                         .frame(maxWidth: .infinity)
                         .scaleEffect(x: 1, y: 0.5, anchor: .center)
+                        .accessibilityLabel(String(localized: "Stage progress"))
+                        .accessibilityValue(Text(verbatim: stageProgress.fraction.formatted(.percent)))
                         .padding(.horizontal, RepositoryListMetrics.pageInset)
                         .padding(.bottom, 6)
                         .animation(.easeOut(duration: 0.2), value: scheduler.currentProgress)

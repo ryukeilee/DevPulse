@@ -124,7 +124,7 @@ struct RefreshStageProgressBar: View {
                     .frame(maxWidth: 120)
                     .scaleEffect(x: 1, y: 0.5, anchor: .center)
                     .accessibilityLabel(String(localized: "Stage progress"))
-                    .accessibilityValue(String(localized: "\(Int(stageProgress.fraction * 100))%"))
+                    .accessibilityValue(Text(verbatim: stageProgress.fraction.formatted(.percent)))
 
                 Text(currentStage.displayName)
                     .font(.caption2.weight(.medium))

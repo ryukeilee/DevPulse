@@ -73,7 +73,7 @@ struct TodayDevelopmentSummaryView: View {
             Image(systemName: "chart.line.uptrend.xyaxis")
                 .font(.callout.weight(.semibold))
                 .foregroundStyle(Color.accentColor)
-                .accessibilityLabel("Development trend")
+                .accessibilityLabel(String(localized: "Development trend"))
         }
     }
 
